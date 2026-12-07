@@ -32,3 +32,7 @@ Vérifications : affichage de la confirmation, suppression d’une inscription s
 Liste des notes consignée le 7 décembre 2026 à 20:18 (heure de Nairobi).
 La page /notes affiche les notes et les données associées, de l’évaluation la plus récente à la plus ancienne. NoteController vérifie le rôle ADMIN et NoteModel charge les données SQLite.
 Vérifications : affichage avec une session administrateur, refus pour un étudiant, liste vide et ordre des neuf notes de démonstration.
+
+Création d’une note consignée le 7 décembre 2026 à 21:02 (heure de Nairobi).
+Depuis /notes, l’administrateur peut ouvrir « Ajouter une note ». Le contrôleur vérifie le barème de 0 à 20, la date et le type d’évaluation. L’écriture SQLite exige une inscription et une matière-semestre de la même année académique.
+Vérifications sur une base de test : notes 0, 20 et 15,5 acceptées. Note hors barème, date impossible, type vide, année différente, inscription inexistante et jeton invalide refusés. Accès enseignant refusé.

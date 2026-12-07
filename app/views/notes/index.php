@@ -9,6 +9,7 @@
 <body>
 <main>
     <h1>Notes</h1>
+    <p><a href="/notes/creer">Ajouter une note</a></p>
     <?php if ($notes === []): ?>
         <p>Aucune note enregistrée.</p>
     <?php else: ?>

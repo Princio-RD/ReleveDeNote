@@ -12,17 +12,99 @@ final class NoteController
     {
     }
 
-    public function index(): void
+    private function autoriserAdmin(): bool
     {
         if (session_status() !== PHP_SESSION_ACTIVE) {
             session_start();
         }
         if (($_SESSION['user']['role'] ?? null) !== 'ADMIN') {
             $this->app->halt(403, 'Accès réservé à l’administration.');
+            return false;
+        }
+        return true;
+    }
+
+    public function index(): void
+    {
+        if (!$this->autoriserAdmin()) {
+            return;
+        }
+        $model = new NoteModel(new PDO($this->dsn));
+        $this->app->render('notes/index', ['notes' => $model->lister()]);
+    }
+
+    public function formulaire(): void
+    {
+        if ($this->autoriserAdmin()) {
+            $this->afficherFormulaire(new NoteModel(new PDO($this->dsn)));
+        }
+    }
+
+    public function creer(): void
+    {
+        if (!$this->autoriserAdmin()) {
             return;
         }
 
-        $model = new NoteModel(new PDO($this->dsn));
-        $this->app->render('notes/index', ['notes' => $model->lister()]);
+        $data = $this->app->request()->data;
+        $jeton = $_SESSION['csrf_note'] ?? '';
+        if ($jeton === '' || !is_string($data->csrf) || !hash_equals($jeton, $data->csrf)) {
+            $this->app->halt(403, 'Formulaire expiré. Ouvrez-le à nouveau.');
+            return;
+        }
+
+        $valeurs = [];
+        foreach (['inscription', 'matiere_semestre', 'note', 'date_evaluation', 'type_evaluation'] as $champ) {
+            $valeurs[$champ] = is_string($data->$champ) ? trim($data->$champ) : '';
+        }
+
+        $options = ['options' => ['min_range' => 1]];
+        $inscription = filter_var($valeurs['inscription'], FILTER_VALIDATE_INT, $options);
+        $matiereSemestre = filter_var($valeurs['matiere_semestre'], FILTER_VALIDATE_INT, $options);
+        $note = filter_var(str_replace(',', '.', $valeurs['note']), FILTER_VALIDATE_FLOAT);
+        $date = $valeurs['date_evaluation'];
+        $type = $valeurs['type_evaluation'];
+
+        $erreurs = [];
+        if ($inscription === false || $matiereSemestre === false) {
+            $erreurs[] = 'Sélectionnez une inscription et une matière-semestre.';
+        }
+        if ($note === false || !is_finite($note) || $note < 0 || $note > 20) {
+            $erreurs[] = 'La note doit être comprise entre 0 et 20.';
+        }
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $date, $parties)
+            || !checkdate((int) $parties[2], (int) $parties[3], (int) $parties[1])) {
+            $erreurs[] = 'Saisissez une date d’évaluation valide.';
+        }
+        if ($type === '') {
+            $erreurs[] = 'Saisissez un type d’évaluation.';
+        }
+
+        $db = new PDO($this->dsn);
+        $db->exec('PRAGMA foreign_keys = ON');
+        $model = new NoteModel($db);
+        if ($erreurs === [] && !$model->creer($inscription, $matiereSemestre, $note, $date, $type)) {
+            $erreurs[] = 'Choisissez une inscription et une matière-semestre existantes de la même année académique.';
+        }
+
+        if ($erreurs !== []) {
+            $this->app->response()->status(422);
+            $this->afficherFormulaire($model, $valeurs, $erreurs);
+            return;
+        }
+
+        $this->app->redirect('/notes', 303);
+    }
+
+    private function afficherFormulaire(NoteModel $model, array $valeurs = [], array $erreurs = []): void
+    {
+        $_SESSION['csrf_note'] ??= bin2hex(random_bytes(32));
+        $this->app->render('notes/creer', [
+            'inscriptions' => $model->inscriptions(),
+            'matieresSemestres' => $model->matieresSemestres(),
+            'csrf' => $_SESSION['csrf_note'],
+            'valeurs' => $valeurs,
+            'erreurs' => $erreurs,
+        ]);
     }
 }

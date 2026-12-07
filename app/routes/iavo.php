@@ -18,4 +18,7 @@ $router->post('/inscriptions/@id:[1-9][0-9]*/modifier', [$inscriptions, 'modifie
 $router->get('/inscriptions/@id:[1-9][0-9]*/supprimer', [$inscriptions, 'confirmerSuppression']);
 $router->post('/inscriptions/@id:[1-9][0-9]*/supprimer', [$inscriptions, 'supprimer']);
 
-$router->get('/notes', [new NoteController($app, $dsn), 'index']);
+$notes = new NoteController($app, $dsn);
+$router->get('/notes', [$notes, 'index']);
+$router->get('/notes/creer', [$notes, 'formulaire']);
+$router->post('/notes/creer', [$notes, 'creer']);
