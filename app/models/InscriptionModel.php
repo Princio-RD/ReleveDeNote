@@ -59,7 +59,11 @@ final class InscriptionModel
     public function trouver(int $id): ?array
     {
         $statement = $this->db->prepare(
-            'SELECT id_etudiant, id_classe, anne_academique FROM inscription WHERE id_inscription = :id'
+            'SELECT i.id_etudiant, i.id_classe, i.anne_academique, e.nom, e.prenom, c.libelle
+             FROM inscription i
+             JOIN etudiant e ON e.id_etudiant = i.id_etudiant
+             JOIN classe c ON c.id_classe = i.id_classe
+             WHERE i.id_inscription = :id'
         );
         $statement->execute(['id' => $id]);
 
@@ -74,6 +78,14 @@ final class InscriptionModel
              WHERE id_inscription = :id'
         );
         $statement->execute(['id' => $id, 'etudiant' => $etudiant, 'classe' => $classe, 'annee' => $annee]);
+
+        return $statement->rowCount() === 1;
+    }
+
+    public function supprimer(int $id): bool
+    {
+        $statement = $this->db->prepare('DELETE FROM inscription WHERE id_inscription = :id');
+        $statement->execute(['id' => $id]);
 
         return $statement->rowCount() === 1;
     }

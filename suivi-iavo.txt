@@ -23,3 +23,7 @@ Vérifications sur une base SQLite de test : création réussie, doublon refusé
 Modification consignée le 7 décembre 2026 à 19:50 (heure de Nairobi).
 Depuis la liste, le bouton « Modifier » ouvre un formulaire prérempli pour l’administrateur. Le contrôleur valide la saisie et affiche un message lorsque le couple étudiant et année appartient déjà à une autre inscription.
 Vérifications : ouverture du formulaire, modification réussie, sauvegarde sans changement, refus du doublon et détection d’un identifiant absent.
+
+Suppression consignée le 7 décembre 2026 à 19:58 (heure de Nairobi).
+Depuis la liste, « Supprimer » affiche l’étudiant, la classe et l’année avant confirmation. Le contrôleur réserve la suppression aux administrateurs et affiche un message quand la clé étrangère SQLite bloque une inscription qui possède des notes.
+Vérifications : affichage de la confirmation, suppression d’une inscription sans note, refus pour une inscription avec notes et conservation des notes.

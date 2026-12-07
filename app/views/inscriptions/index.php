@@ -41,7 +41,10 @@
                     <td><?= $echapper($inscription['nom'] . ' ' . $inscription['prenom']) ?></td>
                     <td><?= $echapper($inscription['libelle']) ?></td>
                     <td><?= $echapper($inscription['annee_academique']) ?></td>
-                    <td><a href="/inscriptions/<?= $echapper($inscription['id_inscription']) ?>/modifier">Modifier</a></td>
+                    <td>
+                        <a href="/inscriptions/<?= $echapper($inscription['id_inscription']) ?>/modifier">Modifier</a>
+                        <a href="/inscriptions/<?= $echapper($inscription['id_inscription']) ?>/supprimer">Supprimer</a>
+                    </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

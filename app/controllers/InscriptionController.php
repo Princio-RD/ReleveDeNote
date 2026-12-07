@@ -97,6 +97,74 @@ final class InscriptionController
         $this->enregistrer($id);
     }
 
+    public function confirmerSuppression(string $identifiant): void
+    {
+        if ($this->autoriserAdmin()) {
+            $this->afficherConfirmationSuppression($identifiant);
+        }
+    }
+
+    public function supprimer(string $identifiant): void
+    {
+        if (!$this->autoriserAdmin() || !$this->verifierJeton($this->app->request()->data->csrf)) {
+            return;
+        }
+
+        $id = filter_var($identifiant, FILTER_VALIDATE_INT);
+        if ($id === false) {
+            $this->app->halt(404, 'Inscription introuvable.');
+            return;
+        }
+
+        $db = new PDO($this->dsn);
+        $db->exec('PRAGMA foreign_keys = ON');
+        $model = new InscriptionModel($db);
+        try {
+            $supprimee = $model->supprimer($id);
+        } catch (PDOException $exception) {
+            if (($exception->errorInfo[2] ?? '') !== 'FOREIGN KEY constraint failed') {
+                throw $exception;
+            }
+            $this->app->response()->status(409);
+            $this->afficherConfirmationSuppression($identifiant, 'Cette inscription possède des notes. Sa suppression est bloquée.');
+            return;
+        }
+
+        if (!$supprimee) {
+            $this->app->halt(404, 'Inscription introuvable.');
+            return;
+        }
+        $this->app->redirect('/inscriptions', 303);
+    }
+
+    private function afficherConfirmationSuppression(string $identifiant, ?string $erreur = null): void
+    {
+        $id = filter_var($identifiant, FILTER_VALIDATE_INT);
+        $model = new InscriptionModel(new PDO($this->dsn));
+        $inscription = $id === false ? null : $model->trouver($id);
+        if ($inscription === null) {
+            $this->app->halt(404, 'Inscription introuvable.');
+            return;
+        }
+
+        $_SESSION['csrf_inscription'] ??= bin2hex(random_bytes(32));
+        $this->app->render('inscriptions/supprimer', [
+            'inscription' => $inscription,
+            'csrf' => $_SESSION['csrf_inscription'],
+            'erreur' => $erreur,
+        ]);
+    }
+
+    private function verifierJeton(mixed $jetonRecu): bool
+    {
+        $jeton = $_SESSION['csrf_inscription'] ?? '';
+        if ($jeton === '' || !is_string($jetonRecu) || !hash_equals($jeton, $jetonRecu)) {
+            $this->app->halt(403, 'Formulaire expiré. Ouvrez-le à nouveau.');
+            return false;
+        }
+        return true;
+    }
+
     private function enregistrer(?int $id): void
     {
         if (!$this->autoriserAdmin()) {
@@ -104,9 +172,7 @@ final class InscriptionController
         }
 
         $data = $this->app->request()->data;
-        $jeton = $_SESSION['csrf_inscription'] ?? '';
-        if ($jeton === '' || !is_string($data->csrf) || !hash_equals($jeton, $data->csrf)) {
-            $this->app->halt(403, 'Formulaire expiré. Ouvrez-le à nouveau.');
+        if (!$this->verifierJeton($data->csrf)) {
             return;
         }
 
