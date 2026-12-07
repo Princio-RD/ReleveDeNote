@@ -40,7 +40,11 @@ class MatiereController extends Controller
 
 		$modifie = null;
 		if (isset($_GET['modifier']) === true) {
-			$modifie = $model->parId((int) $_GET['modifier']);
+			$id = filter_var($_GET['modifier'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+			$modifie = $id === false ? null : $model->parId($id);
+			if ($modifie === null) {
+				(new ErrorController($this->app))->introuvable();
+			}
 		}
 
 		View::page('matieres/index', [
@@ -70,8 +74,13 @@ class MatiereController extends Controller
 		}
 
 		if ($erreur !== null) {
+			flash_input($_POST);
 			flash('error', $erreur);
 			redirect_to('/matieres');
+		}
+
+		if ($id > 0 && $model->parId($id) === null) {
+			(new ErrorController($this->app))->introuvable();
 		}
 
 		if ($id > 0) {
@@ -93,8 +102,14 @@ class MatiereController extends Controller
 			Auth::forbidden();
 		}
 
+		$model = new MatiereModel();
+		$id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+		if ($id === false || $model->parId($id) === null) {
+			(new ErrorController($this->app))->introuvable();
+		}
+
 		try {
-			(new MatiereModel())->supprimer((int) ($_POST['id'] ?? 0));
+			$model->supprimer($id);
 			flash('success', 'Matière supprimée.');
 		} catch (PDOException $exception) {
 			flash('error', 'Suppression impossible : cette matière est utilisée dans un semestre ou une note.');

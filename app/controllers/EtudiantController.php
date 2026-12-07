@@ -29,7 +29,11 @@ class EtudiantController extends Controller
 
 		$modifie = null;
 		if (isset($_GET['modifier']) === true) {
-			$modifie = $model->parId((int) $_GET['modifier']);
+			$id = filter_var($_GET['modifier'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+			$modifie = $id === false ? null : $model->parId($id);
+			if ($modifie === null) {
+				(new ErrorController($this->app))->introuvable();
+			}
 		}
 
 		View::page('etudiants/index', [
@@ -172,11 +176,22 @@ class EtudiantController extends Controller
 		}
 
 		if ($erreur !== null) {
+			flash_input($_POST);
 			flash('error', $erreur);
-			redirect_to('/etudiants');
+			$parametres = [
+				'q' => trim((string) ($_POST['q'] ?? '')),
+				'page' => max(1, (int) ($_POST['page'] ?? 1)),
+			];
+			if ($id > 0) {
+				$parametres['modifier'] = $id;
+			}
+			redirect_to('/etudiants?' . http_build_query($parametres));
 		}
 
 		if ($id > 0) {
+			if ($model->parId($id) === null) {
+				(new ErrorController($this->app))->introuvable();
+			}
 			$model->modifier($id, $matricule, $nom, $prenom, $naissance);
 			flash('success', 'Étudiant modifié.');
 		} else {
@@ -184,7 +199,10 @@ class EtudiantController extends Controller
 			flash('success', 'Étudiant ajouté.');
 		}
 
-		redirect_to('/etudiants');
+		redirect_to('/etudiants?' . http_build_query([
+			'q' => trim((string) ($_POST['q'] ?? '')),
+			'page' => max(1, (int) ($_POST['page'] ?? 1)),
+		]));
 	}
 
 	public function supprimer(): void
@@ -195,8 +213,14 @@ class EtudiantController extends Controller
 			Auth::forbidden();
 		}
 
+		$model = new EtudiantModel();
+		$id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+		if ($id === false || $model->parId($id) === null) {
+			(new ErrorController($this->app))->introuvable();
+		}
+
 		try {
-			(new EtudiantModel())->supprimer((int) ($_POST['id'] ?? 0));
+			$model->supprimer($id);
 			flash('success', 'Étudiant supprimé.');
 		} catch (PDOException $exception) {
 			flash('error', 'Suppression impossible : cet étudiant a des inscriptions ou des notes.');

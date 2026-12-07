@@ -10,7 +10,7 @@ final class InscriptionModel
     {
     }
 
-    public function lister(?int $classe, ?string $annee): array
+    public function lister(?int $classe, ?string $annee, int $limite = 25, int $offset = 0): array
     {
         $sql = 'SELECT i.id_inscription, e.matricule, e.nom, e.prenom, c.libelle,
                        i.anne_academique AS annee_academique
@@ -19,11 +19,31 @@ final class InscriptionModel
                 JOIN classe c ON c.id_classe = i.id_classe
                 WHERE (:classe IS NULL OR i.id_classe = :classe)
                   AND (:annee IS NULL OR i.anne_academique = :annee)
-                ORDER BY i.anne_academique DESC, c.libelle, e.nom, e.prenom, e.matricule';
+                ORDER BY i.anne_academique DESC, c.libelle, e.nom, e.prenom, e.matricule
+                LIMIT :limite OFFSET :offset';
         $statement = $this->db->prepare($sql);
-        $statement->execute(['classe' => $classe, 'annee' => $annee]);
+        $statement->bindValue(':classe', $classe, $classe === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+        $statement->bindValue(':annee', $annee, $annee === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $statement->bindValue(':limite', $limite, PDO::PARAM_INT);
+        $statement->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $statement->execute();
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function compter(?int $classe, ?string $annee): int
+    {
+        $statement = $this->db->prepare(
+            'SELECT COUNT(*)
+             FROM inscription
+             WHERE (:classe IS NULL OR id_classe = :classe)
+               AND (:annee IS NULL OR anne_academique = :annee)'
+        );
+        $statement->bindValue(':classe', $classe, $classe === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+        $statement->bindValue(':annee', $annee, $annee === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $statement->execute();
+
+        return (int) $statement->fetchColumn();
     }
 
     public function classes(): array

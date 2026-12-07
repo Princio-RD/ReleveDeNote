@@ -9,6 +9,11 @@
  * @var array<string, mixed>|null  $modifie
  */
 $modifie = $modifie ?? null;
+$idFormulaire = (int) old_input('id', $modifie['id_etudiant'] ?? 0);
+$matriculeFormulaire = old_input('matricule', $modifie['matricule'] ?? '');
+$nomFormulaire = old_input('nom', $modifie['nom'] ?? '');
+$prenomFormulaire = old_input('prenom', $modifie['prenom'] ?? '');
+$naissanceFormulaire = old_input('date_naissance', $modifie['date_naissance'] ?? '');
 ?>
 
 <div class="page-head">
@@ -61,34 +66,36 @@ $modifie = $modifie ?? null;
 <?php endif; ?>
 
 <section class="card">
-	<h2><?= $modifie === null ? 'Ajouter un étudiant' : 'Modifier un étudiant' ?></h2>
+	<h2><?= $idFormulaire === 0 ? 'Ajouter un étudiant' : 'Modifier un étudiant' ?></h2>
 
 	<form method="post" action="/etudiants/enregistrer">
 		<?= csrf_field() ?>
-		<input type="hidden" name="id" value="<?= $modifie === null ? 0 : (int) $modifie['id_etudiant'] ?>">
+		<input type="hidden" name="id" value="<?= $idFormulaire ?>">
+		<input type="hidden" name="q" value="<?= e($recherche ?? '') ?>">
+		<input type="hidden" name="page" value="<?= (int) $page ?>">
 
 		<div class="grid">
 			<div class="field">
 				<label for="matricule">Matricule</label>
-				<input id="matricule" name="matricule" value="<?= e($modifie['matricule'] ?? '') ?>" required>
+				<input id="matricule" name="matricule" value="<?= e($matriculeFormulaire) ?>" required>
 			</div>
 			<div class="field">
 				<label for="nom">Nom</label>
-				<input id="nom" name="nom" value="<?= e($modifie['nom'] ?? '') ?>" required>
+				<input id="nom" name="nom" value="<?= e($nomFormulaire) ?>" required>
 			</div>
 			<div class="field">
 				<label for="prenom">Prénom</label>
-				<input id="prenom" name="prenom" value="<?= e($modifie['prenom'] ?? '') ?>" required>
+				<input id="prenom" name="prenom" value="<?= e($prenomFormulaire) ?>" required>
 			</div>
 			<div class="field">
 				<label for="date_naissance">Date de naissance</label>
-				<input id="date_naissance" type="date" name="date_naissance" value="<?= e($modifie['date_naissance'] ?? '') ?>" required>
+				<input id="date_naissance" type="date" name="date_naissance" value="<?= e($naissanceFormulaire) ?>" required>
 			</div>
 		</div>
 
 		<div class="form-actions">
 			<button class="btn" type="submit">Enregistrer</button>
-			<?php if ($modifie !== null): ?>
+			<?php if ($idFormulaire > 0): ?>
 				<a class="btn btn--ghost" href="/etudiants">Annuler</a>
 			<?php endif; ?>
 		</div>

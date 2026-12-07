@@ -4,11 +4,14 @@ use app\config\Auth;
 use app\controllers\AuthController;
 use app\controllers\ClasseController;
 use app\controllers\DashboardController;
+use app\controllers\EnseignantNoteController;
 use app\controllers\ErrorController;
 use app\controllers\EtudiantController;
+use app\controllers\EspaceEtudiantController;
 use app\controllers\MatiereController;
 use app\controllers\MatiereSemestreController;
 use app\controllers\ProfilController;
+use app\controllers\ResultatsController;
 use app\controllers\SemestreController;
 use app\controllers\UtilisateurController;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -41,17 +44,35 @@ $app->before('start', function (): void {
 	Auth::requireLogin();
 });
 
-$router->group('', function (Router $router): void {
+$router->group('', function (Router $router) use ($app, $dsn): void {
 
 	/* Authentification */
 	$router->get('/login', [AuthController::class, 'formulaire']);
 	$router->post('/login', [AuthController::class, 'connexion']);
-	$router->get('/logout', [AuthController::class, 'deconnexion']);
+	$router->post('/logout', [AuthController::class, 'deconnexion']);
 
 	/* Tableau de bord et profil */
 	$router->get('/', [DashboardController::class, 'index']);
 	$router->get('/profil', [ProfilController::class, 'afficher']);
 	$router->post('/profil', [ProfilController::class, 'enregistrer']);
+
+	/* Espace étudiant : les données proviennent toujours du compte connecté */
+	$espaceEtudiant = new EspaceEtudiantController($app, $dsn);
+	$router->get('/mon-espace', [$espaceEtudiant, 'index']);
+	$router->get('/mon-espace/notes', [$espaceEtudiant, 'notes']);
+
+	/* Saisie enseignant : contrôlée par affectation à chaque requête */
+	$enseignantNote = new EnseignantNoteController($app, $dsn);
+	$router->get('/enseignant/notes/ajouter', [$enseignantNote, 'formulaire']);
+	$router->post('/enseignant/notes/ajouter', [$enseignantNote, 'enregistrer']);
+
+	/* Pages de résultats en attente de règles de calcul validées */
+	$resultats = new ResultatsController();
+	$router->get('/moyennes', [$resultats, 'moyennes']);
+	$router->get('/releves', [$resultats, 'releves']);
+	$router->get('/classement', [$resultats, 'classement']);
+	$router->get('/mon-espace/releve', [$resultats, 'releveEtudiant']);
+	$router->get('/mon-espace/rang', [$resultats, 'rangEtudiant']);
 
 	/* Comptes utilisateurs */
 	$router->get('/utilisateurs', [UtilisateurController::class, 'index']);

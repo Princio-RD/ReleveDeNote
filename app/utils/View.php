@@ -28,6 +28,7 @@ class View
 		ob_start();
 		$app->render($view, $data);
 		$content = ob_get_clean();
+		unset($_SESSION['old_input']);
 
 		$app->render('layout', array_merge($data, [
 			'title'   => $title,

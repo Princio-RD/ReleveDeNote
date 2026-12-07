@@ -52,6 +52,7 @@ class ProfilController extends Controller
 		}
 
 		if ($erreur !== null) {
+			flash_input(['nom_utilisateur' => $login]);
 			flash('error', $erreur);
 			redirect_to('/profil');
 		}

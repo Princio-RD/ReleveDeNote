@@ -68,9 +68,9 @@ class UtilisateurController extends Controller
 			$erreur = 'Le rôle choisi est invalide.';
 		} elseif (strlen($motDePasse) < 8) {
 			$erreur = 'Le mot de passe doit contenir au moins 8 caractères.';
-		} elseif ($role === 'ETUDIANT' && $idEtudiant === 0) {
+		} elseif ($role === 'ETUDIANT' && ($idEtudiant < 1 || $model->etudiantExiste($idEtudiant) === false)) {
 			$erreur = 'Un compte étudiant doit être lié à un étudiant.';
-		} elseif ($role === 'ENSEIGNANT' && $idEnseignant === 0) {
+		} elseif ($role === 'ENSEIGNANT' && ($idEnseignant < 1 || $model->enseignantExiste($idEnseignant) === false)) {
 			$erreur = 'Un compte enseignant doit être lié à un enseignant.';
 		} elseif ($model->loginPris($login) === true) {
 			$erreur = 'Cet identifiant est déjà utilisé.';
@@ -82,6 +82,7 @@ class UtilisateurController extends Controller
 		}
 
 		if ($erreur !== null) {
+			flash_input($_POST);
 			flash('error', $erreur);
 			redirect_to('/utilisateurs');
 		}
@@ -106,15 +107,26 @@ class UtilisateurController extends Controller
 			Auth::forbidden();
 		}
 
-		$id = (int) ($_POST['id'] ?? 0);
+		$id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 		$motDePasse = (string) ($_POST['mot_de_passe'] ?? '');
+		$model = new UtilisateurModel();
 
-		if ($id === 0 || strlen($motDePasse) < 8) {
+		if ($id === false) {
+			flash('error', 'Le compte sélectionné est invalide.');
+			redirect_to('/utilisateurs');
+		}
+
+		if (strlen($motDePasse) < 8) {
 			flash('error', 'Le mot de passe doit contenir au moins 8 caractères.');
 			redirect_to('/utilisateurs');
 		}
 
-		(new UtilisateurModel())->changerMotDePasse($id, password_hash($motDePasse, PASSWORD_DEFAULT));
+		if ($model->parId($id) === null) {
+			flash('error', 'Ce compte n\'existe pas.');
+			redirect_to('/utilisateurs');
+		}
+
+		$model->changerMotDePasse($id, password_hash($motDePasse, PASSWORD_DEFAULT));
 
 		flash('success', 'Mot de passe réinitialisé.');
 		redirect_to('/utilisateurs');

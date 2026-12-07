@@ -84,10 +84,26 @@ class UtilisateurModel extends Model
 		return $requete->fetch() !== false;
 	}
 
+	public function etudiantExiste(int $idEtudiant): bool
+	{
+		$requete = $this->pdo->prepare('SELECT id_etudiant FROM etudiant WHERE id_etudiant = ?');
+		$requete->execute([$idEtudiant]);
+
+		return $requete->fetch() !== false;
+	}
+
 	public function enseignantLie(int $idEnseignant): bool
 	{
 		$requete = $this->pdo->prepare('SELECT id_utilisateur FROM utilisateur WHERE id_enseignant = ?');
 		$requete->execute([$idEnseignant]);
+		return $requete->fetch() !== false;
+	}
+
+	public function enseignantExiste(int $idEnseignant): bool
+	{
+		$requete = $this->pdo->prepare('SELECT id_enseignant FROM enseignant WHERE id_enseignant = ?');
+		$requete->execute([$idEnseignant]);
+
 		return $requete->fetch() !== false;
 	}
 

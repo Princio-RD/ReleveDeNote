@@ -26,7 +26,13 @@ class ErrorController extends Controller
 			(new SecurityHeadersMiddleware($this->app))->before([]);
 		}
 
-		Flight::response()->status(404);
+		if ($this->app !== null) {
+			$this->app->response()->status(404);
+		} else {
+			Flight::response()->status(404);
+		}
+		http_response_code(404);
 		View::page('errors/404', [], 'Page introuvable');
+		exit;
 	}
 }
