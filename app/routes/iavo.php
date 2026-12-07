@@ -24,3 +24,5 @@ $router->get('/notes/creer', [$notes, 'formulaire']);
 $router->post('/notes/creer', [$notes, 'creer']);
 $router->get('/notes/@id:[1-9][0-9]*/modifier', [$notes, 'formulaireModification']);
 $router->post('/notes/@id:[1-9][0-9]*/modifier', [$notes, 'modifier']);
+$router->get('/notes/@id:[1-9][0-9]*/supprimer', [$notes, 'confirmerSuppression']);
+$router->post('/notes/@id:[1-9][0-9]*/supprimer', [$notes, 'supprimer']);

@@ -40,3 +40,7 @@ Vérifications sur une base de test : notes 0, 20 et 15,5 acceptées. Note hors 
 Modification d’une note consignée le 7 décembre 2026 à 21:26 (heure de Nairobi).
 Le lien « Modifier » ouvre un formulaire prérempli. NoteController réutilise les validations de création. SQLite vérifie la correspondance de l’année académique lors de la mise à jour.
 Vérifications sur une base de test : préremplissage, modification et sauvegarde identique réussies. Saisies invalides, accès enseignant et note inexistante refusés. La création reste fonctionnelle.
+
+Suppression d’une note consignée le 7 décembre 2026 à 21:32 (heure de Nairobi).
+Le lien « Supprimer » affiche l’étudiant, la matière-semestre et l’évaluation avant confirmation. Le contrôleur réserve la suppression à l’administrateur et vérifie le jeton du formulaire.
+Vérifications sur une base SQLite de test : l’écran de confirmation conserve la note, l’envoi confirmé supprime uniquement la note ciblée, et les requêtes avec un rôle non autorisé, un jeton invalide ou une note inexistante sont refusées.

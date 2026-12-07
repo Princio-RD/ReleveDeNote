@@ -73,13 +73,29 @@ final class NoteModel
     public function trouver(int $id): ?array
     {
         $statement = $this->db->prepare(
-            'SELECT id_inscription AS inscription, id_matiere_semestre AS matiere_semestre,
-                    note, date_evaluation, type_evaluation
-             FROM note WHERE id_note = :id'
+            'SELECT n.id_inscription AS inscription, n.id_matiere_semestre AS matiere_semestre,
+                    n.note, n.date_evaluation, n.type_evaluation,
+                    e.nom, e.prenom, e.matricule, m.libelle AS matiere, s.libelle AS semestre,
+                    s.annee_academique AS annee
+             FROM note n
+             JOIN inscription i ON i.id_inscription = n.id_inscription
+             JOIN etudiant e ON e.id_etudiant = i.id_etudiant
+             JOIN matiere_semestre ms ON ms.id_matiere_semestre = n.id_matiere_semestre
+             JOIN matiere m ON m.id_matiere = ms.id_matiere
+             JOIN semestre s ON s.id_semestre = ms.id_semestre
+             WHERE n.id_note = :id'
         );
         $statement->execute(['id' => $id]);
 
         return $statement->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    public function supprimer(int $id): bool
+    {
+        $statement = $this->db->prepare('DELETE FROM note WHERE id_note = :id');
+        $statement->execute(['id' => $id]);
+
+        return $statement->rowCount() === 1;
     }
 
     public function modifier(int $id, int $inscription, int $matiereSemestre, float $note, string $date, string $type): bool

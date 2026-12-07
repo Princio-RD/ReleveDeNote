@@ -40,7 +40,10 @@
                     <td><?= $echapper($note['type_evaluation']) ?></td>
                     <td><?= $echapper($note['date_evaluation']) ?></td>
                     <td><?= $echapper($note['note']) ?></td>
-                    <td><a href="/notes/<?= $echapper($note['id_note']) ?>/modifier">Modifier</a></td>
+                    <td>
+                        <a href="/notes/<?= $echapper($note['id_note']) ?>/modifier">Modifier</a>
+                        <a href="/notes/<?= $echapper($note['id_note']) ?>/supprimer">Supprimer</a>
+                    </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

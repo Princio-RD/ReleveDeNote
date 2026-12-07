@@ -66,6 +66,55 @@ final class NoteController
         $this->enregistrer($identifiant);
     }
 
+    public function confirmerSuppression(string $identifiant): void
+    {
+        if (!$this->autoriserAdmin()) {
+            return;
+        }
+
+        $id = filter_var($identifiant, FILTER_VALIDATE_INT);
+        $model = new NoteModel(new PDO($this->dsn));
+        $note = $id === false ? null : $model->trouver($id);
+        if ($note === null) {
+            $this->app->halt(404, 'Note introuvable.');
+            return;
+        }
+
+        $_SESSION['csrf_note'] ??= bin2hex(random_bytes(32));
+        $this->app->render('notes/supprimer', [
+            'note' => $note,
+            'csrf' => $_SESSION['csrf_note'],
+        ]);
+    }
+
+    public function supprimer(string $identifiant): void
+    {
+        if (!$this->autoriserAdmin() || !$this->verifierJeton($this->app->request()->data->csrf)) {
+            return;
+        }
+
+        $id = filter_var($identifiant, FILTER_VALIDATE_INT);
+        $db = new PDO($this->dsn);
+        $db->exec('PRAGMA foreign_keys = ON');
+        $model = new NoteModel($db);
+        if ($id === false || !$model->supprimer($id)) {
+            $this->app->halt(404, 'Note introuvable.');
+            return;
+        }
+
+        $this->app->redirect('/notes', 303);
+    }
+
+    private function verifierJeton(mixed $jetonRecu): bool
+    {
+        $jeton = $_SESSION['csrf_note'] ?? '';
+        if ($jeton === '' || !is_string($jetonRecu) || !hash_equals($jeton, $jetonRecu)) {
+            $this->app->halt(403, 'Formulaire expiré. Ouvrez-le à nouveau.');
+            return false;
+        }
+        return true;
+    }
+
     private function enregistrer(?string $identifiant): void
     {
         if (!$this->autoriserAdmin()) {
@@ -73,9 +122,7 @@ final class NoteController
         }
 
         $data = $this->app->request()->data;
-        $jeton = $_SESSION['csrf_note'] ?? '';
-        if ($jeton === '' || !is_string($data->csrf) || !hash_equals($jeton, $data->csrf)) {
-            $this->app->halt(403, 'Formulaire expiré. Ouvrez-le à nouveau.');
+        if (!$this->verifierJeton($data->csrf)) {
             return;
         }
 
