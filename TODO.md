@@ -17,30 +17,32 @@
 
 | | Princio | Iavo |
 |---|---|---|
-| **Domaine** | Authentification et comptes, espace **administrateur** (référentiels : étudiants, classes, matières, semestres, coefficients) | Opérations (inscriptions, notes, calculs, relevés, classement) et espace **étudiant** |
-| **Routes** | `/login` `/logout` `/utilisateurs` `/etudiants` `/classes` `/matieres` `/semestres` `/matieres-semestres` | `/inscriptions` `/notes` `/moyennes` `/releves` `/classement` `/mon-espace` |
+| **Domaine** | Authentification, comptes (dont ENSEIGNANT), droits et référentiels de l’espace **administrateur** | Inscriptions, notes, calculs, relevés, classement, espace **étudiant** et formulaire d’ajout de notes **enseignant** |
+| **Routes** | `/login` `/logout` `/utilisateurs` `/etudiants` `/classes` `/matieres` `/semestres` `/matieres-semestres` | `/inscriptions` `/notes` `/enseignant/notes/ajouter` `/moyennes` `/releves` `/classement` `/mon-espace` |
 | **Fichier de routes** | `app/routes/princio.php` | `app/routes/iavo.php` |
 | **Préfixe des fichiers** | `Auth*`, `Utilisateur*`, `Etudiant*`, `Classe*`, `Matiere*`, `Semestre*` | `Inscription*`, `Note*`, `Moyenne*`, `Releve*`, `Espace*` |
 
 ### Rôles : qui voit quoi
 
-Il y a deux rôles : **ADMIN** (administrateur) et **ETUDIANT**.
+Les comptes ont trois rôles : **ADMIN**, **ENSEIGNANT** et **ETUDIANT**. Le visiteur est une personne sans session.
 
-| Module | Visiteur (non connecté) | ETUDIANT | ADMIN |
-|---|---|---|---|
-| `/login` | ✅ | ✅ | ✅ |
-| Référentiels (étudiants, classes, matières, semestres, coefficients) | ❌ | ❌ | ✅ CRUD |
-| Comptes utilisateurs (`/utilisateurs`) | ❌ | ❌ | ✅ CRUD |
-| Inscriptions | ❌ | ❌ | ✅ CRUD |
-| Notes (saisie) | ❌ | ❌ | ✅ CRUD |
-| Moyennes, relevés, classement de **tous** les étudiants | ❌ | ❌ | ✅ lecture |
-| Espace personnel (`/mon-espace` : **ses** notes, moyennes, relevé, rang) | ❌ | ✅ lecture seule | ❌ (pas concerné) |
+| Module | Visiteur | ETUDIANT | ENSEIGNANT | ADMIN |
+|---|---|---|---|---|
+| Connexion | ✅ | ✅ | ✅ | ✅ |
+| Déconnexion | ❌ | ✅ | ✅ | ✅ |
+| Profil personnel (identifiant de connexion et mot de passe) | ❌ | ✅ son compte | ❌ | ✅ son compte |
+| Référentiels et comptes utilisateurs | ❌ | ❌ | ❌ | ✅ CRUD |
+| Inscriptions | ❌ | ❌ | ❌ | ✅ CRUD |
+| Gestion des notes (`/notes`) | ❌ | ❌ | ❌ | ✅ CRUD |
+| Formulaire enseignant (`/enseignant/notes/ajouter`) | ❌ | ❌ | ✅ ajout uniquement | ❌ |
+| Moyennes, relevés et classement collectifs | ❌ | ❌ | ❌ | ✅ lecture |
+| Espace personnel (`/mon-espace`) | ❌ | ✅ ses résultats en lecture seule | ❌ | ❌ |
 
 ### Contrat d'authentification (à respecter par les deux)
 
 Princio développe la connexion. Iavo n'a pas à l'attendre : il s'appuie seulement sur ce contrat.
 
-- Après connexion, la session contient : `$_SESSION['user'] = ['id' => int, 'role' => 'ADMIN' | 'ETUDIANT', 'id_etudiant' => int | null]`
+- Après connexion, la session contient : `$_SESSION['user'] = ['id' => int, 'role' => 'ADMIN' | 'ENSEIGNANT' | 'ETUDIANT', 'id_etudiant' => int | null]`
 - Helper `app/config/Auth.php` : `Auth::user()`, `Auth::requireLogin()`, `Auth::requireRole('ADMIN')`
 - Chaque route vérifie le rôle **côté serveur** (cacher un bouton dans la vue ne suffit pas).
 - En attendant la connexion de Princio, Iavo utilise un `dev_login.php` local (dans `.gitignore`) qui remplit la session à la main.
@@ -83,16 +85,19 @@ Princio développe la connexion. Iavo n'a pas à l'attendre : il s'appuie seulem
 
 | Code | Règle |
 |---|---|
-| RG18 | Il existe deux rôles : **ADMIN** et **ETUDIANT**. Un compte a exactement un rôle. |
+| RG18 | Un compte a exactement un rôle parmi **ADMIN**, **ENSEIGNANT** et **ETUDIANT**. |
 | RG19 | Le login d'un compte est unique. Le mot de passe est stocké **haché** (`password_hash`), jamais en clair. |
-| RG20 | Un compte ETUDIANT est lié à **un seul étudiant**, et un étudiant a **au plus un compte**. Un compte ADMIN n'est lié à aucun étudiant. |
+| RG20 | Un compte ETUDIANT est lié à **un seul étudiant**, et un étudiant a **au plus un compte**. Les comptes ADMIN et ENSEIGNANT ont un `id_etudiant` nul. |
 | RG21 | Toutes les pages, sauf `/login`, demandent d'être connecté. Sinon, redirection vers `/login`. |
 | RG22 | L'**administrateur** a accès à tous les modules : référentiels, comptes, inscriptions, notes, moyennes, relevés, classement. |
-| RG23 | L'**étudiant** a un accès en **lecture seule** à ses propres notes, moyennes, relevé et rang. Il ne peut rien créer, modifier ni supprimer. |
+| RG23 | L’**étudiant** consulte ses propres notes, moyennes, relevé et rang en lecture seule. Sur son profil personnel, il peut modifier son identifiant de connexion ou son mot de passe après vérification de son mot de passe actuel. Les données du dossier scolaire relèvent de l’administration. |
 | RG24 | L'étudiant ne voit jamais les données d'un autre étudiant : son identifiant vient de la **session**, jamais de l'URL ni d'un formulaire. |
 | RG25 | Un étudiant qui ouvre une route d'administration, ou un relevé d'un autre étudiant, reçoit une erreur **403**. |
 | RG26 | L'étudiant voit **son rang** et le nombre d'étudiants de sa classe, mais pas les notes ni les noms des autres. **(à valider)** |
 | RG27 | Il doit toujours rester **au moins un administrateur** : le dernier compte ADMIN ne peut pas être supprimé. **(à valider)** |
+| RG28 | L’enseignant peut uniquement créer une note unitaire. Son formulaire affiche les informations nécessaires au choix d’une inscription et d’une matière-semestre. Toute consultation des notes existantes, modification, suppression, saisie en lot ou action sur un autre module renvoie **403**. Les règles RG10 à RG12 s’appliquent à sa saisie. |
+
+**À valider** — Limiter, si nécessaire, le choix des inscriptions et des matières-semestres aux affectations de chaque enseignant. Ces affectations ne figurent pas dans le schéma actuel.
 
 ---
 
@@ -105,11 +110,12 @@ Chaque tâche ne dépend de rien d'autre.
 - [ ] **Princio** — Créer le layout commun des vues (`app/views/layout.php` : header, menu, footer) et le CSS de base
 - [ ] **Princio** — Définir la structure des dossiers : `app/controllers`, `app/models`, `app/views`, `app/routes`, et charger `routes/princio.php` + `routes/iavo.php` dans `index.php`
 - [ ] **Princio** — Écrire `migration_auth.sql` (table `utilisateur`, voir section 1) (RG18 à RG20)
+- [ ] **Princio** — Prévoir une migration SQLite qui ajoute ENSEIGNANT à la contrainte de rôle et conserve les comptes existants.
 - [ ] **Princio** — Écrire `app/config/Auth.php` selon le contrat d'authentification (`user()`, `requireLogin()`, `requireRole()`) et le merger tôt dans `main`
 - [ ] **Iavo** — Préparer la base : script d'installation (`init.sql` puis `migration.sql`), vérifier qu'ils passent sur PostgreSQL
 - [ ] **Iavo** — Écrire `seed_iavo.sql` : jeu de données minimal (étudiants, classes, matières, semestres, matières-semestres avec coefficients) pour tester ses modules sans dépendre des CRUD de Princio
 - [ ] **Iavo** — Ajouter dans `seed_iavo.sql` 1 compte ADMIN et 2 comptes ETUDIANT liés à des étudiants du jeu de test (mots de passe hachés avec `password_hash`)
-- [ ] **Iavo** — Créer `dev_login.php` (local, dans `.gitignore`) qui remplit `$_SESSION['user']` selon le contrat, pour tester les deux rôles sans attendre la connexion de Princio
+- [ ] **Iavo** — Ajouter un compte ENSEIGNANT de démonstration au jeu de test. Prévoir les trois rôles dans la session de test locale.
 - [ ] **Iavo** — Écrire le `README.md` : installation, lancement, convention de branches et de commits
 - [ ] **Les deux** — Valider ensemble la liste des règles marquées *(à valider)* (RG04, RG09, RG12 à RG17, RG26, RG27) et le contrat d'authentification
 
@@ -123,10 +129,11 @@ Chaque tâche ne dépend de rien d'autre.
 - [ ] Page `/login` : formulaire, vérification avec `password_verify`, message d'erreur neutre (RG19)
 - [ ] Remplir `$_SESSION['user']` exactement comme dans le contrat, et appeler `session_regenerate_id()` à la connexion
 - [ ] `/logout` : détruire la session
-- [ ] Redirection après connexion : ADMIN vers le tableau de bord, ETUDIANT vers `/mon-espace` (simple redirection par URL, sans utiliser le code de Iavo)
+- [ ] Redirection après connexion : ADMIN vers le tableau de bord, ETUDIANT vers `/mon-espace`, ENSEIGNANT vers `/enseignant/notes/ajouter`. Afficher uniquement le lien de saisie et la déconnexion dans le menu enseignant.
 - [ ] Filtre `Flight::before('start', ...)` : toute route hors `/login` exige une connexion (RG21)
 - [ ] Pages d'erreur **403** (accès interdit) et **404** (RG25)
-- [ ] Gestion des comptes (ADMIN seulement) : lister, créer un compte ETUDIANT lié à un étudiant (liste déroulante alimentée par SQL), créer un compte ADMIN, réinitialiser un mot de passe, supprimer (RG18, RG20)
+- [ ] Gestion des comptes (ADMIN seulement) : lister, créer un compte ETUDIANT lié à un étudiant, créer un compte ADMIN ou ENSEIGNANT, réinitialiser un mot de passe, supprimer (RG18, RG20).
+- [ ] **Princio** — Ajouter `/profil` pour ADMIN et ETUDIANT. Utiliser l’identifiant du compte en session. Demander le mot de passe actuel pour changer le login ou le mot de passe, refuser un login déjà utilisé et hacher le nouveau mot de passe avant enregistrement. Refuser l’accès au rôle ENSEIGNANT.
 - [ ] Empêcher la suppression du dernier ADMIN (RG27)
 - [ ] Gérer les erreurs : login déjà pris (`23505`), étudiant déjà lié à un compte (RG20)
 - [ ] Script `scripts/create_admin.php` pour créer le premier administrateur
@@ -175,6 +182,7 @@ Chaque tâche ne dépend de rien d'autre.
 > Iavo lit les tables référentielles **directement en SQL** (`SELECT` / `JOIN`) : il n'utilise aucune classe de Princio.
 >
 > **Droits** : `/inscriptions`, `/notes`, `/moyennes`, `/classement` et `/releves/:id_etudiant` sont réservés à l'**ADMIN** (`Auth::requireRole('ADMIN')`, RG22). `/mon-espace` est réservé à l'**ETUDIANT** (RG23).
+> `/enseignant/notes/ajouter` est réservé à l’**ENSEIGNANT**, en GET pour le formulaire et en POST pour la création (RG28).
 
 ### 5.1 Inscriptions (`/inscriptions`)
 - [ ] Modèle `InscriptionModel` : lister (avec `JOIN` étudiant + classe), créer, modifier, supprimer
@@ -189,6 +197,8 @@ Chaque tâche ne dépend de rien d'autre.
 - [ ] Validation 0 ≤ note ≤ 20, y compris côté serveur (RG10)
 - [ ] Vérifier la cohérence année inscription / année semestre (RG12)
 - [ ] Saisie en lot : toutes les notes d'une classe pour une matière-semestre dans un seul tableau
+- [ ] **Iavo** — Créer le formulaire enseignant dédié. Protéger l’affichage et l’enregistrement par `Auth::requireRole('ENSEIGNANT')`. Réutiliser la validation et l’insertion d’une note administrateur. Afficher un retour de succès ou d’erreur sans liste de notes.
+- [ ] **Iavo** — Tester la création avec une saisie valide et une saisie invalide. Vérifier le refus des accès à la liste, à la modification, à la suppression, à la saisie en lot et aux autres modules. Vérifier qu’un étudiant ne peut pas envoyer le formulaire enseignant.
 - [ ] Gérer les erreurs PostgreSQL (`23503` clé étrangère, `23514` contrainte CHECK) avec des messages lisibles
 
 ### 5.3 Calcul des moyennes (`/moyennes`)
@@ -221,7 +231,7 @@ Chaque tâche ne dépend de rien d'autre.
 
 ### 5.7 Finitions Iavo
 - [ ] Étendre `seed_iavo.sql` avec assez de notes pour tester tous les calculs
-- [ ] Tester chaque module seul avec son jeu de données, une fois en ADMIN et une fois en ETUDIANT
+- [ ] Tester chaque module avec son jeu de données en ADMIN, ETUDIANT et ENSEIGNANT selon la matrice des droits.
 
 ---
 
@@ -232,8 +242,9 @@ Chaque tâche ne dépend de rien d'autre.
 - [ ] Supprimer `dev_login.php` ou le mettre dans le `gitinore` des tests : tout passe maintenant par le vrai `/login` de Princio
 - [ ] Test de bout en bout en **ADMIN** : créer un étudiant → l'inscrire → créer son compte → saisir ses notes → consulter son relevé et le classement
 - [ ] Test de bout en bout en **ETUDIANT** : se connecter avec le compte créé → voir ses notes, son relevé et son rang
+- [ ] Test de bout en bout en **ENSEIGNANT** : créer le compte depuis l’administration, se connecter, ajouter une note et vérifier sa présence depuis l’espace administratif. Vérifier le refus des autres actions.
 - [ ] Test des accès : visiteur non connecté, étudiant sur une route admin, étudiant sur les données d'un autre (RG21, RG24, RG25)
-- [ ] Tester les règles de gestion une par une (RG01 à RG27) avec des données invalides
+- [ ] Tester les règles de gestion une par une (RG01 à RG28) avec des données invalides
 - [ ] Relecture du code, nettoyage, mise à jour du README
 - [ ] Préparer la démonstration / la remise du projet
 
@@ -244,5 +255,5 @@ Chaque tâche ne dépend de rien d'autre.
 1. Le code est sur la branche personnelle, sans erreur PHP.
 2. Les règles de gestion concernées sont testées avec une donnée valide **et** une donnée invalide.
 3. Les erreurs de la base sont transformées en messages compréhensibles.
-4. L'accès est testé avec les deux rôles : autorisé pour le bon rôle, **403** pour l'autre.
+4. L'accès est testé pour chaque rôle selon la matrice des droits, y compris les refus **403**.
 5. Une pull request est ouverte et relue par l'autre personne.
