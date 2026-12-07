@@ -1,0 +1,1 @@
+INSERT INTO nom_table (col1, col2) VALUES (data1, data2)
