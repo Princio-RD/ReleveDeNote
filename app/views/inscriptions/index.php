@@ -9,6 +9,7 @@
 <body>
 <main>
     <h1>Inscriptions</h1>
+    <p><a href="inscriptions/creer">Nouvelle inscription</a></p>
     <form method="get">
         <label for="classe">Classe</label>
         <select id="classe" name="classe">

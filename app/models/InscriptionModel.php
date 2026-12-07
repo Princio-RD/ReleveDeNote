@@ -37,4 +37,22 @@ final class InscriptionModel
         return $this->db->query('SELECT DISTINCT anne_academique FROM inscription ORDER BY anne_academique DESC')
             ->fetchAll(PDO::FETCH_COLUMN);
     }
+
+    public function etudiants(): array
+    {
+        return $this->db->query('SELECT id_etudiant, matricule, nom, prenom FROM etudiant ORDER BY nom, prenom, matricule')
+            ->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function creer(int $etudiant, int $classe, string $annee): bool
+    {
+        $statement = $this->db->prepare(
+            'INSERT INTO inscription (id_etudiant, id_classe, anne_academique)
+             VALUES (:etudiant, :classe, :annee)
+             ON CONFLICT (id_etudiant, anne_academique) DO NOTHING'
+        );
+        $statement->execute(['etudiant' => $etudiant, 'classe' => $classe, 'annee' => $annee]);
+
+        return $statement->rowCount() === 1;
+    }
 }

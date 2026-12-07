@@ -8,4 +8,7 @@ use flight\net\Router;
 /** @var Engine $app */
 /** @var string $dsn */
 
-$router->get('/inscriptions', [new InscriptionController($app, $dsn), 'index']);
+$inscriptions = new InscriptionController($app, $dsn);
+$router->get('/inscriptions', [$inscriptions, 'index']);
+$router->get('/inscriptions/creer', [$inscriptions, 'formulaire']);
+$router->post('/inscriptions/creer', [$inscriptions, 'creer']);
