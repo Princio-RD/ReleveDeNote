@@ -10,6 +10,7 @@
 <main>
     <h1>Notes</h1>
     <p><a href="/notes/creer">Ajouter une note</a></p>
+    <p><a href="/notes/lot">Saisir les notes en lot</a></p>
     <?php if ($notes === []): ?>
         <p>Aucune note enregistrée.</p>
     <?php else: ?>
@@ -25,6 +26,7 @@
                     <th scope="col">Évaluation</th>
                     <th scope="col">Date</th>
                     <th scope="col">Note sur 20</th>
+                    <th scope="col">Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -39,6 +41,10 @@
                     <td><?= $echapper($note['type_evaluation']) ?></td>
                     <td><?= $echapper($note['date_evaluation']) ?></td>
                     <td><?= $echapper($note['note']) ?></td>
+                    <td>
+                        <a href="/notes/<?= $echapper($note['id_note']) ?>/modifier">Modifier</a>
+                        <a href="/notes/<?= $echapper($note['id_note']) ?>/supprimer">Supprimer</a>
+                    </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

@@ -4,11 +4,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Ajouter une note</title>
+    <title><?= $echapper($titre) ?></title>
 </head>
 <body>
 <main>
-    <h1>Ajouter une note</h1>
+    <h1><?= $echapper($titre) ?></h1>
     <?php if ($erreurs !== []): ?>
         <ul role="alert">
         <?php foreach ($erreurs as $erreur): ?>
