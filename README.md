@@ -188,9 +188,3 @@ Les moyennes, relevés et rangs sont dérivés des inscriptions, des notes et de
 4. Activer le compte étudiant selon la procédure retenue et consulter le relevé.
 5. Filtrer la liste administrative, supprimer un dossier sans inscription après confirmation et consulter le tableau de bord.
 
-### Décisions ouvertes
-
-- Faire valider par l’encadrant l’adaptation au domaine scolaire, l’activation sur invitation et le niveau de réalisation visé.
-- Préciser si une affectation par classe doit compléter l’affectation par matière-semestre.
-- Confirmer les décisions métier RG04, RG09, RG12 à RG17, RG26 et RG27. Préciser les données manquantes dans les moyennes, le moment et la précision de l’arrondi, ainsi que la portée de la décision d’admission.
-- Achever les migrations SQLite et décider du mode de remise et de la durée de validité des invitations.
