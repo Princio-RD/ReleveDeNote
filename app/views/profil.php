@@ -18,7 +18,7 @@
 
 		<div class="field">
 			<label for="nom_utilisateur">Identifiant</label>
-			<input id="nom_utilisateur" name="nom_utilisateur" value="<?= e($login) ?>" autocomplete="username" required>
+			<input id="nom_utilisateur" name="nom_utilisateur" value="<?= e(old_input('nom_utilisateur', $login)) ?>" autocomplete="username" required>
 		</div>
 
 		<div class="field">

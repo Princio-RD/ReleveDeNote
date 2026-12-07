@@ -17,6 +17,17 @@ class DashboardController extends Controller
 	{
 		Auth::requireRole('ADMIN');
 
-		View::page('home', (new StatistiquesModel())->totaux(), 'Tableau de bord');
+		$model = new StatistiquesModel();
+		$annees = $model->anneesInscription();
+		$annee = trim((string) ($_GET['annee'] ?? ''));
+		if ($annee === '' || !in_array($annee, $annees, true)) {
+			$annee = $annees[0] ?? '';
+		}
+
+		View::page('home', array_merge($model->totaux(), [
+			'annees' => $annees,
+			'anneeSelectionnee' => $annee,
+			'effectifs' => $annee === '' ? [] : $model->effectifsParClasse($annee),
+		]), 'Tableau de bord');
 	}
 }

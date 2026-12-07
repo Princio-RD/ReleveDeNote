@@ -29,7 +29,7 @@ class Auth
 	/**
 	 * Utilisateur connecté, ou null pour un visiteur.
 	 *
-	 * @return array{id: int, role: string, login: string, id_etudiant: int|null}|null
+	 * @return array{id: int, role: string, login: string, id_etudiant: int|null, id_enseignant?: int|null}|null
 	 */
 	public static function user(): ?array
 	{
@@ -65,7 +65,7 @@ class Auth
 	{
 		$user = self::user();
 
-		return ($user === null || $user['id_etudiant'] === null) ? null : (int) $user['id_etudiant'];
+		return ($user === null || ($user['id_etudiant'] ?? null) === null) ? null : (int) $user['id_etudiant'];
 	}
 
 	/**
@@ -89,6 +89,9 @@ class Auth
 			'id_etudiant' => ($utilisateur['id_etudiant'] ?? null) === null
 				? null
 				: (int) $utilisateur['id_etudiant'],
+			'id_enseignant' => ($utilisateur['id_enseignant'] ?? null) === null
+				? null
+				: (int) $utilisateur['id_enseignant'],
 		];
 	}
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\config\Auth;
+use app\models\LoginAttemptModel;
 use app\models\UtilisateurModel;
 use app\utils\View;
 use Flight;
@@ -42,20 +43,40 @@ class AuthController extends Controller
 			return;
 		}
 
+		$ipAddress = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+		$tentatives = new LoginAttemptModel();
+		$delai = $tentatives->blockedFor($ipAddress, $login);
+		if ($delai > 0) {
+			Flight::response()->header('Retry-After', (string) $delai);
+			$this->erreur('Trop de tentatives. Réessayez dans quelques minutes.', $login, 429);
+			return;
+		}
+
 		$utilisateur = (new UtilisateurModel())->parLogin($login);
 
 		// Message neutre : on n'indique pas si l'identifiant existe (RG19)
 		if ($utilisateur === null || password_verify($motDePasse, (string) $utilisateur['mdp']) === false) {
+			$delai = $tentatives->recordFailure($ipAddress, $login);
+			if ($delai > 0) {
+				Flight::response()->header('Retry-After', (string) $delai);
+				$this->erreur('Trop de tentatives. Réessayez dans quelques minutes.', $login, 429);
+				return;
+			}
 			$this->erreur('Identifiant ou mot de passe incorrect.', $login, 401);
 			return;
 		}
 
+		$tentatives->clearPair($ipAddress, $login);
 		Auth::login($utilisateur);
 		Auth::redirect(Auth::home((string) Auth::role()));
 	}
 
 	public function deconnexion(): void
 	{
+		if (csrf_check() === false) {
+			Auth::forbidden();
+		}
+
 		Auth::logout();
 		Auth::redirect('/login');
 	}

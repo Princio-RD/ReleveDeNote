@@ -8,6 +8,8 @@
  * @var array<string, mixed>|null  $modifie
  */
 $modifie = $modifie ?? null;
+$idFormulaire = (int) old_input('id', $modifie['id_matiere'] ?? 0);
+$libelleFormulaire = old_input('libelle', $modifie['libelle'] ?? '');
 ?>
 
 <?php if ($matieres === []): ?>
@@ -27,11 +29,7 @@ $modifie = $modifie ?? null;
 						<td><?= e($matiere['libelle']) ?></td>
 						<td class="actions">
 							<a class="btn btn--ghost btn--small" href="/matieres?modifier=<?= (int) $matiere['id_matiere'] ?>">Modifier</a>
-							<form class="inline" method="post" action="/matieres/supprimer">
-								<?= csrf_field() ?>
-								<input type="hidden" name="id" value="<?= (int) $matiere['id_matiere'] ?>">
-								<button class="btn btn--danger btn--small" type="submit">Supprimer</button>
-							</form>
+							<a class="btn btn--danger btn--small" href="/matieres/<?= (int) $matiere['id_matiere'] ?>/supprimer">Supprimer</a>
 						</td>
 					</tr>
 				<?php endforeach; ?>
@@ -41,20 +39,20 @@ $modifie = $modifie ?? null;
 <?php endif; ?>
 
 <section class="card">
-	<h2><?= $modifie === null ? 'Ajouter une matière' : 'Modifier une matière' ?></h2>
+	<h2><?= $idFormulaire === 0 ? 'Ajouter une matière' : 'Modifier une matière' ?></h2>
 
 	<form method="post" action="/matieres/enregistrer">
 		<?= csrf_field() ?>
-		<input type="hidden" name="id" value="<?= $modifie === null ? 0 : (int) $modifie['id_matiere'] ?>">
+		<input type="hidden" name="id" value="<?= $idFormulaire ?>">
 
 		<div class="field">
 			<label for="libelle">Libellé</label>
-			<input id="libelle" name="libelle" value="<?= e($modifie['libelle'] ?? '') ?>" required>
+			<input id="libelle" name="libelle" value="<?= e($libelleFormulaire) ?>" required>
 		</div>
 
 		<div class="form-actions">
 			<button class="btn" type="submit">Enregistrer</button>
-			<?php if ($modifie !== null): ?>
+			<?php if ($idFormulaire > 0): ?>
 				<a class="btn btn--ghost" href="/matieres">Annuler</a>
 			<?php endif; ?>
 		</div>

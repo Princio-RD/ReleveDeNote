@@ -14,6 +14,24 @@ use PDOException;
  */
 class SemestreController extends Controller
 {
+	public function confirmerSuppression(string $identifiant): void
+	{
+		Auth::requireRole('ADMIN');
+		$id = filter_var($identifiant, FILTER_VALIDATE_INT);
+		$model = new SemestreModel();
+		$semestre = $id === false ? null : $model->parId((int) $id);
+		if ($semestre === null) {
+			(new ErrorController($this->app))->introuvable();
+			return;
+		}
+		View::page('confirm-suppression', [
+			'titre' => 'Supprimer le semestre',
+			'element' => $semestre['libelle'] . ' — ' . $semestre['annee_academique'],
+			'action' => '/semestres/supprimer',
+			'id' => (int) $semestre['id_semestre'],
+			'champ' => 'id',
+		], 'Confirmer la suppression');
+	}
 	public function index(): void
 	{
 		Auth::requireRole('ADMIN');
@@ -22,7 +40,11 @@ class SemestreController extends Controller
 
 		$modifie = null;
 		if (isset($_GET['modifier']) === true) {
-			$modifie = $model->parId((int) $_GET['modifier']);
+			$id = filter_var($_GET['modifier'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+			$modifie = $id === false ? null : $model->parId($id);
+			if ($modifie === null) {
+				(new ErrorController($this->app))->introuvable();
+			}
 		}
 
 		View::page('semestres/index', [
@@ -52,13 +74,18 @@ class SemestreController extends Controller
 			$erreur = 'L\'année académique doit être au format AAAA-AAAA (ex. 2025-2026).';
 		} elseif ((int) $morceaux[2] !== (int) $morceaux[1] + 1) {
 			$erreur = 'Les deux années doivent se suivre (ex. 2025-2026).';
-		} elseif ($model->anneePris($annee, $id) === true) {
-			$erreur = 'Un semestre existe déjà pour cette année académique.';
+		} elseif ($model->libelleAnneePris($libelle, $annee, $id) === true) {
+			$erreur = 'Ce semestre existe déjà pour cette année académique.';
 		}
 
 		if ($erreur !== null) {
+			flash_input($_POST);
 			flash('error', $erreur);
 			redirect_to('/semestres');
+		}
+
+		if ($id > 0 && $model->parId($id) === null) {
+			(new ErrorController($this->app))->introuvable();
 		}
 
 		if ($id > 0) {
@@ -80,8 +107,14 @@ class SemestreController extends Controller
 			Auth::forbidden();
 		}
 
+		$model = new SemestreModel();
+		$id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+		if ($id === false || $model->parId($id) === null) {
+			(new ErrorController($this->app))->introuvable();
+		}
+
 		try {
-			(new SemestreModel())->supprimer((int) ($_POST['id'] ?? 0));
+			$model->supprimer($id);
 			flash('success', 'Semestre supprimé.');
 		} catch (PDOException $exception) {
 			flash('error', 'Suppression impossible : ce semestre a des matières associées.');

@@ -62,6 +62,30 @@ function flash_get(): array
 	return is_array($messages) ? $messages : [];
 }
 
+function flash_input(array $input): void
+{
+	$ignored = ['_token', 'csrf', 'confirmation', 'fichier'];
+	$values = [];
+
+	foreach ($input as $name => $value) {
+		if (!is_string($name) || in_array(strtolower($name), $ignored, true)
+			|| str_contains(strtolower($name), 'password')
+			|| str_contains(strtolower($name), 'mot_de_passe')
+			|| !is_scalar($value)) {
+			continue;
+		}
+
+		$values[$name] = (string) $value;
+	}
+
+	$_SESSION['old_input'] = $values;
+}
+
+function old_input(string $name, mixed $default = ''): mixed
+{
+	return $_SESSION['old_input'][$name] ?? $default;
+}
+
 function csrf_token(): string
 {
 	if (empty($_SESSION['csrf']) === true) {

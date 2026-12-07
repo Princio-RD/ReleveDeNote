@@ -36,7 +36,7 @@
 						<td>
 							<?= $utilisateur['id_etudiant'] === null
 								? '—'
-								: e($utilisateur['nom'] . ' ' . $utilisateur['prenom']) ?>
+								: e($utilisateur['etudiant_nom'] . ' ' . $utilisateur['etudiant_prenom']) ?>
 						</td>
 						<td>
 							<form class="actions" method="post" action="/utilisateurs/mot-de-passe">
@@ -47,11 +47,7 @@
 							</form>
 						</td>
 						<td>
-							<form class="inline" method="post" action="/utilisateurs/supprimer">
-								<?= csrf_field() ?>
-								<input type="hidden" name="id" value="<?= (int) $utilisateur['id_utilisateur'] ?>">
-								<button class="btn btn--danger btn--small" type="submit">Supprimer</button>
-							</form>
+							<a class="btn btn--danger btn--small" href="/utilisateurs/<?= (int) $utilisateur['id_utilisateur'] ?>/supprimer">Supprimer</a>
 						</td>
 					</tr>
 				<?php endforeach; ?>
@@ -69,13 +65,13 @@
 		<div class="grid">
 			<div class="field">
 				<label for="nom_utilisateur">Identifiant</label>
-				<input id="nom_utilisateur" name="nom_utilisateur" autocomplete="off" required>
+				<input id="nom_utilisateur" name="nom_utilisateur" value="<?= e(old_input('nom_utilisateur')) ?>" autocomplete="off" required>
 			</div>
 			<div class="field">
 				<label for="role">Rôle</label>
 				<select id="role" name="role" required>
 					<?php foreach ($roles as $role): ?>
-						<option value="<?= e($role) ?>"<?= $role === 'ETUDIANT' ? ' selected' : '' ?>><?= e($role) ?></option>
+						<option value="<?= e($role) ?>"<?= $role === old_input('role', 'ETUDIANT') ? ' selected' : '' ?>><?= e($role) ?></option>
 					<?php endforeach; ?>
 				</select>
 			</div>
@@ -88,8 +84,19 @@
 				<select id="id_etudiant" name="id_etudiant">
 					<option value="0">— Aucun —</option>
 					<?php foreach ($etudiants as $etudiant): ?>
-						<option value="<?= (int) $etudiant['id_etudiant'] ?>">
+						<option value="<?= (int) $etudiant['id_etudiant'] ?>"<?= (int) $etudiant['id_etudiant'] === (int) old_input('id_etudiant', 0) ? ' selected' : '' ?>>
 							<?= e($etudiant['matricule'] . ' — ' . $etudiant['nom'] . ' ' . $etudiant['prenom']) ?>
+						</option>
+					<?php endforeach; ?>
+				</select>
+			</div>
+			<div class="field">
+				<label for="id_enseignant">Enseignant (compte ENSEIGNANT)</label>
+				<select id="id_enseignant" name="id_enseignant">
+					<option value="0">— Aucun —</option>
+					<?php foreach ($enseignants as $enseignant): ?>
+						<option value="<?= (int) $enseignant['id_enseignant'] ?>"<?= (int) $enseignant['id_enseignant'] === (int) old_input('id_enseignant', 0) ? ' selected' : '' ?>>
+							<?= e($enseignant['prenom'] . ' ' . $enseignant['nom']) ?>
 						</option>
 					<?php endforeach; ?>
 				</select>

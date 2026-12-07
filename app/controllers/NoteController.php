@@ -2,8 +2,11 @@
 
 namespace app\controllers;
 
-use app\models\NoteModel;
+use app\config\Auth;
 use app\models\InscriptionModel;
+use app\models\NoteModel;
+use app\utils\NoteValidation;
+use app\utils\View;
 use flight\Engine;
 use PDO;
 
@@ -15,13 +18,7 @@ final class NoteController
 
     private function autoriserAdmin(): bool
     {
-        if (session_status() !== PHP_SESSION_ACTIVE) {
-            session_start();
-        }
-        if (($_SESSION['user']['role'] ?? null) !== 'ADMIN') {
-            $this->app->halt(403, 'Accès réservé à l’administration.');
-            return false;
-        }
+        Auth::requireRole('ADMIN');
         return true;
     }
 
@@ -31,7 +28,32 @@ final class NoteController
             return;
         }
         $model = new NoteModel(new PDO($this->dsn));
-        $this->app->render('notes/index', ['notes' => $model->lister()]);
+        $query = $this->app->request()->query;
+        $classe = $this->filtreId($query->classe);
+        $semestre = $this->filtreId($query->semestre);
+        $matiere = $this->filtreId($query->matiere);
+        if ($classe === false || $semestre === false || $matiere === false) {
+            flash('error', 'Les filtres sélectionnés ne sont pas valides.');
+            redirect_to('/notes');
+        }
+
+        $parPage = 25;
+        $total = $model->compter($classe, $semestre, $matiere);
+        $pages = max(1, (int) ceil($total / $parPage));
+        $page = max(1, (int) ($query->page ?? 1));
+        $page = min($page, $pages);
+        View::page('notes/index', [
+            'notes' => $model->lister($classe, $semestre, $matiere, $parPage, ($page - 1) * $parPage),
+            'classes' => $model->classes(),
+            'semestres' => $model->semestres(),
+            'matieres' => $model->matieres(),
+            'classeSelectionnee' => $classe,
+            'semestreSelectionne' => $semestre,
+            'matiereSelectionnee' => $matiere,
+            'page' => $page,
+            'pages' => $pages,
+            'total' => $total,
+        ], 'Notes');
     }
 
     public function formulaire(): void
@@ -82,10 +104,10 @@ final class NoteController
         }
 
         $_SESSION['csrf_note'] ??= bin2hex(random_bytes(32));
-        $this->app->render('notes/supprimer', [
+        View::page('notes/supprimer', [
             'note' => $note,
             'csrf' => $_SESSION['csrf_note'],
-        ]);
+        ], 'Supprimer la note');
     }
 
     public function supprimer(string $identifiant): void
@@ -103,6 +125,7 @@ final class NoteController
             return;
         }
 
+        flash('success', 'Note supprimée.');
         $this->app->redirect('/notes', 303);
     }
 
@@ -159,6 +182,7 @@ final class NoteController
             }
             if ($envoi && $erreurs === []) {
                 $db->commit();
+                flash('success', 'Notes enregistrées.');
                 $this->app->redirect('/notes', 303);
                 return;
             }
@@ -172,12 +196,12 @@ final class NoteController
             $this->app->response()->status(422);
         }
         $_SESSION['csrf_note'] ??= bin2hex(random_bytes(32));
-        $this->app->render('notes/lot', [
+        View::page('notes/lot', [
             'classes' => $classes, 'matieres' => $matieres, 'classeChoisie' => $classe,
             'matiereChoisie' => $matiere, 'selectionValide' => $selectionValide,
             'inscriptions' => $inscriptions, 'valeurs' => $valeurs, 'date' => $date,
             'type' => $type, 'erreurs' => $erreurs, 'csrf' => $_SESSION['csrf_note'],
-        ]);
+        ], 'Saisie de notes en lot');
     }
 
     private function enregistrerLot(
@@ -219,21 +243,12 @@ final class NoteController
 
     private function lireNote(string $valeur): float|false
     {
-        $note = filter_var(str_replace(',', '.', $valeur), FILTER_VALIDATE_FLOAT);
-        return $note !== false && is_finite($note) && $note >= 0 && $note <= 20 ? $note : false;
+        return NoteValidation::lireNote($valeur);
     }
 
     private function validerEvaluation(string $date, string $type): array
     {
-        $erreurs = [];
-        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $date, $parties)
-            || !checkdate((int) $parties[2], (int) $parties[3], (int) $parties[1])) {
-            $erreurs[] = 'Saisissez une date d’évaluation valide.';
-        }
-        if ($type === '') {
-            $erreurs[] = 'Saisissez un type d’évaluation.';
-        }
-        return $erreurs;
+        return NoteValidation::validerEvaluation($date, $type);
     }
 
     private function enregistrer(?string $identifiant): void
@@ -295,6 +310,7 @@ final class NoteController
             return;
         }
 
+        flash('success', $id === null ? 'Note enregistrée.' : 'Note modifiée.');
         $this->app->redirect('/notes', 303);
     }
 
@@ -303,13 +319,23 @@ final class NoteController
     ): void
     {
         $_SESSION['csrf_note'] ??= bin2hex(random_bytes(32));
-        $this->app->render('notes/creer', [
+        View::page('notes/creer', [
             'inscriptions' => $model->inscriptions(),
             'matieresSemestres' => $model->matieresSemestres(),
             'csrf' => $_SESSION['csrf_note'],
             'valeurs' => $valeurs,
             'erreurs' => $erreurs,
             'titre' => $modification ? 'Modifier la note' : 'Ajouter une note',
-        ]);
+        ], $modification ? 'Modifier la note' : 'Ajouter une note');
+    }
+
+    private function filtreId(mixed $value): int|null|false
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        $id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        return $id === false ? false : $id;
     }
 }

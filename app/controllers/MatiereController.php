@@ -14,6 +14,24 @@ use PDOException;
  */
 class MatiereController extends Controller
 {
+	public function confirmerSuppression(string $identifiant): void
+	{
+		Auth::requireRole('ADMIN');
+		$id = filter_var($identifiant, FILTER_VALIDATE_INT);
+		$model = new MatiereModel();
+		$matiere = $id === false ? null : $model->parId((int) $id);
+		if ($matiere === null) {
+			(new ErrorController($this->app))->introuvable();
+			return;
+		}
+		View::page('confirm-suppression', [
+			'titre' => 'Supprimer la matière',
+			'element' => $matiere['libelle'],
+			'action' => '/matieres/supprimer',
+			'id' => (int) $matiere['id_matiere'],
+			'champ' => 'id',
+		], 'Confirmer la suppression');
+	}
 	public function index(): void
 	{
 		Auth::requireRole('ADMIN');
@@ -22,7 +40,11 @@ class MatiereController extends Controller
 
 		$modifie = null;
 		if (isset($_GET['modifier']) === true) {
-			$modifie = $model->parId((int) $_GET['modifier']);
+			$id = filter_var($_GET['modifier'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+			$modifie = $id === false ? null : $model->parId($id);
+			if ($modifie === null) {
+				(new ErrorController($this->app))->introuvable();
+			}
 		}
 
 		View::page('matieres/index', [
@@ -52,8 +74,13 @@ class MatiereController extends Controller
 		}
 
 		if ($erreur !== null) {
+			flash_input($_POST);
 			flash('error', $erreur);
 			redirect_to('/matieres');
+		}
+
+		if ($id > 0 && $model->parId($id) === null) {
+			(new ErrorController($this->app))->introuvable();
 		}
 
 		if ($id > 0) {
@@ -75,8 +102,14 @@ class MatiereController extends Controller
 			Auth::forbidden();
 		}
 
+		$model = new MatiereModel();
+		$id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+		if ($id === false || $model->parId($id) === null) {
+			(new ErrorController($this->app))->introuvable();
+		}
+
 		try {
-			(new MatiereModel())->supprimer((int) ($_POST['id'] ?? 0));
+			$model->supprimer($id);
 			flash('success', 'Matière supprimée.');
 		} catch (PDOException $exception) {
 			flash('error', 'Suppression impossible : cette matière est utilisée dans un semestre ou une note.');

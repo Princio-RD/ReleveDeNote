@@ -14,6 +14,24 @@ use PDOException;
  */
 class ClasseController extends Controller
 {
+	public function confirmerSuppression(string $identifiant): void
+	{
+		Auth::requireRole('ADMIN');
+		$id = filter_var($identifiant, FILTER_VALIDATE_INT);
+		$model = new ClasseModel();
+		$classe = $id === false ? null : $model->parId((int) $id);
+		if ($classe === null) {
+			(new ErrorController($this->app))->introuvable();
+			return;
+		}
+		View::page('confirm-suppression', [
+			'titre' => 'Supprimer la classe',
+			'element' => $classe['libelle'],
+			'action' => '/classes/supprimer',
+			'id' => (int) $classe['id_classe'],
+			'champ' => 'id',
+		], 'Confirmer la suppression');
+	}
 	public function index(): void
 	{
 		Auth::requireRole('ADMIN');
@@ -22,7 +40,11 @@ class ClasseController extends Controller
 
 		$modifie = null;
 		if (isset($_GET['modifier']) === true) {
-			$modifie = $model->parId((int) $_GET['modifier']);
+			$id = filter_var($_GET['modifier'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+			$modifie = $id === false ? null : $model->parId($id);
+			if ($modifie === null) {
+				(new ErrorController($this->app))->introuvable();
+			}
 		}
 
 		View::page('classes/index', [
@@ -52,8 +74,13 @@ class ClasseController extends Controller
 		}
 
 		if ($erreur !== null) {
+			flash_input($_POST);
 			flash('error', $erreur);
 			redirect_to('/classes');
+		}
+
+		if ($id > 0 && $model->parId($id) === null) {
+			(new ErrorController($this->app))->introuvable();
 		}
 
 		if ($id > 0) {
@@ -75,8 +102,14 @@ class ClasseController extends Controller
 			Auth::forbidden();
 		}
 
+		$model = new ClasseModel();
+		$id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+		if ($id === false || $model->parId($id) === null) {
+			(new ErrorController($this->app))->introuvable();
+		}
+
 		try {
-			(new ClasseModel())->supprimer((int) ($_POST['id'] ?? 0));
+			$model->supprimer($id);
 			flash('success', 'Classe supprimée.');
 		} catch (PDOException $exception) {
 			flash('error', 'Suppression impossible : cette classe a des inscriptions.');

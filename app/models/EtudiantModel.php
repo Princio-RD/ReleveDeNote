@@ -9,7 +9,43 @@ class EtudiantModel extends Model
 
 	public function tous(): array
 	{
-		return $this->pdo->query('SELECT * FROM etudiant ORDER BY nom, prenom')->fetchAll();
+		return $this->tousPagines(20, 0);
+	}
+
+	public function tousPagines(int $limite, int $offset): array
+	{
+		$requete = $this->pdo->prepare(
+			'SELECT * FROM etudiant ORDER BY nom, prenom, matricule LIMIT ? OFFSET ?'
+		);
+		$requete->execute([$limite, $offset]);
+		return $requete->fetchAll();
+	}
+
+	public function compter(?string $terme = null): int
+	{
+		if ($terme === null || trim($terme) === '') {
+			return (int) $this->pdo->query('SELECT COUNT(*) FROM etudiant')->fetchColumn();
+		}
+
+		$requete = $this->pdo->prepare(
+			'SELECT COUNT(*) FROM etudiant
+			 WHERE nom LIKE ? OR prenom LIKE ? OR matricule LIKE ?'
+		);
+		$motif = '%' . trim($terme) . '%';
+		$requete->execute([$motif, $motif, $motif]);
+		return (int) $requete->fetchColumn();
+	}
+
+	public function rechercherPagines(string $terme, int $limite, int $offset): array
+	{
+		$requete = $this->pdo->prepare(
+			'SELECT * FROM etudiant
+			 WHERE nom LIKE ? OR prenom LIKE ? OR matricule LIKE ?
+			 ORDER BY nom, prenom, matricule LIMIT ? OFFSET ?'
+		);
+		$motif = '%' . trim($terme) . '%';
+		$requete->execute([$motif, $motif, $motif, $limite, $offset]);
+		return $requete->fetchAll();
 	}
 
 	/** Recherche par nom, prénom ou matricule. */
@@ -61,5 +97,18 @@ class EtudiantModel extends Model
 	public function supprimer(int $id): void
 	{
 		$this->pdo->prepare('DELETE FROM etudiant WHERE id_etudiant = ?')->execute([$id]);
+	}
+
+	public function inscriptions(int $id): array
+	{
+		$requete = $this->pdo->prepare(
+			'SELECT i.id_inscription, i.anne_academique, c.libelle AS classe
+			 FROM inscription i
+			 JOIN classe c ON c.id_classe = i.id_classe
+			 WHERE i.id_etudiant = ?
+			 ORDER BY i.anne_academique DESC, c.libelle'
+		);
+		$requete->execute([$id]);
+		return $requete->fetchAll();
 	}
 }
