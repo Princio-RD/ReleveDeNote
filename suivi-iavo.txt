@@ -1,0 +1,14 @@
+Étape 1 — Préparation de la base de test
+Terminée le 7 décembre 2026 à 19:23 .
+
+Depuis la racine du projet, charger les scripts dans une nouvelle base de test.
+
+sqlite3 -bail iavo-test.db ".read scripts/sqlit-init.sql" ".read scripts/sqlite-migration-iavo.sql" ".read scripts/seed_iavo.sql"
+
+Comptes de test
+- Administrateur — iavo_admin
+- Étudiants — iavo_etudiant1 et iavo_etudiant2
+- Enseignant — iavo_enseignant
+- Mot de passe commun — Iavo-Test-2026!
+
+Vérification sur une base SQLite en mémoire. Les scripts ont chargé les quatre comptes et les neuf notes. Le contrôle des clés étrangères n’a relevé aucune erreur et PHP a validé les quatre hachages de mot de passe.
