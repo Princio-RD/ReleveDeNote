@@ -18,11 +18,12 @@ Une même saisie doit alimenter les moyennes, les relevés et le classement. La 
 | Iavo | Inscriptions, notes, moyennes, relevés, classement, espace étudiant, exports et guide de lancement. Développer le formulaire enseignant et l’autorisation serveur de ses routes. Réutiliser la logique d’ajout des notes et préparer le compte enseignant de démonstration. |
 | Binôme | Recherche, maquettes, validation des règles, modèle de données, intégration, recette et démonstration. Tester la création du compte enseignant, la saisie d’une note et le refus de ses autres actions. |
 
-Les modules partagent le schéma SQL et le contrat de session (`id`, `role`, `id_etudiant`). Chaque membre maintient ses contrôleurs, modèles, vues, routes  et son jeu de test. Les données communes sont lues par requêtes SQL. Les modifications de schéma passent par des migrations versionnées dans `scripts/`. Les branches individuelles sont relues et intégrées par pull request dans `dev`. Le passage à `main` suit la recette commune.
+Les modules partagent le schéma SQL et le contrat de session (`id`, `role`, `id_etudiant`). Chaque membre maintient ses contrôleurs, modèles, vues, routes et son jeu de test. Les données communes sont lues par requêtes SQL. Les modifications de schéma passent par des migrations versionnées dans `scripts/`. Les branches individuelles sont relues et intégrées par pull request dans `dev`. Le passage à `main` suit la recette commune.
+
+### Choix techniques
 
 - **PHP, FlightPHP et Composer.** Le squelette du dépôt fournit le routage et la structure de l’application. Composer permet à chaque membre d’installer les mêmes dépendances. [Dépôt officiel FlightPHP Skeleton](https://github.com/flightphp/skeleton)
 - **PDO et SQLite.** La connexion SQLite est déjà configurée dans `app/config/services.php` et le dépôt fournit un script SQLite. Une base embarquée facilite l’installation locale et la démonstration. La connexion doit activer les clés étrangères et utiliser des requêtes préparées pour les valeurs saisies. [PDO](https://www.php.net/manual/fr/pdo.prepare.php) · [SQLite Foreign Key Support](https://www.sqlite.org/foreignkeys.html)
-- **CSV et PDF.** Le CSV convient aux listes et aux échanges avec un tableur. Une vue HTML dédiée à l’impression permet de produire un PDF depuis le navigateur. Le choix d’un moteur de génération côté serveur reste ouvert si un téléchargement direct est exigé. [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180) · [MDN, impression](https://developer.mozilla.org/fr/docs/Web/CSS/CSS_media_queries/Printing)
 
 ## 3. Rôles et droits
 
@@ -44,21 +45,30 @@ Le serveur vérifie le rôle pour chaque action. Une requête sans session vers 
 
 ## 4. Fonctionnalités attendues
 
-| Besoin | Exigence adaptée à la gestion des notes |
-|---|---|
-| Authentification | Connexion (`/login`), déconnexion (`/logout`), création et réinitialisation des comptes par l’administrateur. Pour couvrir l’inscription demandée par le modèle, proposer l’activation d’un compte étudiant à partir d’une invitation à usage unique liée à un dossier existant. L’administrateur crée les comptes du personnel. |
-| Autorisation | Appliquer la matrice de droits à chaque écran, formulaire, export et accès à un dossier. Régénérer l’identifiant de session à la connexion puis orienter chaque utilisateur vers son espace. |
-| Navigation | Afficher un menu adapté au rôle et une adresse par écran. Prévoir des pages 403 et 404 avec un retour vers un écran accessible. |
-| Listes | Afficher les étudiants, classes, matières, semestres, inscriptions et notes. Prévoir tri et pagination côté serveur pour les listes principales. Rechercher un étudiant par nom, prénom ou matricule. Filtrer les inscriptions par classe et année académique, et les notes par classe, semestre ou matière. |
-| Détail | Afficher la fiche étudiant avec ses inscriptions. Afficher la maquette du semestre avec matières, coefficients et somme des coefficients. Afficher le détail d’un relevé avec notes et moyennes. |
-| Formulaires | Permettre la création et la modification des référentiels, inscriptions et notes selon le rôle. Prévoir la saisie en lot des notes d’une classe pour une matière-semestre et l’import CSV des étudiants avec rapport des lignes rejetées. Valider chaque saisie côté serveur. |
-| Saisie enseignant | Après connexion, ouvrir `/enseignant/notes/ajouter`. Autoriser l’enseignant à sélectionner une inscription et une matière-semestre et à enregistrer une note, une date et un type d’évaluation. Le formulaire expose uniquement les données nécessaires à cette sélection. Le serveur contrôle le rôle à l’affichage et à l’enregistrement, applique les validations communes et affiche le résultat de la saisie. |
-| Suppression | Demander confirmation en nommant l’élément concerné. Refuser les suppressions incompatibles avec les relations existantes et indiquer la dépendance qui bloque l’action. |
-| Tableau de bord | Afficher les totaux d’étudiants, classes, matières et semestres. Ajouter un graphique en barres des effectifs par classe pour l’année sélectionnée, calculés sur les inscriptions. |
-| Profil et paramètres | Sur `/profil`, l’étudiant et l’administrateur peuvent modifier leur propre identifiant de connexion et leur mot de passe. Le serveur identifie le compte depuis la session, vérifie le mot de passe actuel pour chaque modification, refuse un identifiant déjà utilisé et stocke le nouveau mot de passe sous forme de hachage. Les informations du dossier scolaire se modifient dans les référentiels. La réinitialisation du mot de passe enseignant relève de l’administrateur. |
-| Retour utilisateur | Afficher les états chargement, succès, erreur et liste vide. Signaler explicitement une absence d’inscription ou de notes. Fournir des erreurs de saisie par champ et des messages compréhensibles en cas de conflit de données. |
-| Moyennes, relevés et classements | Calculer les moyennes de matière, de semestre et d’année. Produire un relevé individuel semestriel et annuel imprimable en PDF. Afficher le classement semestriel ou annuel par classe, les listes des admis et ajournés et l’export CSV du classement. |
-| Espace étudiant | Présenter le nom, la classe, l’année et la dernière moyenne. Donner accès aux notes par matière et semestre, avec date et type d’évaluation, au relevé et au rang personnel. L’accès aux résultats est en lecture seule. |
+### Comptes et navigation
+
+- **Authentification.** Connexion (`/login`), déconnexion (`/logout`), création et réinitialisation des comptes par l’administrateur. Pour couvrir l’inscription demandée par le modèle, proposer l’activation d’un compte étudiant à partir d’une invitation à usage unique liée à un dossier existant. L’administrateur crée les comptes du personnel.
+- **Autorisation.** Appliquer la matrice de droits à chaque écran, formulaire, export et accès à un dossier. Régénérer l’identifiant de session à la connexion puis orienter chaque utilisateur vers son espace.
+- **Navigation.** Afficher un menu adapté au rôle et une adresse par écran. Prévoir des pages 403 et 404 avec un retour vers un écran accessible.
+- **Profil et paramètres.** Sur `/profil`, l’étudiant et l’administrateur peuvent modifier leur propre identifiant de connexion et leur mot de passe. Le serveur identifie le compte depuis la session, vérifie le mot de passe actuel pour chaque modification, refuse un identifiant déjà utilisé et stocke le nouveau mot de passe sous forme de hachage. Les informations du dossier scolaire se modifient dans les référentiels. La réinitialisation du mot de passe enseignant relève de l’administrateur.
+
+### Gestion de la scolarité
+
+- **Listes.** Afficher les étudiants, classes, matières, semestres, inscriptions et notes. Prévoir tri et pagination côté serveur pour les listes principales. Rechercher un étudiant par nom, prénom ou matricule. Filtrer les inscriptions par classe et année académique, et les notes par classe, semestre ou matière.
+- **Détail.** Afficher la fiche étudiant avec ses inscriptions. Afficher la maquette du semestre avec matières, coefficients et somme des coefficients. Afficher le détail d’un relevé avec notes et moyennes.
+- **Formulaires.** Permettre la création et la modification des référentiels, inscriptions et notes selon le rôle. Prévoir la saisie en lot des notes d’une classe pour une matière-semestre et l’import CSV des étudiants avec rapport des lignes rejetées. Valider chaque saisie côté serveur.
+- **Suppression.** Demander confirmation en nommant l’élément concerné. Refuser les suppressions incompatibles avec les relations existantes et indiquer la dépendance qui bloque l’action.
+
+### Notes et résultats
+
+- **Saisie enseignant.** Après connexion, ouvrir `/enseignant/notes/ajouter`. Autoriser l’enseignant à sélectionner une inscription et une matière-semestre et à enregistrer une note, une date et un type d’évaluation. Le formulaire expose uniquement les données nécessaires à cette sélection. Le serveur contrôle le rôle à l’affichage et à l’enregistrement, applique les validations communes et affiche le résultat de la saisie.
+- **Moyennes, relevés et classements.** Calculer les moyennes de matière, de semestre et d’année. Produire un relevé individuel semestriel et annuel imprimable en PDF. Afficher le classement semestriel ou annuel par classe, les listes des admis et ajournés et l’export CSV du classement.
+- **Espace étudiant.** Présenter le nom, la classe, l’année et la dernière moyenne. Donner accès aux notes par matière et semestre, avec date et type d’évaluation, au relevé et au rang personnel. L’accès aux résultats est en lecture seule.
+
+### Tableau de bord et messages
+
+- **Tableau de bord.** Afficher les totaux d’étudiants, classes, matières et semestres. Ajouter un graphique en barres des effectifs par classe pour l’année sélectionnée, calculés sur les inscriptions.
+- **Retour utilisateur.** Afficher les états chargement, succès, erreur et liste vide. Signaler explicitement une absence d’inscription ou de notes. Fournir des erreurs de saisie par champ et des messages compréhensibles en cas de conflit de données.
 
 ### Règles de gestion
 
@@ -129,10 +139,14 @@ Les moyennes, relevés et rangs sont dérivés des inscriptions, des notes et de
 
 ## 8. Livrables et recette
 
+### Livrables attendus
+
 - Dépôt Git avec README d’installation, lancement, création du premier administrateur et procédure de démonstration.
 - Schéma et migrations SQLite exécutables, jeux de test par module et données de démonstration.
 - Maquettes d’interface et application fonctionnelle selon le niveau retenu.
 - Note de recherche ci-dessous et résultats des tests de recette.
+
+### Scénarios de recette
 
 | Scénario de recette | Résultat attendu |
 |---|---|
@@ -145,7 +159,9 @@ Les moyennes, relevés et rangs sont dérivés des inscriptions, des notes et de
 | Supprimer un dossier sans lien puis un dossier inscrit | Le premier n’est supprimé qu’après confirmation. La deuxième suppression est refusée et expliquée. |
 | Consulter le tableau de bord et les états vides | Les totaux et le graphique correspondent aux données filtrées. Un étudiant sans inscription ou sans note reçoit un message explicite. |
 
-Pour la démonstration, les deux membres présentent l’activation du compte, la création du dossier et de l’inscription, la saisie des notes, le filtrage, un accès interdit, la suppression confirmée et le tableau de bord. La recette couvre aussi les données invalides associées à chaque règle retenue, les doublons, les données manquantes et les droits des comptes.
+### Démonstration
+
+Les deux membres présentent l’activation du compte, la création du dossier et de l’inscription, la saisie des notes, le filtrage, un accès interdit, la suppression confirmée et le tableau de bord. La recette couvre aussi les données invalides associées à chaque règle retenue, les doublons, les données manquantes et les droits des comptes.
 
 ### Décisions ouvertes
 
