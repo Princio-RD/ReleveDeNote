@@ -55,32 +55,41 @@ $router->group('', function (Router $router): void {
 
 	/* Comptes utilisateurs */
 	$router->get('/utilisateurs', [UtilisateurController::class, 'index']);
+	$router->get('/utilisateurs/@id:[1-9][0-9]*/supprimer', [UtilisateurController::class, 'confirmerSuppression']);
 	$router->post('/utilisateurs', [UtilisateurController::class, 'creer']);
 	$router->post('/utilisateurs/mot-de-passe', [UtilisateurController::class, 'reinitialiserMotDePasse']);
 	$router->post('/utilisateurs/supprimer', [UtilisateurController::class, 'supprimer']);
 
 	/* Étudiants */
 	$router->get('/etudiants', [EtudiantController::class, 'index']);
+	$router->get('/etudiants/importer', [EtudiantController::class, 'importerFormulaire']);
+	$router->post('/etudiants/importer', [EtudiantController::class, 'importer']);
+	$router->get('/etudiants/@id:[1-9][0-9]*', [EtudiantController::class, 'fiche']);
+	$router->get('/etudiants/@id:[1-9][0-9]*/supprimer', [EtudiantController::class, 'confirmerSuppression']);
 	$router->post('/etudiants/enregistrer', [EtudiantController::class, 'enregistrer']);
 	$router->post('/etudiants/supprimer', [EtudiantController::class, 'supprimer']);
 
 	/* Classes */
 	$router->get('/classes', [ClasseController::class, 'index']);
+	$router->get('/classes/@id:[1-9][0-9]*/supprimer', [ClasseController::class, 'confirmerSuppression']);
 	$router->post('/classes/enregistrer', [ClasseController::class, 'enregistrer']);
 	$router->post('/classes/supprimer', [ClasseController::class, 'supprimer']);
 
 	/* Matières */
 	$router->get('/matieres', [MatiereController::class, 'index']);
+	$router->get('/matieres/@id:[1-9][0-9]*/supprimer', [MatiereController::class, 'confirmerSuppression']);
 	$router->post('/matieres/enregistrer', [MatiereController::class, 'enregistrer']);
 	$router->post('/matieres/supprimer', [MatiereController::class, 'supprimer']);
 
 	/* Semestres */
 	$router->get('/semestres', [SemestreController::class, 'index']);
+	$router->get('/semestres/@id:[1-9][0-9]*/supprimer', [SemestreController::class, 'confirmerSuppression']);
 	$router->post('/semestres/enregistrer', [SemestreController::class, 'enregistrer']);
 	$router->post('/semestres/supprimer', [SemestreController::class, 'supprimer']);
 
 	/* Matières par semestre */
 	$router->get('/matieres-semestres', [MatiereSemestreController::class, 'index']);
+	$router->get('/matieres-semestres/@id:[1-9][0-9]*/supprimer', [MatiereSemestreController::class, 'confirmerSuppression']);
 	$router->post('/matieres-semestres/enregistrer', [MatiereSemestreController::class, 'enregistrer']);
 	$router->post('/matieres-semestres/supprimer', [MatiereSemestreController::class, 'supprimer']);
 

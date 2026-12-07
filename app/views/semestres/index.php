@@ -30,11 +30,7 @@ $modifie = $modifie ?? null;
 						<td class="actions">
 							<a class="btn btn--ghost btn--small" href="/semestres?modifier=<?= (int) $semestre['id_semestre'] ?>">Modifier</a>
 							<a class="btn btn--ghost btn--small" href="/matieres-semestres?semestre=<?= (int) $semestre['id_semestre'] ?>">Maquette</a>
-							<form class="inline" method="post" action="/semestres/supprimer">
-								<?= csrf_field() ?>
-								<input type="hidden" name="id" value="<?= (int) $semestre['id_semestre'] ?>">
-								<button class="btn btn--danger btn--small" type="submit">Supprimer</button>
-							</form>
+							<a class="btn btn--danger btn--small" href="/semestres/<?= (int) $semestre['id_semestre'] ?>/supprimer">Supprimer</a>
 						</td>
 					</tr>
 				<?php endforeach; ?>

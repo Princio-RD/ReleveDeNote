@@ -6,3 +6,4 @@ composer.lock
 .runway-creds.json
 commit.md
 dev_login.php
+data/

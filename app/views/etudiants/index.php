@@ -12,6 +12,7 @@ $modifie = $modifie ?? null;
 ?>
 
 <div class="page-head">
+	<a class="btn btn--ghost btn--small" href="/etudiants/importer">Importer CSV</a>
 	<form class="search" method="get" action="/etudiants">
 		<input type="search" name="q" value="<?= e($recherche ?? '') ?>" placeholder="Nom, prénom ou matricule" aria-label="Rechercher un étudiant">
 		<button class="btn btn--ghost btn--small" type="submit">Rechercher</button>
@@ -40,18 +41,23 @@ $modifie = $modifie ?? null;
 						<td><?= e($etudiant['prenom']) ?></td>
 						<td><?= e($etudiant['date_naissance']) ?></td>
 						<td class="actions">
+							<a class="btn btn--ghost btn--small" href="/etudiants/<?= (int) $etudiant['id_etudiant'] ?>">Fiche</a>
 							<a class="btn btn--ghost btn--small" href="/etudiants?modifier=<?= (int) $etudiant['id_etudiant'] ?>">Modifier</a>
-							<form class="inline" method="post" action="/etudiants/supprimer">
-								<?= csrf_field() ?>
-								<input type="hidden" name="id" value="<?= (int) $etudiant['id_etudiant'] ?>">
-								<button class="btn btn--danger btn--small" type="submit">Supprimer</button>
-							</form>
+							<a class="btn btn--danger btn--small" href="/etudiants/<?= (int) $etudiant['id_etudiant'] ?>/supprimer">Supprimer</a>
 						</td>
 					</tr>
 				<?php endforeach; ?>
 			</tbody>
 		</table>
 	</div>
+	<nav class="pagination" aria-label="Pagination des étudiants">
+		<span><?= (int) $total ?> résultat(s)</span>
+		<?php if ($pages > 1): ?>
+			<?php for ($i = 1; $i <= $pages; $i++): ?>
+				<a class="btn btn--ghost btn--small" href="/etudiants?page=<?= $i ?>&amp;q=<?= urlencode($recherche) ?>"<?= $i === $page ? ' aria-current="page"' : '' ?>><?= $i ?></a>
+			<?php endfor; ?>
+		<?php endif; ?>
+	</nav>
 <?php endif; ?>
 
 <section class="card">

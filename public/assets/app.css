@@ -533,3 +533,44 @@ p {
 .form-actions .btn + .btn {
 	margin-left: 0.5rem;
 }
+
+.pagination {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem;
+	margin: -0.75rem 0 1.25rem;
+}
+
+.details {
+	display: grid;
+	grid-template-columns: minmax(160px, 240px) 1fr;
+	gap: 0.5rem 1rem;
+	margin: 0;
+}
+
+.details dt {
+	font-weight: 600;
+	color: var(--muted);
+}
+
+.details dd {
+	margin: 0;
+}
+
+.bar-chart {
+	display: grid;
+	gap: 0.65rem;
+}
+
+.bar-chart__row {
+	display: grid;
+	grid-template-columns: minmax(180px, 220px) 1fr;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.bar-chart__track,
+.bar-chart__bar {
+	width: 100%;
+}

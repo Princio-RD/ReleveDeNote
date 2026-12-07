@@ -105,11 +105,11 @@ Princio développe la connexion. Iavo n'a pas à l'attendre : il s'appuie seulem
 
 Chaque tâche ne dépend de rien d'autre.
 
-- [ ] **Princio** — Créer le squelette FlightPHP : `composer init`, `composer require mikecao/flight`, `public/index.php`, `.htaccess`
-- [ ] **Princio** — Créer `app/config/config.php` (paramètres DB) et la classe de connexion PDO PostgreSQL partagée (`app/config/Database.php`)
-- [ ] **Princio** — Créer le layout commun des vues (`app/views/layout.php` : header, menu, footer) et le CSS de base
-- [ ] **Princio** — Définir la structure des dossiers : `app/controllers`, `app/models`, `app/views`, `app/routes`, et charger `routes/princio.php` + `routes/iavo.php` dans `index.php`
-- [ ] **Princio** — Écrire `migration_auth.sql` (table `utilisateur`, voir section 1) (RG18 à RG20)
+- [x] **Princio** — Créer le squelette FlightPHP : `composer init`, `composer require mikecao/flight`, `public/index.php`, `.htaccess`
+- [x] **Princio** — Créer `app/config/config.php` (paramètres DB) et la connexion PDO SQLite partagée
+- [x] **Princio** — Créer le layout commun des vues (`app/views/layout.php` : header, menu, footer) et le CSS de base
+- [x] **Princio** — Définir la structure des dossiers : `app/controllers`, `app/models`, `app/views`, `app/routes`, et charger `routes/princio.php` + `routes/iavo.php` dans `index.php`
+- [x] **Princio** — Écrire la migration d’authentification (table `utilisateur`, rôles et liens de comptes) (RG18 à RG20)
 - [ ] **Princio** — Prévoir une migration SQLite qui ajoute ENSEIGNANT à la contrainte de rôle et conserve les comptes existants.
 - [ ] **Princio** — Écrire `app/config/Auth.php` selon le contrat d'authentification (`user()`, `requireLogin()`, `requireRole()`) et le merger tôt dans `main`
 - [x] **Iavo** — Vérifier la base SQLite avec `scripts/sqlit-init.sql` puis `scripts/sqlite-migration-iavo.sql`.
@@ -142,11 +142,11 @@ Chaque tâche ne dépend de rien d'autre.
 
 ### 4.1 Étudiants (`/etudiants`)
 - [x] Modèle `EtudiantModel` : lister, trouver par id, créer, modifier, supprimer
-- [ ] Contrôleur `EtudiantController` + vues : liste, formulaire création/modification, fiche (liste et formulaire faits, fiche détaillée à faire)
+- [x] Contrôleur `EtudiantController` + vues : liste, fiche, formulaire création/modification
 - [x] Validation : champs obligatoires, date de naissance valide et dans le passé (RG01)
 - [x] Gérer l'erreur de **matricule déjà existant** avec un message clair (RG01, erreur PostgreSQL `23505`)
 - [x] Gérer l'erreur de suppression d'un étudiant déjà inscrit (RG07, erreur `23503`)
-- [ ] Recherche par nom / prénom / matricule + pagination (recherche faite, pagination à faire)
+- [x] Recherche par nom / prénom / matricule + pagination
 
 ### 4.2 Classes (`/classes`)
 - [x] Modèle + contrôleur + vues CRUD
@@ -172,8 +172,8 @@ Chaque tâche ne dépend de rien d'autre.
 
 ### 4.6 Finitions Princio
 - [x] Page d'accueil / tableau de bord : nombre d'étudiants, de classes, de matières, de semestres
-- [ ] Import CSV des étudiants (avec rapport des lignes rejetées)
-- [ ] Écrire `seed_princio.sql` et tester chaque CRUD seul
+- [x] Import CSV des étudiants (avec rapport des lignes rejetées)
+- [x] Écrire `seed_princio.sql` et tester chaque CRUD seul
 - [x] Gestion uniforme des erreurs et des messages flash (succès / erreur)
 
 ---

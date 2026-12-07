@@ -14,9 +14,12 @@ class MatiereSemestreModel extends Model
 	public function parSemestre(int $idSemestre): array
 	{
 		$requete = $this->pdo->prepare(
-			'SELECT ms.id_matiere_semestre, ms.id_matiere, ms.id_semestre, ms.coefficient, m.libelle
+			'SELECT ms.id_matiere_semestre, ms.id_matiere, ms.id_semestre, ms.coefficient,
+			        ms.id_enseignant, m.libelle,
+			        e.nom AS enseignant_nom, e.prenom AS enseignant_prenom
 			 FROM matiere_semestre ms
 			 JOIN matiere m ON m.id_matiere = ms.id_matiere
+			 LEFT JOIN enseignant e ON e.id_enseignant = ms.id_enseignant
 			 WHERE ms.id_semestre = ?
 			 ORDER BY m.libelle'
 		);
@@ -28,7 +31,7 @@ class MatiereSemestreModel extends Model
 	public function parId(int $id): ?array
 	{
 		$requete = $this->pdo->prepare(
-			'SELECT id_matiere_semestre, id_matiere, id_semestre, coefficient
+			'SELECT id_matiere_semestre, id_matiere, id_semestre, coefficient, id_enseignant
 			 FROM matiere_semestre WHERE id_matiere_semestre = ?'
 		);
 		$requete->execute([$id]);
@@ -48,19 +51,21 @@ class MatiereSemestreModel extends Model
 		return $requete->fetch() !== false;
 	}
 
-	public function creer(int $idMatiere, int $idSemestre, float $coefficient): void
+	public function creer(int $idMatiere, int $idSemestre, float $coefficient, ?int $idEnseignant = null): void
 	{
 		$this->pdo->prepare(
-			'INSERT INTO matiere_semestre (id_matiere, id_semestre, coefficient) VALUES (?, ?, ?)'
-		)->execute([$idMatiere, $idSemestre, $coefficient]);
+			'INSERT INTO matiere_semestre (id_matiere, id_semestre, coefficient, id_enseignant)
+			 VALUES (?, ?, ?, ?)'
+		)->execute([$idMatiere, $idSemestre, $coefficient, $idEnseignant]);
 	}
 
-	public function modifier(int $id, int $idMatiere, int $idSemestre, float $coefficient): void
+	public function modifier(int $id, int $idMatiere, int $idSemestre, float $coefficient, ?int $idEnseignant = null): void
 	{
 		$this->pdo->prepare(
-			'UPDATE matiere_semestre SET id_matiere = ?, id_semestre = ?, coefficient = ?
+			'UPDATE matiere_semestre
+			 SET id_matiere = ?, id_semestre = ?, coefficient = ?, id_enseignant = ?
 			 WHERE id_matiere_semestre = ?'
-		)->execute([$idMatiere, $idSemestre, $coefficient, $id]);
+		)->execute([$idMatiere, $idSemestre, $coefficient, $idEnseignant, $id]);
 	}
 
 	public function supprimer(int $id): void

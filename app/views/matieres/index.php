@@ -27,11 +27,7 @@ $modifie = $modifie ?? null;
 						<td><?= e($matiere['libelle']) ?></td>
 						<td class="actions">
 							<a class="btn btn--ghost btn--small" href="/matieres?modifier=<?= (int) $matiere['id_matiere'] ?>">Modifier</a>
-							<form class="inline" method="post" action="/matieres/supprimer">
-								<?= csrf_field() ?>
-								<input type="hidden" name="id" value="<?= (int) $matiere['id_matiere'] ?>">
-								<button class="btn btn--danger btn--small" type="submit">Supprimer</button>
-							</form>
+							<a class="btn btn--danger btn--small" href="/matieres/<?= (int) $matiere['id_matiere'] ?>/supprimer">Supprimer</a>
 						</td>
 					</tr>
 				<?php endforeach; ?>

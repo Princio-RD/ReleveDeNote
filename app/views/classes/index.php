@@ -27,11 +27,7 @@ $modifie = $modifie ?? null;
 						<td><?= e($classe['libelle']) ?></td>
 						<td class="actions">
 							<a class="btn btn--ghost btn--small" href="/classes?modifier=<?= (int) $classe['id_classe'] ?>">Modifier</a>
-							<form class="inline" method="post" action="/classes/supprimer">
-								<?= csrf_field() ?>
-								<input type="hidden" name="id" value="<?= (int) $classe['id_classe'] ?>">
-								<button class="btn btn--danger btn--small" type="submit">Supprimer</button>
-							</form>
+							<a class="btn btn--danger btn--small" href="/classes/<?= (int) $classe['id_classe'] ?>/supprimer">Supprimer</a>
 						</td>
 					</tr>
 				<?php endforeach; ?>

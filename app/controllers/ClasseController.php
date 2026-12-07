@@ -14,6 +14,24 @@ use PDOException;
  */
 class ClasseController extends Controller
 {
+	public function confirmerSuppression(string $identifiant): void
+	{
+		Auth::requireRole('ADMIN');
+		$id = filter_var($identifiant, FILTER_VALIDATE_INT);
+		$model = new ClasseModel();
+		$classe = $id === false ? null : $model->parId((int) $id);
+		if ($classe === null) {
+			(new ErrorController($this->app))->introuvable();
+			return;
+		}
+		View::page('confirm-suppression', [
+			'titre' => 'Supprimer la classe',
+			'element' => $classe['libelle'],
+			'action' => '/classes/supprimer',
+			'id' => (int) $classe['id_classe'],
+			'champ' => 'id',
+		], 'Confirmer la suppression');
+	}
 	public function index(): void
 	{
 		Auth::requireRole('ADMIN');

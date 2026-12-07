@@ -36,7 +36,7 @@
 						<td>
 							<?= $utilisateur['id_etudiant'] === null
 								? '—'
-								: e($utilisateur['nom'] . ' ' . $utilisateur['prenom']) ?>
+								: e($utilisateur['etudiant_nom'] . ' ' . $utilisateur['etudiant_prenom']) ?>
 						</td>
 						<td>
 							<form class="actions" method="post" action="/utilisateurs/mot-de-passe">
@@ -47,11 +47,7 @@
 							</form>
 						</td>
 						<td>
-							<form class="inline" method="post" action="/utilisateurs/supprimer">
-								<?= csrf_field() ?>
-								<input type="hidden" name="id" value="<?= (int) $utilisateur['id_utilisateur'] ?>">
-								<button class="btn btn--danger btn--small" type="submit">Supprimer</button>
-							</form>
+							<a class="btn btn--danger btn--small" href="/utilisateurs/<?= (int) $utilisateur['id_utilisateur'] ?>/supprimer">Supprimer</a>
 						</td>
 					</tr>
 				<?php endforeach; ?>
@@ -90,6 +86,17 @@
 					<?php foreach ($etudiants as $etudiant): ?>
 						<option value="<?= (int) $etudiant['id_etudiant'] ?>">
 							<?= e($etudiant['matricule'] . ' — ' . $etudiant['nom'] . ' ' . $etudiant['prenom']) ?>
+						</option>
+					<?php endforeach; ?>
+				</select>
+			</div>
+			<div class="field">
+				<label for="id_enseignant">Enseignant (compte ENSEIGNANT)</label>
+				<select id="id_enseignant" name="id_enseignant">
+					<option value="0">— Aucun —</option>
+					<?php foreach ($enseignants as $enseignant): ?>
+						<option value="<?= (int) $enseignant['id_enseignant'] ?>">
+							<?= e($enseignant['prenom'] . ' ' . $enseignant['nom']) ?>
 						</option>
 					<?php endforeach; ?>
 				</select>

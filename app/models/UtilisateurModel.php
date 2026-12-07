@@ -13,9 +13,12 @@ class UtilisateurModel extends Model
 	public function tous(): array
 	{
 		return $this->pdo->query(
-			'SELECT u.id_utilisateur, u.nom_utilisateur, u.role, u.id_etudiant, e.nom, e.prenom
+			'SELECT u.id_utilisateur, u.nom_utilisateur, u.role, u.id_etudiant,
+			        e.nom AS etudiant_nom, e.prenom AS etudiant_prenom,
+			        u.id_enseignant, ens.nom AS enseignant_nom, ens.prenom AS enseignant_prenom
 			 FROM utilisateur u
 			 LEFT JOIN etudiant e ON e.id_etudiant = u.id_etudiant
+			 LEFT JOIN enseignant ens ON ens.id_enseignant = u.id_enseignant
 			 ORDER BY u.role, u.nom_utilisateur'
 		)->fetchAll();
 	}
@@ -29,6 +32,14 @@ class UtilisateurModel extends Model
 			 LEFT JOIN utilisateur u ON u.id_etudiant = e.id_etudiant
 			 WHERE u.id_utilisateur IS NULL
 			 ORDER BY e.nom, e.prenom'
+		)->fetchAll();
+	}
+
+	public function enseignants(): array
+	{
+		return $this->pdo->query(
+			'SELECT id_enseignant, nom, prenom, description
+			 FROM enseignant ORDER BY nom, prenom'
 		)->fetchAll();
 	}
 
@@ -46,7 +57,7 @@ class UtilisateurModel extends Model
 	public function parLogin(string $login): ?array
 	{
 		$requete = $this->pdo->prepare(
-			'SELECT id_utilisateur, nom_utilisateur, mdp, role, id_etudiant
+			'SELECT id_utilisateur, nom_utilisateur, mdp, role, id_etudiant, id_enseignant
 			 FROM utilisateur WHERE nom_utilisateur = ?'
 		);
 		$requete->execute([$login]);
@@ -73,11 +84,19 @@ class UtilisateurModel extends Model
 		return $requete->fetch() !== false;
 	}
 
-	public function creer(string $login, string $hache, string $role, ?int $idEtudiant): void
+	public function enseignantLie(int $idEnseignant): bool
+	{
+		$requete = $this->pdo->prepare('SELECT id_utilisateur FROM utilisateur WHERE id_enseignant = ?');
+		$requete->execute([$idEnseignant]);
+		return $requete->fetch() !== false;
+	}
+
+	public function creer(string $login, string $hache, string $role, ?int $idEtudiant, ?int $idEnseignant = null): void
 	{
 		$this->pdo->prepare(
-			'INSERT INTO utilisateur (nom_utilisateur, mdp, role, id_etudiant) VALUES (?, ?, ?, ?)'
-		)->execute([$login, $hache, $role, $idEtudiant]);
+			'INSERT INTO utilisateur (nom_utilisateur, mdp, role, id_etudiant, id_enseignant)
+			 VALUES (?, ?, ?, ?, ?)'
+		)->execute([$login, $hache, $role, $idEtudiant, $idEnseignant]);
 	}
 
 	/** Met à jour l'identifiant, et le mot de passe seulement si un hachage est fourni. */

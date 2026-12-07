@@ -42,6 +42,7 @@ $semestreChoisi = $modifie === null ? $idSemestre : (int) $modifie['id_semestre'
 				<tr>
 					<th>Matière</th>
 					<th>Coefficient</th>
+					<th>Enseignant</th>
 					<th>Actions</th>
 				</tr>
 			</thead>
@@ -50,14 +51,10 @@ $semestreChoisi = $modifie === null ? $idSemestre : (int) $modifie['id_semestre'
 					<tr>
 						<td><?= e($ligne['libelle']) ?></td>
 						<td><?= e($ligne['coefficient']) ?></td>
+						<td><?= $ligne['enseignant_nom'] === null ? '—' : e($ligne['enseignant_prenom'] . ' ' . $ligne['enseignant_nom']) ?></td>
 						<td class="actions">
 							<a class="btn btn--ghost btn--small" href="/matieres-semestres?semestre=<?= (int) $idSemestre ?>&amp;modifier=<?= (int) $ligne['id_matiere_semestre'] ?>">Modifier</a>
-							<form class="inline" method="post" action="/matieres-semestres/supprimer">
-								<?= csrf_field() ?>
-								<input type="hidden" name="id" value="<?= (int) $ligne['id_matiere_semestre'] ?>">
-								<input type="hidden" name="id_semestre" value="<?= (int) $idSemestre ?>">
-								<button class="btn btn--danger btn--small" type="submit">Retirer</button>
-							</form>
+							<a class="btn btn--danger btn--small" href="/matieres-semestres/<?= (int) $ligne['id_matiere_semestre'] ?>/supprimer">Retirer</a>
 						</td>
 					</tr>
 				<?php endforeach; ?>
@@ -65,7 +62,7 @@ $semestreChoisi = $modifie === null ? $idSemestre : (int) $modifie['id_semestre'
 			<tfoot>
 				<tr>
 					<td>Total</td>
-					<td colspan="2"><?= e(number_format($total, 2, ',', ' ')) ?></td>
+					<td colspan="3"><?= e(number_format($total, 2, ',', ' ')) ?></td>
 				</tr>
 			</tfoot>
 		</table>
@@ -106,6 +103,17 @@ $semestreChoisi = $modifie === null ? $idSemestre : (int) $modifie['id_semestre'
 				<div class="field">
 					<label for="coefficient">Coefficient</label>
 					<input id="coefficient" type="number" name="coefficient" min="0.01" step="0.01" value="<?= e($modifie['coefficient'] ?? '1') ?>" required>
+				</div>
+				<div class="field">
+					<label for="id_enseignant">Enseignant (facultatif)</label>
+					<select id="id_enseignant" name="id_enseignant">
+						<option value="0">— Aucun —</option>
+						<?php foreach ($enseignants as $enseignant): ?>
+							<option value="<?= (int) $enseignant['id_enseignant'] ?>"<?= $modifie !== null && (int) ($modifie['id_enseignant'] ?? 0) === (int) $enseignant['id_enseignant'] ? ' selected' : '' ?>>
+								<?= e($enseignant['prenom'] . ' ' . $enseignant['nom']) ?>
+							</option>
+						<?php endforeach; ?>
+					</select>
 				</div>
 			</div>
 

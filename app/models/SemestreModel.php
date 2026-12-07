@@ -38,6 +38,16 @@ class SemestreModel extends Model
 		return $requete->fetch() !== false;
 	}
 
+	public function libelleAnneePris(string $libelle, string $annee, int $sauf = 0): bool
+	{
+		$requete = $this->pdo->prepare(
+			'SELECT id_semestre FROM semestre
+			 WHERE libelle = ? AND annee_academique = ? AND id_semestre <> ?'
+		);
+		$requete->execute([$libelle, $annee, $sauf]);
+		return $requete->fetch() !== false;
+	}
+
 	public function creer(string $libelle, string $annee): void
 	{
 		$this->pdo->prepare('INSERT INTO semestre (libelle, annee_academique) VALUES (?, ?)')

@@ -14,6 +14,24 @@ use PDOException;
  */
 class MatiereController extends Controller
 {
+	public function confirmerSuppression(string $identifiant): void
+	{
+		Auth::requireRole('ADMIN');
+		$id = filter_var($identifiant, FILTER_VALIDATE_INT);
+		$model = new MatiereModel();
+		$matiere = $id === false ? null : $model->parId((int) $id);
+		if ($matiere === null) {
+			(new ErrorController($this->app))->introuvable();
+			return;
+		}
+		View::page('confirm-suppression', [
+			'titre' => 'Supprimer la matière',
+			'element' => $matiere['libelle'],
+			'action' => '/matieres/supprimer',
+			'id' => (int) $matiere['id_matiere'],
+			'champ' => 'id',
+		], 'Confirmer la suppression');
+	}
 	public function index(): void
 	{
 		Auth::requireRole('ADMIN');

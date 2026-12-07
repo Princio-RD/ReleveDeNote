@@ -89,6 +89,9 @@ class Auth
 			'id_etudiant' => ($utilisateur['id_etudiant'] ?? null) === null
 				? null
 				: (int) $utilisateur['id_etudiant'],
+			'id_enseignant' => ($utilisateur['id_enseignant'] ?? null) === null
+				? null
+				: (int) $utilisateur['id_enseignant'],
 		];
 	}
 
