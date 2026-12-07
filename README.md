@@ -1,110 +1,196 @@
-# Flight PHP Skeleton App
+# Cahier des charges — Application de gestion des notes
 
-Use this skeleton application to quickly setup and start working on a new Flight PHP application. This application uses the latest version of Flight PHP v3.
+**ITUniversity · Décembre 2026 · Travail en binôme**  
+**Équipe** — Princio et Iavo  
+**Statut** — Version de travail soumise à validation
 
-This skeleton is designed to be AI-friendly out of the box, with predefined instructions files for popular AI coding assistants such as GitHub Copilot, Cursor, and Windsurf. This helps streamline development and ensures your project is ready for modern, AI-assisted workflows.
+## 1. Contexte et objectif
 
-This skeleton application was built for Composer. You also could download a zip of this repo, downloading a zip of the [flightphp/core](https://github.com/flightphp/core) repo, and manually autoload the files by running `require('flight/autoload.php')` in your `app/config/# FlightPHP Skeleton Project Instructions
+Le service de scolarité d’un établissement souhaite centraliser les dossiers étudiants, les inscriptions et les notes dans une application web. L’administrateur gère les dossiers et les résultats. L’enseignant dispose d’un formulaire lui permettant uniquement d’ajouter des notes. Chaque étudiant consulte ses propres notes, moyennes, relevés et rang depuis un espace personnel.
 
-This document provides guidelines and best practices for structuring and developing a project using the FlightPHP framework.
+Une même saisie doit alimenter les moyennes, les relevés et le classement. La recette vérifiera la cohérence des résultats à partir d’un jeu de démonstration dont les résultats attendus auront été calculés à la main.
 
-## Installation
+## 2. Organisation et consignes
 
-Run this command from the directory in which you want to install your new Flight PHP application. (this will require PHP 7.4 or newer)
+| Membre | Responsabilités principales |
+|---|---|
+| Princio | Authentification, comptes, référentiels, tableau de bord, import des étudiants et mise en page commune. Ajouter le rôle ENSEIGNANT au schéma et à la gestion des comptes. Configurer sa session, sa redirection et son menu. |
+| Iavo | Inscriptions, notes, moyennes, relevés, classement, espace étudiant, exports et guide de lancement. Développer le formulaire enseignant et l’autorisation serveur de ses routes. Réutiliser la logique d’ajout des notes et préparer le compte enseignant de démonstration. |
+| Binôme | Recherche, maquettes, validation des règles, modèle de données, intégration, recette et démonstration. Tester la création du compte enseignant, la saisie d’une note et le refus de ses autres actions. |
 
-```bash
-composer create-project flightphp/skeleton cool-project-name
+Le binôme partage le schéma SQLite, relit les modifications dans Git et teste ensemble le parcours complet avant la démonstration.
+
+### Choix techniques
+
+- **PHP, FlightPHP et Composer.** Le squelette du dépôt fournit le routage et la structure de l’application. Composer permet à chaque membre d’installer les mêmes dépendances. Dépôt officiel FlightPHP Skeleton
+- **PDO et SQLite.** La connexion SQLite est déjà configurée dans `app/config/services.php` et le dépôt fournit un script SQLite. Une base embarquée facilite l’installation locale et la démonstration. La connexion doit activer les clés étrangères et utiliser des requêtes préparées pour les valeurs saisies. PDO · SQLite Foreign Key Support
+
+## 3. Rôles et droits
+
+Le visiteur est une personne sans session. L’étudiant consulte ses résultats. L’enseignant saisit des notes. L’administrateur gère les référentiels, les inscriptions, les résultats et les comptes.
+
+| Écran ou action | Visiteur | Étudiant | Enseignant | Administrateur |
+|---|---|---|---|---|
+| Connexion et activation de compte étudiant | Oui | Après déconnexion | Après déconnexion | Après déconnexion |
+| Déconnexion | — | Oui | Oui | Oui |
+| Profil personnel | — | Modification de son identifiant et de son mot de passe | — | Modification de son identifiant et de son mot de passe |
+| Étudiants, classes, matières, semestres, coefficients et inscriptions | — | — | — | Création, lecture, modification, suppression |
+| Ajout d’une note unitaire | — | — | Oui, pour ses matières-semestres | Oui, via la gestion des notes |
+| Liste des notes, modification, suppression et saisie en lot | — | — | — | Oui |
+| Tableau de bord, moyennes, relevés et classements collectifs | — | — | — | Lecture et exports autorisés |
+| Notes, moyennes, relevé et rang personnels | — | Lecture de ses données | — | — |
+| Gestion des comptes et attribution des rôles | — | — | — | Oui |
+
+Le serveur vérifie le rôle pour chaque action. Une requête sans session vers un écran protégé redirige vers la connexion. Un utilisateur connecté qui tente une action interdite reçoit une réponse HTTP 403. L’identifiant de l’étudiant dans son espace personnel provient de la session. Une route inexistante ou une ressource absente sur une route autorisée renvoie une réponse HTTP 404.
+
+## 4. Fonctionnalités attendues
+
+### Comptes et navigation
+
+- **Authentification.** Connexion (`/login`), déconnexion (`/logout`), création et réinitialisation des comptes par l’administrateur. Pour couvrir l’inscription demandée par le modèle, proposer l’activation d’un compte étudiant à partir d’une invitation à usage unique liée à un dossier existant. L’administrateur crée les comptes du personnel.
+- **Autorisation.** Appliquer la matrice de droits à chaque écran, formulaire, export et accès à un dossier. Régénérer l’identifiant de session à la connexion puis orienter chaque utilisateur vers son espace.
+- **Navigation.** Afficher un menu adapté au rôle et une adresse par écran. Prévoir des pages 403 et 404 avec un retour vers un écran accessible.
+- **Profil et paramètres.** Sur `/profil`, l’étudiant et l’administrateur peuvent modifier leur propre identifiant de connexion et leur mot de passe. Le serveur identifie le compte depuis la session, vérifie le mot de passe actuel pour chaque modification, refuse un identifiant déjà utilisé et stocke le nouveau mot de passe sous forme de hachage. Les informations du dossier scolaire se modifient dans les référentiels. La réinitialisation du mot de passe enseignant relève de l’administrateur.
+
+### Gestion de la scolarité
+
+- **Listes.** Afficher les étudiants, classes, matières, semestres, inscriptions et notes. Prévoir tri et pagination côté serveur pour les listes principales. Rechercher un étudiant par nom, prénom ou matricule. Filtrer les inscriptions par classe et année académique, et les notes par classe, semestre ou matière.
+- **Détail.** Afficher la fiche étudiant avec ses inscriptions. Afficher la maquette du semestre avec matières, coefficients et somme des coefficients. Afficher le détail d’un relevé avec notes et moyennes.
+- **Formulaires.** Permettre la création et la modification des référentiels, inscriptions et notes selon le rôle. Prévoir la saisie en lot des notes d’une classe pour une matière-semestre et l’import CSV des étudiants avec rapport des lignes rejetées. Valider chaque saisie côté serveur.
+- **Suppression.** Demander confirmation en nommant l’élément concerné. Refuser les suppressions incompatibles avec les relations existantes et indiquer la dépendance qui bloque l’action.
+
+### Notes et résultats
+
+- **Saisie enseignant.** L’enseignant choisit une matière-semestre qui lui est attribuée, un étudiant inscrit, une date et un type d’évaluation, puis saisit une note. Le serveur vérifie l’affectation du compte connecté avant chaque enregistrement.
+- **Moyennes, relevés et classements.** Calculer les moyennes de matière, de semestre et d’année. Produire un relevé individuel semestriel et annuel imprimable en PDF. Afficher le classement semestriel ou annuel par classe, les listes des admis et ajournés et l’export CSV du classement.
+- **Espace étudiant.** Présenter le nom, la classe, l’année et la dernière moyenne. Donner accès aux notes par matière et semestre, avec date et type d’évaluation, au relevé et au rang personnel. L’accès aux résultats est en lecture seule.
+
+### Tableau de bord et messages
+
+- **Tableau de bord.** Afficher les totaux d’étudiants, classes, matières et semestres. Ajouter un graphique en barres des effectifs par classe pour l’année sélectionnée, calculés sur les inscriptions.
+- **Retour utilisateur.** Afficher les états chargement, succès, erreur et liste vide. Signaler explicitement une absence d’inscription ou de notes. Fournir des erreurs de saisie par champ et des messages compréhensibles en cas de conflit de données.
+
+Les notes sont comprises entre 0 et 20. Le calcul proposé pondère les moyennes des matières selon leur coefficient. Le seuil d’admission, les arrondis et le traitement des notes manquantes restent à valider. Les règles détaillées figurent en annexe.
+
+## 5. Données
+
+Une inscription rattache un étudiant à une classe pour une année. Chaque note correspond à une inscription et à une matière enseignée pendant un semestre. L’administrateur attribue les matières-semestres aux enseignants. Le dictionnaire des données figure en annexe.
+
+### Schéma relationnel de la base
+
+**Lecture du schéma.** PK désigne la clé primaire, FK une clé étrangère et UK un champ unique. Les tables présentent leurs champs principaux. La table INVITATION_COMPTE correspond à la proposition d’activation sur invitation.
+
+```mermaid
+erDiagram
+    ETUDIANT {
+        INTEGER id_etudiant PK
+        TEXT matricule UK
+    }
+    CLASSE {
+        INTEGER id_classe PK
+        TEXT libelle UK
+    }
+    MATIERE {
+        INTEGER id_matiere PK
+        TEXT libelle UK
+    }
+    SEMESTRE {
+        INTEGER id_semestre PK
+        TEXT annee_academique
+    }
+    ENSEIGNANT {
+        INTEGER id_enseignant PK
+        TEXT nom
+        TEXT prenom
+    }
+    INSCRIPTION {
+        INTEGER id_inscription PK
+        INTEGER id_etudiant FK
+        INTEGER id_classe FK
+        TEXT anne_academique
+    }
+    MATIERE_SEMESTRE {
+        INTEGER id_matiere_semestre PK
+        INTEGER id_matiere FK
+        INTEGER id_semestre FK
+        INTEGER id_enseignant FK
+        DECIMAL coefficient
+    }
+    NOTE {
+        INTEGER id_note PK
+        INTEGER id_inscription FK
+        INTEGER id_matiere_semestre FK
+        DECIMAL note
+    }
+    UTILISATEUR {
+        INTEGER id_utilisateur PK
+        INTEGER id_etudiant FK
+        INTEGER id_enseignant FK
+        TEXT role
+    }
+    INVITATION_COMPTE {
+        INTEGER id_invitation PK
+        INTEGER id_etudiant FK
+    }
+    ETUDIANT ||--o{ INSCRIPTION : possède
+    CLASSE ||--o{ INSCRIPTION : accueille
+    MATIERE ||--o{ MATIERE_SEMESTRE : figure_dans
+    SEMESTRE ||--o{ MATIERE_SEMESTRE : contient
+    INSCRIPTION ||--o{ NOTE : reçoit
+    MATIERE_SEMESTRE ||--o{ NOTE : concerne
+    ENSEIGNANT o|--o{ MATIERE_SEMESTRE : enseigne
+    ENSEIGNANT o|--o| UTILISATEUR : compte
+    ETUDIANT o|--o| UTILISATEUR : compte
+    ETUDIANT ||--o{ INVITATION_COMPTE : peut_recevoir
 ```
 
-Replace `cool-project-name` with the desired directory name for your new application.
+Les moyennes, relevés et rangs sont dérivés des inscriptions, des notes et des coefficients. L’intégration doit achever les migrations SQLite, notamment les contraintes liées aux rôles, et vérifier leur exécution sur une base de démonstration.
 
-After you create the project, make sure you go to the `app/config/config.php` and `app/config/services.php` and uncomment the lines related to the database you want to use before you get started.
+## 6. Design d’interface
 
-> _Tip: This skeleton includes configuration files for AI coding assistants (Copilot, Cursor, Windsurf) to help you get the most out of AI-driven development tools from the start._
+| Besoin | Application au projet |
+|---|---|
+| Comprendre l’utilisateur | Maquetter le parcours administratif de l’inscription au relevé, la saisie d’une note par l’enseignant et la consultation de la dernière moyenne par l’étudiant. |
+| Structurer l’information | Regrouper le menu administratif autour des référentiels, de la scolarité et des résultats. Rendre Notes, Relevé et Rang directement accessibles à l’étudiant. Le menu enseignant comporte « Ajouter une note » et « Se déconnecter ». |
+| Identité et mise en forme | Définir typographie, couleurs, espacements et présentation des tableaux et formulaires. Prévoir une grille adaptable et un relevé adapté à l’impression. |
+| Accessibilité | Viser WCAG 2.2 AA pour les écrans du projet. Assurer la navigation au clavier, un focus visible et des libellés associés aux champs. Associer les couleurs des résultats aux libellés « Admis » et « Ajourné ». |
+| Composants et états | Réutiliser les mêmes tableaux, champs, boutons, alertes et confirmations. Maquetter les états vides, chargement, erreur, succès, désactivation et focus. |
+| Prototype et test | Préparer les maquettes de connexion, liste étudiants, fiche, saisie des notes, tableau de bord et relevé. Observer des utilisateurs représentatifs sur des tâches réalistes puis corriger les problèmes observés. |
 
-### Robust Setup of the Application
+## 7. Niveaux de réalisation
 
-This skeleton will come with 2 versions of a starter application. The robust version is a fully structured application meant for projects that you anticipate will be a bigger size. This is setup with object oriented programming in mind so that it is easier to unit test and scale your project with multiple developers (or make it easier on yourself).
+| Niveau | Contenu |
+|---|---|
+| 1 — Socle | Activation et connexion, rôles, comptes, gestion des étudiants avec liste, fiche, création, modification et suppression confirmée. |
+| 2 — Complet | Référentiels, inscriptions, notes unitaires et en lot pour l’administration, formulaire d’ajout enseignant, moyennes, décisions, relevés PDF, classements CSV, espace étudiant, import CSV, tri, recherche, filtres, profil et tableau de bord avec graphique. |
+| 3 — Avancé | Mot de passe oublié par e-mail, historique, corbeille et journal des actions. La conservation des données et la possibilité de restauration restent à préciser. |
 
-The robust version adds an `app/` directory where everything has a basic structure. This is how this skeleton is configured by default.meant
+## 8. Recette
 
-### Simple Setup of the Application
+### Scénarios de recette
 
-This is basically a single file application. The only exception to this is the config file which is still in the `app/config/` directory. This is a good starting point for smaller projects or projects that you don't anticipate will grow much.
+| Scénario de recette | Résultat attendu |
+|---|---|
+| Modifier son profil en tant qu’étudiant ou administrateur | Avec le mot de passe actuel correct, le changement s’applique au compte connecté. Un mot de passe actuel incorrect ou un identifiant déjà utilisé entraîne un refus sans modification du compte. L’enseignant reçoit une réponse 403 sur `/profil`. Les résultats scolaires restent en lecture seule pour l’étudiant. |
+| Créer un dossier étudiant et activer un compte invité | Le compte ouvre le dossier prévu. Une invitation consommée ne peut pas être réutilisée. |
+| Inscrire l’étudiant, saisir ses notes et filtrer la liste | La classe et l’année attendues apparaissent. Une note à 0 ou 20 est acceptée. Une valeur hors barème est rejetée. |
+| Consulter moyennes, relevés et classements | Les valeurs correspondent aux calculs manuels. Les ex æquo partagent le rang suivant les règles validées. Le relevé est imprimable en PDF et le classement exportable en CSV. |
+| Ajouter une note en tant qu’enseignant | Un compte créé par l’administrateur accède au formulaire enseignant. Une note valide apparaît dans la liste administrative. Une saisie dans une matière-semestre non attribuée est refusée. Une note invalide est rejetée avec un message de saisie. |
+| Vérifier les accès | Le visiteur est redirigé vers la connexion. L’étudiant ne consulte que ses résultats et reçoit une réponse 403 sur les routes de gestion, le relevé administratif d’un autre étudiant et le formulaire enseignant. L’enseignant reçoit une réponse 403 s’il tente d’ouvrir la liste des notes, de modifier ou supprimer une note, de saisir en lot ou d’accéder à un autre module. |
+| Supprimer un dossier sans lien puis un dossier inscrit | Le premier n’est supprimé qu’après confirmation. La deuxième suppression est refusée et expliquée. |
+| Consulter le tableau de bord et les états vides | Les totaux et le graphique correspondent aux données filtrées. Un étudiant sans inscription ou sans note reçoit un message explicite. |
 
-To use the simple version, you'll need to move the `index-simple.php` file to the `public/` directory and rename it to `index.php`. You can delete any other controllers, views, or config files (except the `config.php` file of course).
+### Démonstration
 
-With the simple setup, there is two very import security steps to be aware of. 
-- **DO NOT SAVE SENSITIVE CREDENTIALS TO THE `index.php` FILE**. 
-- **DO NOT COMMIT ANY TYPE OF SENSITIVE CREDENTIALS TO YOUR REPOSITORY**.
+1. Créer un dossier étudiant et l’inscrire dans une classe.
+2. Attribuer une matière-semestre à un enseignant et saisir une note avec son compte.
+3. Vérifier le refus d’une saisie dans une autre matière.
+4. Activer le compte étudiant selon la procédure retenue et consulter le relevé.
+5. Filtrer la liste administrative, supprimer un dossier sans inscription après confirmation et consulter le tableau de bord.
 
-This is what the config file is for. If you need to save sensitive credentials, save them to the config file and then reference them in the `index.php` file.
+### Décisions ouvertes
 
-## Running the Application
-
-### No Dependency Setup
-
-To run the application in development, you can run these commands 
-
-```bash
-cd cool-project-name
-composer start
-```
-
-After that, open `http://localhost:8000` in your browser.
-
-__Note: If you run into an error similar to this `Failed to listen on localhost:8000 (reason: Address already in use)` then you'll need to change the port that the application is running on. You can do this by editing the `composer.json` file and changing the port in the `scripts.start` key.__
-
-### Docker Setup
-
-You can [install Docker](https://docs.docker.com/engine/install/) and use `docker-compose` to run the app with `docker`, so you can run these commands:
-```bash
-cd cool-project-name
-docker-compose up -d
-# or if a newer version of docker
-docker compose up -d
-```
-After that, open `http://localhost:8000` in your browser.
-
-### Vagrant Setup
-You can [install Vagrant](https://vagrantup.com/download) and a provider like [VirtualBox](https://www.virtualbox.org/wiki/Downloads) and use simple run the following command to bring up an environment with PHP/MariaDB already setup based on [n0nag0n/firefly](https://github.com/n0nag0n/firefly)
-
-```bash
-cd cool-project-name
-vagrant up
-```
-
-After that, open `http://localhost:8000` in your browser.
-
-## Project Structure
-
-This skeleton is organized for clarity and maintainability, and is also structured to be easily navigable by AI coding assistants. The following layout is recommended:
-
-```
-project-root/
-│
-├── app/                # Application-specific code
-│   ├── controllers/    # Route controllers (e.g., HomeController.php)
-│   ├── middlewares/    # Custom middleware classes/functions
-│   ├── models/         # Data models (if needed)
-│   ├── utils/          # Utility/helper functions
-│   ├── views/          # View templates (if using)
-│   └── commands/       # Custom CLI commands for Runway
-│
-├── public/             # Web root (index.php, assets, etc.)
-│
-├── config/             # Configuration files (database, app settings, routes)
-│
-├── vendor/             # Composer dependencies
-│
-├── tests/              # Unit and integration tests
-│
-├── composer.json       # Composer config
-│
-└── README.md           # Project overview
-```
-
-> _Predefined instructions for AI tools are included in this skeleton, making it easier for AI assistants to understand and help you with this structure._
-
-## Do it!
-That's it! Go build something flipping sweet!
+- Faire valider par l’encadrant l’adaptation au domaine scolaire, l’activation sur invitation et le niveau de réalisation visé.
+- Préciser si une affectation par classe doit compléter l’affectation par matière-semestre.
+- Confirmer les décisions métier RG04, RG09, RG12 à RG17, RG26 et RG27. Préciser les données manquantes dans les moyennes, le moment et la précision de l’arrondi, ainsi que la portée de la décision d’admission.
+- Achever les migrations SQLite et décider du mode de remise et de la durée de validité des invitations.
