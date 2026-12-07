@@ -87,6 +87,12 @@ $isActive = static function (string $path) use ($current): bool {
 	</header>
 
 	<main id="contenu" class="wrap main">
+		<?php foreach (\flash_get() as $message): ?>
+			<div class="alert alert--<?= e($message['type']) ?>" role="alert">
+				<?= e($message['message']) ?>
+			</div>
+		<?php endforeach; ?>
+
 		<?= $content ?>
 	</main>
 

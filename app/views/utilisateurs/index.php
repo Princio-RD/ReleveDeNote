@@ -1,0 +1,108 @@
+<?php
+/**
+ * Liste des comptes et formulaire de création.
+ *
+ * @var list<array<string, mixed>> $utilisateurs
+ * @var list<array<string, mixed>> $etudiants
+ * @var list<string>               $roles
+ */
+?>
+<h1>Comptes</h1>
+
+<p class="lead">
+	Chaque personne se connecte avec son identifiant. Un compte étudiant donne
+	accès à son espace personnel ; un compte enseignant au formulaire de saisie.
+</p>
+
+<?php if ($utilisateurs === []): ?>
+	<p class="empty">Aucun compte enregistré.</p>
+<?php else: ?>
+	<div class="table-wrap">
+		<table class="table">
+			<thead>
+				<tr>
+					<th>Identifiant</th>
+					<th>Rôle</th>
+					<th>Étudiant</th>
+					<th>Nouveau mot de passe</th>
+					<th>Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php foreach ($utilisateurs as $utilisateur): ?>
+					<tr>
+						<td><?= e($utilisateur['nom_utilisateur']) ?></td>
+						<td><span class="badge"><?= e($utilisateur['role']) ?></span></td>
+						<td>
+							<?= $utilisateur['id_etudiant'] === null
+								? '—'
+								: e($utilisateur['nom'] . ' ' . $utilisateur['prenom']) ?>
+						</td>
+						<td>
+							<form class="actions" method="post" action="/utilisateurs/mot-de-passe">
+								<?= csrf_field() ?>
+								<input type="hidden" name="id" value="<?= (int) $utilisateur['id_utilisateur'] ?>">
+								<input class="input-inline" type="password" name="mot_de_passe" placeholder="8 caractères" aria-label="Nouveau mot de passe pour <?= e($utilisateur['nom_utilisateur']) ?>" minlength="8" required>
+								<button class="btn btn--ghost btn--small" type="submit">Réinitialiser</button>
+							</form>
+						</td>
+						<td>
+							<form class="inline" method="post" action="/utilisateurs/supprimer">
+								<?= csrf_field() ?>
+								<input type="hidden" name="id" value="<?= (int) $utilisateur['id_utilisateur'] ?>">
+								<button class="btn btn--danger btn--small" type="submit">Supprimer</button>
+							</form>
+						</td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+	</div>
+<?php endif; ?>
+
+<section class="card">
+	<h2>Créer un compte</h2>
+
+	<form method="post" action="/utilisateurs">
+		<?= csrf_field() ?>
+
+		<div class="grid">
+			<div class="field">
+				<label for="nom_utilisateur">Identifiant</label>
+				<input id="nom_utilisateur" name="nom_utilisateur" autocomplete="off" required>
+			</div>
+			<div class="field">
+				<label for="role">Rôle</label>
+				<select id="role" name="role" required>
+					<?php foreach ($roles as $role): ?>
+						<option value="<?= e($role) ?>"<?= $role === 'ETUDIANT' ? ' selected' : '' ?>><?= e($role) ?></option>
+					<?php endforeach; ?>
+				</select>
+			</div>
+			<div class="field">
+				<label for="mot_de_passe">Mot de passe</label>
+				<input id="mot_de_passe" type="password" name="mot_de_passe" autocomplete="new-password" minlength="8" required>
+			</div>
+			<div class="field">
+				<label for="id_etudiant">Étudiant (compte ETUDIANT)</label>
+				<select id="id_etudiant" name="id_etudiant">
+					<option value="0">— Aucun —</option>
+					<?php foreach ($etudiants as $etudiant): ?>
+						<option value="<?= (int) $etudiant['id_etudiant'] ?>">
+							<?= e($etudiant['matricule'] . ' — ' . $etudiant['nom'] . ' ' . $etudiant['prenom']) ?>
+						</option>
+					<?php endforeach; ?>
+				</select>
+			</div>
+		</div>
+
+		<p class="muted">
+			Seuls les étudiants sans compte apparaissent dans la liste. Un étudiant ne
+			peut avoir qu'un seul compte.
+		</p>
+
+		<div class="form-actions">
+			<button class="btn" type="submit">Créer le compte</button>
+		</div>
+	</form>
+</section>

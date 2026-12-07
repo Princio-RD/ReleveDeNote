@@ -319,3 +319,217 @@ p {
 		box-shadow: none;
 	}
 }
+
+/* --------------------------------------------------------------------------
+   Authentification
+   -------------------------------------------------------------------------- */
+
+.auth {
+	max-width: 26rem;
+	margin: 1rem auto 0;
+}
+
+.auth__help {
+	margin-top: 1rem;
+	color: var(--muted);
+	font-size: 0.875rem;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	margin-bottom: 1rem;
+}
+
+.field label {
+	font-size: 0.925rem;
+	font-weight: 600;
+}
+
+.field input,
+.field select,
+.field textarea {
+	padding: 0.55rem 0.7rem;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	background: var(--surface);
+	color: inherit;
+	font: inherit;
+	width: 100%;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+	border-color: var(--accent);
+}
+
+.form-actions {
+	margin-top: 1.25rem;
+}
+
+.btn--block {
+	display: block;
+	width: 100%;
+	text-align: center;
+}
+
+.alert {
+	margin-bottom: 1rem;
+	padding: 0.7rem 0.9rem;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	font-size: 0.925rem;
+}
+
+.alert--error {
+	border-color: #e7c3c0;
+	background: #fdf1f0;
+	color: var(--danger);
+}
+
+.alert--success {
+	border-color: #bcdcc6;
+	background: #eef8f1;
+	color: #1f6b3a;
+}
+
+/* --------------------------------------------------------------------------
+   Listes, tableaux et formulaires des pages Princio
+   -------------------------------------------------------------------------- */
+
+.table-wrap {
+	overflow-x: auto;
+	margin-bottom: 1.5rem;
+}
+
+.table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.95rem;
+}
+
+.table th,
+.table td {
+	padding: 0.55rem 0.6rem;
+	border-bottom: 1px solid var(--border);
+	text-align: left;
+	vertical-align: middle;
+}
+
+.table th {
+	color: var(--muted);
+	font-size: 0.8rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.table tfoot td {
+	border-top: 2px solid var(--border);
+	font-weight: 600;
+}
+
+.page-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+}
+
+.search {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem;
+	margin-bottom: 1.25rem;
+}
+
+.search__label {
+	font-size: 0.9rem;
+	font-weight: 600;
+}
+
+.input-inline {
+	padding: 0.35rem 0.55rem;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	background: var(--surface);
+	color: inherit;
+	font: inherit;
+	font-size: 0.875rem;
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 0 1rem;
+}
+
+.inline {
+	display: inline;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+.muted {
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+
+.badge {
+	display: inline-block;
+	padding: 0.1rem 0.5rem;
+	border-radius: 999px;
+	background: var(--accent-soft);
+	color: var(--accent-dark);
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+
+.empty {
+	padding: 0.5rem 0 1rem;
+	color: var(--muted);
+	font-size: 0.925rem;
+}
+
+.btn--small {
+	padding: 0.25rem 0.6rem;
+	font-size: 0.85rem;
+}
+
+.btn--ghost {
+	background: transparent;
+	color: var(--accent);
+	border-color: var(--border);
+}
+
+.btn--ghost:hover {
+	background: var(--accent-soft);
+	color: var(--accent-dark);
+	border-color: var(--border);
+}
+
+.btn--danger {
+	background: var(--danger);
+	border-color: var(--danger);
+}
+
+.btn--danger:hover {
+	background: #8a2620;
+	border-color: #8a2620;
+}
+
+.form-actions .btn + .btn {
+	margin-left: 0.5rem;
+}

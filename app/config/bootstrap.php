@@ -11,6 +11,12 @@ require(__DIR__ . $ds . '..' . $ds . '..' . $ds . 'vendor' . $ds . 'autoload.php
 // Charge les variables du fichier .env (DB_PATH, APP_ENV, ...) avant la config
 require(__DIR__ . $ds . 'env.php');
 
+// Connexion PDO SQLite utilisée par les pages (db())
+require(__DIR__ . $ds . 'database.php');
+
+// Fonctions utilitaires des pages (e, flash, csrf, redirect_to)
+require(__DIR__ . $ds . 'helpers.php');
+
 if(file_exists(__DIR__. $ds . 'config.php') === false) {
 	Flight::halt(500, 'Config file not found. Please create a config.php file in the app/config directory to get started.');
 }

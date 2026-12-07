@@ -1,40 +1,96 @@
 <?php
 
+use app\config\Auth;
+use app\controllers\AuthController;
+use app\controllers\ClasseController;
+use app\controllers\DashboardController;
+use app\controllers\ErrorController;
+use app\controllers\EtudiantController;
+use app\controllers\MatiereController;
+use app\controllers\MatiereSemestreController;
+use app\controllers\ProfilController;
+use app\controllers\SemestreController;
+use app\controllers\UtilisateurController;
 use app\middlewares\SecurityHeadersMiddleware;
-use app\utils\View;
 use flight\Engine;
 use flight\net\Router;
 
 /**
- * Routes de Princio : squelette, pages d'erreur, puis authentification,
- * référentiels, comptes et tableau de bord (TODO.md section 4).
+ * Routes de Princio (TODO.md section 4).
+ *
+ * Ce fichier ne contient que la table de routage : chaque URL appelle une
+ * méthode de contrôleur. Aucune requête SQL ici.
  *
  * @var Router $router
  * @var Engine $app
  */
 
-$router->group('', function (Router $router) {
+/*
+ * Toute page, sauf /login et /logout, exige une session (RG21).
+ * Le filtre s'exécute avant le routage : un visiteur est renvoyé vers /login
+ * sans que le contrôleur de la page ne soit appelé.
+ */
+$app->before('start', function (): void {
+	$path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+	$path = rtrim($path, '/') ?: '/';
 
-	$router->get('/', function () {
-		View::page('home', [], 'Tableau de bord');
-	});
+	if (in_array($path, ['/login', '/logout'], true) === true) {
+		return;
+	}
 
-	// Pages d'erreur accessibles directement (test et retour utilisateur)
-	$router->get('/403', function () {
-		\Flight::response()->status(403);
-		View::page('errors/403', [], 'Accès interdit');
-	});
+	Auth::requireLogin();
+});
 
-	$router->get('/404', function () {
-		\Flight::response()->status(404);
-		View::page('errors/404', [], 'Page introuvable');
-	});
+$router->group('', function (Router $router): void {
+
+	/* Authentification */
+	$router->get('/login', [AuthController::class, 'formulaire']);
+	$router->post('/login', [AuthController::class, 'connexion']);
+	$router->get('/logout', [AuthController::class, 'deconnexion']);
+
+	/* Tableau de bord et profil */
+	$router->get('/', [DashboardController::class, 'index']);
+	$router->get('/profil', [ProfilController::class, 'afficher']);
+	$router->post('/profil', [ProfilController::class, 'enregistrer']);
+
+	/* Comptes utilisateurs */
+	$router->get('/utilisateurs', [UtilisateurController::class, 'index']);
+	$router->post('/utilisateurs', [UtilisateurController::class, 'creer']);
+	$router->post('/utilisateurs/mot-de-passe', [UtilisateurController::class, 'reinitialiserMotDePasse']);
+	$router->post('/utilisateurs/supprimer', [UtilisateurController::class, 'supprimer']);
+
+	/* Étudiants */
+	$router->get('/etudiants', [EtudiantController::class, 'index']);
+	$router->post('/etudiants/enregistrer', [EtudiantController::class, 'enregistrer']);
+	$router->post('/etudiants/supprimer', [EtudiantController::class, 'supprimer']);
+
+	/* Classes */
+	$router->get('/classes', [ClasseController::class, 'index']);
+	$router->post('/classes/enregistrer', [ClasseController::class, 'enregistrer']);
+	$router->post('/classes/supprimer', [ClasseController::class, 'supprimer']);
+
+	/* Matières */
+	$router->get('/matieres', [MatiereController::class, 'index']);
+	$router->post('/matieres/enregistrer', [MatiereController::class, 'enregistrer']);
+	$router->post('/matieres/supprimer', [MatiereController::class, 'supprimer']);
+
+	/* Semestres */
+	$router->get('/semestres', [SemestreController::class, 'index']);
+	$router->post('/semestres/enregistrer', [SemestreController::class, 'enregistrer']);
+	$router->post('/semestres/supprimer', [SemestreController::class, 'supprimer']);
+
+	/* Matières par semestre */
+	$router->get('/matieres-semestres', [MatiereSemestreController::class, 'index']);
+	$router->post('/matieres-semestres/enregistrer', [MatiereSemestreController::class, 'enregistrer']);
+	$router->post('/matieres-semestres/supprimer', [MatiereSemestreController::class, 'supprimer']);
+
+	/* Pages d'erreur accessibles directement (test et retour utilisateur) */
+	$router->get('/403', [ErrorController::class, 'interdit']);
+	$router->get('/404', [ErrorController::class, 'introuvable']);
 
 }, [ SecurityHeadersMiddleware::class ]);
 
 // Route inexistante : page 404 dans le layout commun (RG25)
-$app->map('notFound', function () use ($app) {
-	(new SecurityHeadersMiddleware($app))->before([]);
-	$app->response()->status(404);
-	View::page('errors/404', [], 'Page introuvable');
+$app->map('notFound', function () use ($app): void {
+	(new ErrorController($app))->introuvable();
 });

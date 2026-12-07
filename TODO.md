@@ -136,7 +136,7 @@ Chaque tâche ne dépend de rien d'autre.
 - [ ] **Princio** — Ajouter `/profil` pour ADMIN et ETUDIANT. Utiliser l’identifiant du compte en session. Demander le mot de passe actuel pour changer le login ou le mot de passe, refuser un login déjà utilisé et hacher le nouveau mot de passe avant enregistrement. Refuser l’accès au rôle ENSEIGNANT.
 - [ ] Empêcher la suppression du dernier ADMIN (RG27)
 - [ ] Gérer les erreurs : login déjà pris (`23505`), étudiant déjà lié à un compte (RG20)
-- [ ] Script `scripts/create_admin.php` pour créer le premier administrateur
+- [ ] Compte administrateur initial : `scripts/sqlite-seeder.sql` (données de test, identifiant `admin`)
 - [ ] Protéger **tous** les CRUD des sections 4.1 à 4.5 avec `Auth::requireRole('ADMIN')` (RG22, RG25)
 
 ### 4.1 Étudiants (`/etudiants`)
