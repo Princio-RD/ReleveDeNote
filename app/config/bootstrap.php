@@ -7,6 +7,10 @@
  */
 $ds = DIRECTORY_SEPARATOR;
 require(__DIR__ . $ds . '..' . $ds . '..' . $ds . 'vendor' . $ds . 'autoload.php');
+
+// Charge les variables du fichier .env (DB_PATH, APP_ENV, ...) avant la config
+require(__DIR__ . $ds . 'env.php');
+
 if(file_exists(__DIR__. $ds . 'config.php') === false) {
 	Flight::halt(500, 'Config file not found. Please create a config.php file in the app/config directory to get started.');
 }
@@ -22,6 +26,19 @@ $app = Flight::app();
  * will be returned by the require statement where you can assign it to a var.
  */
 $config = require('config.php');
+
+/*
+ * Session PHP native (le plugin flightphp/session n'est pas installé).
+ * Le contrat d'authentification utilise $_SESSION['user'].
+ */
+if (php_sapi_name() !== 'cli' && session_status() === PHP_SESSION_NONE) {
+	session_set_cookie_params([
+		'httponly' => true,
+		'samesite' => 'Lax',
+		'secure'   => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+	]);
+	session_start();
+}
 
 /*
  * Load the services file.
@@ -51,6 +68,17 @@ $router = $app->router();
  * that will handle the request.
  */
 require('routes.php');
+
+/*
+ * Routes Princio (toujours chargées).
+ * Les routes Iavo sont chargées dès que app/routes/iavo.php existe, sans
+ * dépendre de son avancement.
+ */
+require(__DIR__ . $ds . '..' . $ds . 'routes' . $ds . 'princio.php');
+$iavoRoutes = __DIR__ . $ds . '..' . $ds . 'routes' . $ds . 'iavo.php';
+if (file_exists($iavoRoutes) === true) {
+	require($iavoRoutes);
+}
 
 // At this point, your app should have all the instructions it needs and it'll
 // "start" processing everything. This is where the magic happens.

@@ -1,6 +1,6 @@
 # TODO — Projet Gestion des Notes
 
-**Stack** : FlightPHP (PHP) + SQLite (base `relevenote,.db`)
+**Stack** : FlightPHP (PHP) + SQLite (base `relevenote.db`)
 **Équipe** : Princio · Iavo
 
 ---
