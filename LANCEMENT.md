@@ -2,9 +2,10 @@
 ## Commande de compilation:
 - commande :
 ```
-sqlite nom_base.db
+sqlite3 relevenote.db
 ```
 - dans le sqlite: lire le fichier sql a importer
-```
-.read chemin/fichier.sql
+```.read ../scripts/sqlit-init.sql
+
+.read ../scripts/sqlite-migration-iavo.sql
 ```
