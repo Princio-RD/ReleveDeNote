@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS utilisateur (
     mdp TEXT NOT NULL,
     id_etudiant INTEGER UNIQUE,
     role TEXT NOT NULL DEFAULT 'ETUDIANT'
-        CHECK (role IN ('ADMIN', 'ETUDIANT')),
+        CHECK (role IN ('ADMIN', 'ETUDIANT','ENSEIGNANT')),
 
     FOREIGN KEY (id_etudiant)
         REFERENCES etudiant(id_etudiant)
