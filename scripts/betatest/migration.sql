@@ -1,5 +1,3 @@
-
-
 ALTER TABLE inscription
     ADD CONSTRAINT fk_inscription_classe
     FOREIGN KEY (id_classe)

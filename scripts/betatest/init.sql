@@ -59,3 +59,5 @@ CREATE TABLE IF NOT EXISTS utilisateur (
     id_etudiant SERIAL UNIQUE REFERENCES etudiant(id_etudiant),
 );
 
+
+
