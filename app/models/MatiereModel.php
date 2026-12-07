@@ -4,19 +4,11 @@ declare(strict_types=1);
 
 namespace app\models;
 
-use PDO;
-
 /**
- * Accès à la table matiere : uniquement du SQL via PDO.
+ * Accès à la table matiere : uniquement du SQL, avec la connexion partagée db().
  */
-class MatiereModel
+class MatiereModel extends Model
 {
-	private PDO $pdo;
-
-	public function __construct()
-	{
-		$this->pdo = db();
-	}
 
 	public function toutes(): array
 	{

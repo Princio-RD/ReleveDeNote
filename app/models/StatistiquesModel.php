@@ -4,19 +4,11 @@ declare(strict_types=1);
 
 namespace app\models;
 
-use PDO;
-
 /**
  * Totaux affichés sur le tableau de bord.
  */
-class StatistiquesModel
+class StatistiquesModel extends Model
 {
-	private PDO $pdo;
-
-	public function __construct()
-	{
-		$this->pdo = db();
-	}
 
 	/**
 	 * @return array{etudiants: int, classes: int, matieres: int, semestres: int}

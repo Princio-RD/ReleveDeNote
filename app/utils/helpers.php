@@ -1,8 +1,9 @@
 <?php
 
 /*
- * Fonctions utilitaires partagées par les pages de Princio.
+ * Fonctions utilitaires de l'application (hors dossier app/config).
  *
+ * - db()         : connexion PDO SQLite partagée
  * - e()          : échappe une valeur pour le HTML
  * - flash()      : enregistre un message pour la page suivante
  * - flash_get()  : lit puis vide les messages en attente
@@ -11,6 +12,30 @@
  * - csrf_check() : vérifie le jeton reçu
  * - redirect_to(): redirige puis arrête la requête
  */
+
+/**
+ * Connexion SQLite en PDO simple, réutilisée pendant toute la requête.
+ * Le chemin du fichier vient de DB_PATH (fichier .env, chargé par config.php).
+ */
+function db(): PDO
+{
+	static $pdo = null;
+
+	if ($pdo === null) {
+		$chemin = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . ($_ENV['DB_PATH'] ?? 'data/relevenote.db');
+
+		$pdo = new PDO('sqlite:' . $chemin, null, null, [
+			PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+			PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+			PDO::ATTR_EMULATE_PREPARES   => false,
+		]);
+
+		// SQLite n'applique pas les clés étrangères sans ce pragma (RG07)
+		$pdo->exec('PRAGMA foreign_keys = ON');
+	}
+
+	return $pdo;
+}
 
 function e(mixed $valeur): string
 {

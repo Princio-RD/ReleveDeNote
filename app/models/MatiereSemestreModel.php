@@ -4,19 +4,11 @@ declare(strict_types=1);
 
 namespace app\models;
 
-use PDO;
-
 /**
- * Accès à la table matiere_semestre : uniquement du SQL via PDO.
+ * Accès à la table matiere_semestre : uniquement du SQL, avec la connexion partagée db().
  */
-class MatiereSemestreModel
+class MatiereSemestreModel extends Model
 {
-	private PDO $pdo;
-
-	public function __construct()
-	{
-		$this->pdo = db();
-	}
 
 	/** Maquette d'un semestre : matières et coefficients. */
 	public function parSemestre(int $idSemestre): array
