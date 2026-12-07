@@ -27,15 +27,19 @@ final class NoteModel
         )->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function inscriptions(): array
+    public function inscriptions(?int $classe = null, ?string $annee = null): array
     {
-        return $this->db->query(
+        $statement = $this->db->prepare(
             'SELECT i.id_inscription, i.anne_academique AS annee, e.matricule, e.nom, e.prenom, c.libelle AS classe
              FROM inscription i
              JOIN etudiant e ON e.id_etudiant = i.id_etudiant
              JOIN classe c ON c.id_classe = i.id_classe
+             WHERE (:classe IS NULL OR i.id_classe = :classe)
+               AND (:annee IS NULL OR i.anne_academique = :annee)
              ORDER BY i.anne_academique DESC, e.nom, e.prenom, e.matricule'
-        )->fetchAll(PDO::FETCH_ASSOC);
+        );
+        $statement->execute(['classe' => $classe, 'annee' => $annee]);
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function matieresSemestres(): array

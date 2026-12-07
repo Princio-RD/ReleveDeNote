@@ -44,3 +44,7 @@ Vérifications sur une base de test : préremplissage, modification et sauvegard
 Suppression d’une note consignée le 7 décembre 2026 à 21:32 (heure de Nairobi).
 Le lien « Supprimer » affiche l’étudiant, la matière-semestre et l’évaluation avant confirmation. Le contrôleur réserve la suppression à l’administrateur et vérifie le jeton du formulaire.
 Vérifications sur une base SQLite de test : l’écran de confirmation conserve la note, l’envoi confirmé supprime uniquement la note ciblée, et les requêtes avec un rôle non autorisé, un jeton invalide ou une note inexistante sont refusées.
+
+Saisie en lot consignée le 7 décembre 2026 à 21:42 (heure de Nairobi).
+Depuis /notes/lot, l’administrateur choisit une classe et une matière-semestre. Le contrôleur affiche les inscriptions de l’année correspondante, vérifie les notes et applique la date et le type communs. Les cases vides sont ignorées et le lot est enregistré dans une seule transaction.
+Vérifications sur une base SQLite de test : saisie multiple, note 0, note décimale, ligne vide et création individuelle validées. Lot invalide, inscription hors sélection, date ou type invalide, mauvais rôle et jeton invalide refusés. Un échec à la deuxième insertion annule aussi la première.

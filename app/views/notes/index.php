@@ -10,6 +10,7 @@
 <main>
     <h1>Notes</h1>
     <p><a href="/notes/creer">Ajouter une note</a></p>
+    <p><a href="/notes/lot">Saisir les notes en lot</a></p>
     <?php if ($notes === []): ?>
         <p>Aucune note enregistrée.</p>
     <?php else: ?>
