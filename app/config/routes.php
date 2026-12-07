@@ -28,3 +28,5 @@ $router->group('', function(Router $router) use ($app) {
 	});
 	
 }, [ SecurityHeadersMiddleware::class ]);
+
+require __DIR__ . '/../routes/iavo.php';
