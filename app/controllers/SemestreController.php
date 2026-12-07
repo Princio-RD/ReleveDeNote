@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+namespace app\controllers;
+
+use app\config\Auth;
+use app\models\SemestreModel;
+use app\utils\View;
+use PDOException;
+
+/**
+ * Référentiel des semestres (TODO.md 4.4, RG04, RG07).
+ */
+class SemestreController extends Controller
+{
+	public function index(): void
+	{
+		Auth::requireRole('ADMIN');
+
+		$model = new SemestreModel();
+
+		$modifie = null;
+		if (isset($_GET['modifier']) === true) {
+			$modifie = $model->parId((int) $_GET['modifier']);
+		}
+
+		View::page('semestres/index', [
+			'semestres' => $model->tous(),
+			'modifie' => $modifie,
+		], 'Semestres');
+	}
+
+	public function enregistrer(): void
+	{
+		Auth::requireRole('ADMIN');
+
+		if (csrf_check() === false) {
+			Auth::forbidden();
+		}
+
+		$id = (int) ($_POST['id'] ?? 0);
+		$libelle = trim((string) ($_POST['libelle'] ?? ''));
+		$annee = trim((string) ($_POST['annee_academique'] ?? ''));
+		$model = new SemestreModel();
+
+		$erreur = null;
+
+		if ($libelle === '' || $annee === '') {
+			$erreur = 'Le libellé et l\'année académique sont obligatoires.';
+		} elseif (preg_match('/^(\d{4})-(\d{4})$/', $annee, $morceaux) !== 1) {
+			$erreur = 'L\'année académique doit être au format AAAA-AAAA (ex. 2025-2026).';
+		} elseif ((int) $morceaux[2] !== (int) $morceaux[1] + 1) {
+			$erreur = 'Les deux années doivent se suivre (ex. 2025-2026).';
+		} elseif ($model->anneePris($annee, $id) === true) {
+			$erreur = 'Un semestre existe déjà pour cette année académique.';
+		}
+
+		if ($erreur !== null) {
+			flash('error', $erreur);
+			redirect_to('/semestres');
+		}
+
+		if ($id > 0) {
+			$model->modifier($id, $libelle, $annee);
+			flash('success', 'Semestre modifié.');
+		} else {
+			$model->creer($libelle, $annee);
+			flash('success', 'Semestre ajouté.');
+		}
+
+		redirect_to('/semestres');
+	}
+
+	public function supprimer(): void
+	{
+		Auth::requireRole('ADMIN');
+
+		if (csrf_check() === false) {
+			Auth::forbidden();
+		}
+
+		try {
+			(new SemestreModel())->supprimer((int) ($_POST['id'] ?? 0));
+			flash('success', 'Semestre supprimé.');
+		} catch (PDOException $exception) {
+			flash('error', 'Suppression impossible : ce semestre a des matières associées.');
+		}
+
+		redirect_to('/semestres');
+	}
+}
