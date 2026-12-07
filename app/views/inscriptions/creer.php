@@ -4,11 +4,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Nouvelle inscription</title>
+    <title><?= $echapper($titre) ?></title>
 </head>
 <body>
 <main>
-    <h1>Nouvelle inscription</h1>
+    <h1><?= $echapper($titre) ?></h1>
     <?php if ($erreur !== null): ?>
         <p role="alert"><?= $echapper($erreur) ?></p>
     <?php endif; ?>
@@ -40,8 +40,8 @@
             <label for="annee">Année académique (AAAA-AAAA)</label>
             <input id="annee" name="annee" value="<?= $echapper($annee) ?>" placeholder="2026-2027" pattern="[0-9]{4}-[0-9]{4}" required>
         </p>
-        <button type="submit">Créer l’inscription</button>
-        <a href="../inscriptions">Retour à la liste</a>
+        <button type="submit"><?= $echapper($libelleBouton) ?></button>
+        <a href="/inscriptions">Retour à la liste</a>
     </form>
 </main>
 </body>

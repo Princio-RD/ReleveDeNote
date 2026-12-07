@@ -12,3 +12,5 @@ $inscriptions = new InscriptionController($app, $dsn);
 $router->get('/inscriptions', [$inscriptions, 'index']);
 $router->get('/inscriptions/creer', [$inscriptions, 'formulaire']);
 $router->post('/inscriptions/creer', [$inscriptions, 'creer']);
+$router->get('/inscriptions/@id:[1-9][0-9]*/modifier', [$inscriptions, 'formulaireModification']);
+$router->post('/inscriptions/@id:[1-9][0-9]*/modifier', [$inscriptions, 'modifier']);

@@ -12,7 +12,7 @@ final class InscriptionModel
 
     public function lister(?int $classe, ?string $annee): array
     {
-        $sql = 'SELECT e.matricule, e.nom, e.prenom, c.libelle,
+        $sql = 'SELECT i.id_inscription, e.matricule, e.nom, e.prenom, c.libelle,
                        i.anne_academique AS annee_academique
                 FROM inscription i
                 JOIN etudiant e ON e.id_etudiant = i.id_etudiant
@@ -52,6 +52,28 @@ final class InscriptionModel
              ON CONFLICT (id_etudiant, anne_academique) DO NOTHING'
         );
         $statement->execute(['etudiant' => $etudiant, 'classe' => $classe, 'annee' => $annee]);
+
+        return $statement->rowCount() === 1;
+    }
+
+    public function trouver(int $id): ?array
+    {
+        $statement = $this->db->prepare(
+            'SELECT id_etudiant, id_classe, anne_academique FROM inscription WHERE id_inscription = :id'
+        );
+        $statement->execute(['id' => $id]);
+
+        return $statement->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    public function modifier(int $id, int $etudiant, int $classe, string $annee): bool
+    {
+        $statement = $this->db->prepare(
+            'UPDATE inscription
+             SET id_etudiant = :etudiant, id_classe = :classe, anne_academique = :annee
+             WHERE id_inscription = :id'
+        );
+        $statement->execute(['id' => $id, 'etudiant' => $etudiant, 'classe' => $classe, 'annee' => $annee]);
 
         return $statement->rowCount() === 1;
     }

@@ -19,3 +19,7 @@ Création consignée le 7 décembre 2026 à 19:45 .
 Depuis la liste des inscriptions, l’administrateur peut ouvrir « Nouvelle inscription », puis choisir un étudiant, une classe et une année académique. La validation se fait dans InscriptionController. SQLite empêche les doubles inscriptions pour le même étudiant et la même année, y compris dans deux classes différentes.
 
 Vérifications sur une base SQLite de test : création réussie, doublon refusé et référence à un étudiant inexistant rejetée.
+
+Modification consignée le 7 décembre 2026 à 19:50 (heure de Nairobi).
+Depuis la liste, le bouton « Modifier » ouvre un formulaire prérempli pour l’administrateur. Le contrôleur valide la saisie et affiche un message lorsque le couple étudiant et année appartient déjà à une autre inscription.
+Vérifications : ouverture du formulaire, modification réussie, sauvegarde sans changement, refus du doublon et détection d’un identifiant absent.

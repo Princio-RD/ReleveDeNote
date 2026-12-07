@@ -60,6 +60,45 @@ final class InscriptionController
 
     public function creer(): void
     {
+        $this->enregistrer(null);
+    }
+
+    public function formulaireModification(string $identifiant): void
+    {
+        if (!$this->autoriserAdmin()) {
+            return;
+        }
+
+        $id = filter_var($identifiant, FILTER_VALIDATE_INT);
+        if ($id === false) {
+            $this->app->halt(404, 'Inscription introuvable.');
+            return;
+        }
+        $model = new InscriptionModel(new PDO($this->dsn));
+        $inscription = $model->trouver($id);
+        if ($inscription === null) {
+            $this->app->halt(404, 'Inscription introuvable.');
+            return;
+        }
+
+        $this->afficherFormulaire(
+            $model, null, (int) $inscription['id_etudiant'], (int) $inscription['id_classe'],
+            $inscription['anne_academique'], $id
+        );
+    }
+
+    public function modifier(string $identifiant): void
+    {
+        $id = filter_var($identifiant, FILTER_VALIDATE_INT);
+        if ($id === false) {
+            $this->app->halt(404, 'Inscription introuvable.');
+            return;
+        }
+        $this->enregistrer($id);
+    }
+
+    private function enregistrer(?int $id): void
+    {
         if (!$this->autoriserAdmin()) {
             return;
         }
@@ -79,26 +118,36 @@ final class InscriptionController
         $db = new PDO($this->dsn);
         $db->exec('PRAGMA foreign_keys = ON');
         $model = new InscriptionModel($db);
+        if ($id !== null && $model->trouver($id) === null) {
+            $this->app->halt(404, 'Inscription introuvable.');
+            return;
+        }
+
         $erreur = null;
         if ($etudiant === false || $classe === false || !preg_match('/^\d{4}-\d{4}$/D', $annee)
             || (int) substr($annee, 5) !== (int) substr($annee, 0, 4) + 1) {
             $erreur = 'Sélectionnez un étudiant, une classe et deux années consécutives au format AAAA-AAAA.';
         } else {
             try {
-                if (!$model->creer($etudiant, $classe, $annee)) {
+                if ($id === null && !$model->creer($etudiant, $classe, $annee)) {
                     $erreur = 'Cet étudiant est déjà inscrit pour cette année académique.';
+                } elseif ($id !== null && !$model->modifier($id, $etudiant, $classe, $annee)) {
+                    $this->app->halt(404, 'Inscription introuvable.');
+                    return;
                 }
             } catch (PDOException $exception) {
-                if (($exception->errorInfo[2] ?? '') !== 'FOREIGN KEY constraint failed') {
-                    throw $exception;
-                }
-                $erreur = 'L’étudiant ou la classe sélectionnée n’existe plus.';
+                $erreur = match ($exception->errorInfo[2] ?? '') {
+                    'UNIQUE constraint failed: inscription.id_etudiant, inscription.anne_academique'
+                        => 'Cet étudiant est déjà inscrit pour cette année académique.',
+                    'FOREIGN KEY constraint failed' => 'L’étudiant ou la classe sélectionnée n’existe plus.',
+                    default => throw $exception,
+                };
             }
         }
 
         if ($erreur !== null) {
             $this->app->response()->status(422);
-            $this->afficherFormulaire($model, $erreur, $etudiant ?: null, $classe ?: null, $annee);
+            $this->afficherFormulaire($model, $erreur, $etudiant ?: null, $classe ?: null, $annee, $id);
             return;
         }
 
@@ -110,7 +159,8 @@ final class InscriptionController
         ?string $erreur = null,
         ?int $etudiantSelectionne = null,
         ?int $classeSelectionnee = null,
-        string $annee = ''
+        string $annee = '',
+        ?int $id = null
     ): void {
         $_SESSION['csrf_inscription'] ??= bin2hex(random_bytes(32));
         $this->app->render('inscriptions/creer', [
@@ -121,6 +171,8 @@ final class InscriptionController
             'etudiantSelectionne' => $etudiantSelectionne,
             'classeSelectionnee' => $classeSelectionnee,
             'annee' => $annee,
+            'titre' => $id === null ? 'Nouvelle inscription' : 'Modifier l’inscription',
+            'libelleBouton' => $id === null ? 'Créer l’inscription' : 'Enregistrer les modifications',
         ]);
     }
 }

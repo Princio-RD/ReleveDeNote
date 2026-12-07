@@ -33,7 +33,7 @@
         <p>Aucune inscription ne correspond aux filtres.</p>
     <?php else: ?>
         <table>
-            <thead><tr><th scope="col">Matricule</th><th scope="col">Étudiant</th><th scope="col">Classe</th><th scope="col">Année académique</th></tr></thead>
+            <thead><tr><th scope="col">Matricule</th><th scope="col">Étudiant</th><th scope="col">Classe</th><th scope="col">Année académique</th><th scope="col">Action</th></tr></thead>
             <tbody>
             <?php foreach ($inscriptions as $inscription): ?>
                 <tr>
@@ -41,6 +41,7 @@
                     <td><?= $echapper($inscription['nom'] . ' ' . $inscription['prenom']) ?></td>
                     <td><?= $echapper($inscription['libelle']) ?></td>
                     <td><?= $echapper($inscription['annee_academique']) ?></td>
+                    <td><a href="/inscriptions/<?= $echapper($inscription['id_inscription']) ?>/modifier">Modifier</a></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
