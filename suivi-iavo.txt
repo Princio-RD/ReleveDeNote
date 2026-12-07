@@ -27,3 +27,8 @@ Vérifications : ouverture du formulaire, modification réussie, sauvegarde sans
 Suppression consignée le 7 décembre 2026 à 19:58 (heure de Nairobi).
 Depuis la liste, « Supprimer » affiche l’étudiant, la classe et l’année avant confirmation. Le contrôleur réserve la suppression aux administrateurs et affiche un message quand la clé étrangère SQLite bloque une inscription qui possède des notes.
 Vérifications : affichage de la confirmation, suppression d’une inscription sans note, refus pour une inscription avec notes et conservation des notes.
+
+Étape 3 — Notes côté administrateur
+Liste des notes consignée le 7 décembre 2026 à 20:18 (heure de Nairobi).
+La page /notes affiche les notes et les données associées, de l’évaluation la plus récente à la plus ancienne. NoteController vérifie le rôle ADMIN et NoteModel charge les données SQLite.
+Vérifications : affichage avec une session administrateur, refus pour un étudiant, liste vide et ordre des neuf notes de démonstration.

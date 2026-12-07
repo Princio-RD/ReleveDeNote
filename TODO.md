@@ -112,10 +112,11 @@ Chaque tâche ne dépend de rien d'autre.
 - [ ] **Princio** — Écrire `migration_auth.sql` (table `utilisateur`, voir section 1) (RG18 à RG20)
 - [ ] **Princio** — Prévoir une migration SQLite qui ajoute ENSEIGNANT à la contrainte de rôle et conserve les comptes existants.
 - [ ] **Princio** — Écrire `app/config/Auth.php` selon le contrat d'authentification (`user()`, `requireLogin()`, `requireRole()`) et le merger tôt dans `main`
-- [ ] **Iavo** — Préparer la base : script d'installation (`init.sql` puis `migration.sql`), vérifier qu'ils passent sur PostgreSQL
-- [ ] **Iavo** — Écrire `seed_iavo.sql` : jeu de données minimal (étudiants, classes, matières, semestres, matières-semestres avec coefficients) pour tester ses modules sans dépendre des CRUD de Princio
-- [ ] **Iavo** — Ajouter dans `seed_iavo.sql` 1 compte ADMIN et 2 comptes ETUDIANT liés à des étudiants du jeu de test (mots de passe hachés avec `password_hash`)
-- [ ] **Iavo** — Ajouter un compte ENSEIGNANT de démonstration au jeu de test. Prévoir les trois rôles dans la session de test locale.
+- [x] **Iavo** — Vérifier la base SQLite avec `scripts/sqlit-init.sql` puis `scripts/sqlite-migration-iavo.sql`.
+- [x] **Iavo** — Écrire `seed_iavo.sql` : jeu de données minimal (étudiants, classes, matières, semestres, matières-semestres avec coefficients et notes).
+- [x] **Iavo** — Ajouter dans `seed_iavo.sql` 1 compte ADMIN et 2 comptes ETUDIANT liés à des étudiants du jeu de test (mots de passe hachés avec `password_hash`).
+- [x] **Iavo** — Ajouter un compte ENSEIGNANT de démonstration au jeu de test.
+- [ ] **Iavo** — Tester les sessions pour les trois rôles lors de l’intégration de la connexion.
 - [ ] **Iavo** — Écrire le `README.md` : installation, lancement, convention de branches et de commits
 - [ ] **Les deux** — Valider ensemble la liste des règles marquées *(à valider)* (RG04, RG09, RG12 à RG17, RG26, RG27) et le contrat d'authentification
 
@@ -185,11 +186,11 @@ Chaque tâche ne dépend de rien d'autre.
 > `/enseignant/notes/ajouter` est réservé à l’**ENSEIGNANT**, en GET pour le formulaire et en POST pour la création (RG28).
 
 ### 5.1 Inscriptions (`/inscriptions`)
-- [ ] Modèle `InscriptionModel` : lister (avec `JOIN` étudiant + classe), créer, modifier, supprimer
-- [ ] Contrôleur + vues : liste filtrable par classe et par année, formulaire d'inscription
-- [ ] Listes déroulantes étudiants / classes alimentées par ses propres requêtes SQL (RG08)
-- [ ] Empêcher une 2e inscription du même étudiant sur la même année (RG09)
-- [ ] Blocage de la suppression d'une inscription ayant des notes
+- [x] Modèle `InscriptionModel` : lister (avec `JOIN` étudiant + classe), créer, modifier, supprimer
+- [x] Contrôleur et vues : liste filtrable par classe et par année, formulaires de création et de modification, écran de confirmation de suppression
+- [x] Listes déroulantes étudiants / classes alimentées par ses propres requêtes SQL (RG08)
+- [x] Empêcher une 2e inscription du même étudiant sur la même année à la création et à la modification (RG09)
+- [x] Blocage de la suppression d'une inscription ayant des notes
 
 ### 5.2 Saisie des notes (`/notes`)
 - [ ] Modèle `NoteModel` : lister (avec `JOIN` complet), créer, modifier, supprimer

@@ -7,7 +7,8 @@ INSERT INTO classe (id_classe, libelle) VALUES (1, 'L3 Informatique');
 
 INSERT INTO etudiant (id_etudiant, matricule, nom, prenom, date_naissance) VALUES
     (1, 'IAVO001', 'Rakoto', 'Mia', '2003-05-12'),
-    (2, 'IAVO002', 'Rabe', 'Tiana', '2004-02-18');
+    (2, 'IAVO002', 'Rabe', 'Tiana', '2004-02-18'),
+    (3, 'IAVO00', 'Rangita', 'Tiana', '2005-03-11');
 
 INSERT INTO inscription (id_inscription, id_etudiant, id_classe, anne_academique) VALUES
     (1, 1, 1, '2026-2027'),

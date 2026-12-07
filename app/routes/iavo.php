@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\InscriptionController;
+use app\controllers\NoteController;
 use flight\Engine;
 use flight\net\Router;
 
@@ -16,3 +17,5 @@ $router->get('/inscriptions/@id:[1-9][0-9]*/modifier', [$inscriptions, 'formulai
 $router->post('/inscriptions/@id:[1-9][0-9]*/modifier', [$inscriptions, 'modifier']);
 $router->get('/inscriptions/@id:[1-9][0-9]*/supprimer', [$inscriptions, 'confirmerSuppression']);
 $router->post('/inscriptions/@id:[1-9][0-9]*/supprimer', [$inscriptions, 'supprimer']);
+
+$router->get('/notes', [new NoteController($app, $dsn), 'index']);
