@@ -1,0 +1,38 @@
+Étape 1 — Préparation de la base de test
+Terminée le 7 décembre 2026 à 19:23 .
+
+Depuis la racine du projet, charger les scripts dans une nouvelle base de test.
+
+sqlite3 -bail iavo-test.db ".read scripts/sqlit-init.sql" ".read scripts/sqlite-migration-iavo.sql" ".read scripts/seed_iavo.sql"
+
+Comptes de test
+- Administrateur — iavo_admin
+- Étudiants — iavo_etudiant1 et iavo_etudiant2
+- Enseignant — iavo_enseignant
+- Mot de passe commun — Iavo-Test-2026!
+
+Vérification sur une base SQLite en mémoire. Les scripts ont chargé les quatre comptes et les neuf notes. Le contrôle des clés étrangères n’a relevé aucune erreur et PHP a validé les quatre hachages de mot de passe.
+
+Étape 2 — Gestion des inscriptions
+Création consignée le 7 décembre 2026 à 19:45 .
+
+Depuis la liste des inscriptions, l’administrateur peut ouvrir « Nouvelle inscription », puis choisir un étudiant, une classe et une année académique. La validation se fait dans InscriptionController. SQLite empêche les doubles inscriptions pour le même étudiant et la même année, y compris dans deux classes différentes.
+
+Vérifications sur une base SQLite de test : création réussie, doublon refusé et référence à un étudiant inexistant rejetée.
+
+Modification consignée le 7 décembre 2026 à 19:50 (heure de Nairobi).
+Depuis la liste, le bouton « Modifier » ouvre un formulaire prérempli pour l’administrateur. Le contrôleur valide la saisie et affiche un message lorsque le couple étudiant et année appartient déjà à une autre inscription.
+Vérifications : ouverture du formulaire, modification réussie, sauvegarde sans changement, refus du doublon et détection d’un identifiant absent.
+
+Suppression consignée le 7 décembre 2026 à 19:58 (heure de Nairobi).
+Depuis la liste, « Supprimer » affiche l’étudiant, la classe et l’année avant confirmation. Le contrôleur réserve la suppression aux administrateurs et affiche un message quand la clé étrangère SQLite bloque une inscription qui possède des notes.
+Vérifications : affichage de la confirmation, suppression d’une inscription sans note, refus pour une inscription avec notes et conservation des notes.
+
+Étape 3 — Notes côté administrateur
+Liste des notes consignée le 7 décembre 2026 à 20:18 (heure de Nairobi).
+La page /notes affiche les notes et les données associées, de l’évaluation la plus récente à la plus ancienne. NoteController vérifie le rôle ADMIN et NoteModel charge les données SQLite.
+Vérifications : affichage avec une session administrateur, refus pour un étudiant, liste vide et ordre des neuf notes de démonstration.
+
+Création d’une note consignée le 7 décembre 2026 à 21:02 (heure de Nairobi).
+Depuis /notes, l’administrateur peut ouvrir « Ajouter une note ». Le contrôleur vérifie le barème de 0 à 20, la date et le type d’évaluation. L’écriture SQLite exige une inscription et une matière-semestre de la même année académique.
+Vérifications sur une base de test : notes 0, 20 et 15,5 acceptées. Note hors barème, date impossible, type vide, année différente, inscription inexistante et jeton invalide refusés. Accès enseignant refusé.
