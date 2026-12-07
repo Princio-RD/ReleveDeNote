@@ -46,6 +46,37 @@ final class NoteController
         $this->enregistrer(null);
     }
 
+    public function formulaireEnseignant(): void
+    {
+        $compte = $this->compteEnseignant();
+        if ($compte !== null) {
+            $this->afficherFormulaire(new NoteModel(new PDO($this->dsn)), compte: $compte);
+        }
+    }
+
+    public function creerEnseignant(): void
+    {
+        $compte = $this->compteEnseignant();
+        if ($compte !== null) {
+            $this->enregistrer(null, $compte);
+        }
+    }
+
+    private function compteEnseignant(): ?int
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
+        $compte = filter_var($_SESSION['user']['id'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1],
+        ]);
+        if (($_SESSION['user']['role'] ?? null) !== 'ENSEIGNANT' || $compte === false) {
+            $this->app->halt(403, 'Accès réservé aux enseignants.');
+            return null;
+        }
+        return $compte;
+    }
+
     public function formulaireModification(string $identifiant): void
     {
         if (!$this->autoriserAdmin()) {
@@ -236,9 +267,9 @@ final class NoteController
         return $erreurs;
     }
 
-    private function enregistrer(?string $identifiant): void
+    private function enregistrer(?string $identifiant, ?int $compte = null): void
     {
-        if (!$this->autoriserAdmin()) {
+        if ($compte === null && !$this->autoriserAdmin()) {
             return;
         }
 
@@ -271,6 +302,13 @@ final class NoteController
         $db = new PDO($this->dsn);
         $db->exec('PRAGMA foreign_keys = ON');
         $model = new NoteModel($db);
+        if ($compte !== null && $matiereSemestre !== false
+            && !in_array($matiereSemestre, array_map('intval', array_column(
+                $model->matieresSemestres($compte), 'id_matiere_semestre'
+            )), true)) {
+            $this->app->halt(403, 'Cette matière-semestre ne vous est pas attribuée.');
+            return;
+        }
         $id = $identifiant === null ? null : filter_var($identifiant, FILTER_VALIDATE_INT);
         if ($id === false || ($id !== null && $model->trouver($id) === null)) {
             $this->app->halt(404, 'Note introuvable.');
@@ -278,7 +316,7 @@ final class NoteController
         }
         if ($erreurs === []) {
             $enregistree = $id === null
-                ? $model->creer($inscription, $matiereSemestre, $note, $date, $type)
+                ? $model->creer($inscription, $matiereSemestre, $note, $date, $type, $compte)
                 : $model->modifier($id, $inscription, $matiereSemestre, $note, $date, $type);
             if (!$enregistree) {
                 if ($id !== null && $model->trouver($id) === null) {
@@ -291,21 +329,34 @@ final class NoteController
 
         if ($erreurs !== []) {
             $this->app->response()->status(422);
-            $this->afficherFormulaire($model, $valeurs, $erreurs, $id !== null);
+            $this->afficherFormulaire($model, $valeurs, $erreurs, $id !== null, $compte);
             return;
         }
 
-        $this->app->redirect('/notes', 303);
+        if ($compte !== null) {
+            $_SESSION['note_enseignant_ajoutee'] = $compte;
+        }
+        $this->app->redirect($compte === null ? '/notes' : '/enseignant/notes/ajouter', 303);
     }
 
     private function afficherFormulaire(
-        NoteModel $model, array $valeurs = [], array $erreurs = [], bool $modification = false
+        NoteModel $model, array $valeurs = [], array $erreurs = [], bool $modification = false, ?int $compte = null
     ): void
     {
         $_SESSION['csrf_note'] ??= bin2hex(random_bytes(32));
+        $matieres = $model->matieresSemestres($compte);
+        $inscriptions = $model->inscriptions();
+        $succes = $compte !== null && ($_SESSION['note_enseignant_ajoutee'] ?? null) === $compte;
+        if ($compte !== null) {
+            $annees = array_column($matieres, 'annee');
+            $inscriptions = array_filter($inscriptions, static fn (array $i): bool => in_array($i['annee'], $annees, true));
+            unset($_SESSION['note_enseignant_ajoutee']);
+        }
         $this->app->render('notes/creer', [
-            'inscriptions' => $model->inscriptions(),
-            'matieresSemestres' => $model->matieresSemestres(),
+            'inscriptions' => $inscriptions,
+            'matieresSemestres' => $matieres,
+            'enseignant' => $compte !== null,
+            'succes' => $succes,
             'csrf' => $_SESSION['csrf_note'],
             'valeurs' => $valeurs,
             'erreurs' => $erreurs,

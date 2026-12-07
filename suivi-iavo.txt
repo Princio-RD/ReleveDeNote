@@ -48,3 +48,8 @@ Vérifications sur une base SQLite de test : l’écran de confirmation conserve
 Saisie en lot consignée le 7 décembre 2026 à 21:42 (heure de Nairobi).
 Depuis /notes/lot, l’administrateur choisit une classe et une matière-semestre. Le contrôleur affiche les inscriptions de l’année correspondante, vérifie les notes et applique la date et le type communs. Les cases vides sont ignorées et le lot est enregistré dans une seule transaction.
 Vérifications sur une base SQLite de test : saisie multiple, note 0, note décimale, ligne vide et création individuelle validées. Lot invalide, inscription hors sélection, date ou type invalide, mauvais rôle et jeton invalide refusés. Un échec à la deuxième insertion annule aussi la première.
+
+Formulaire enseignant consigné le 7 décembre 2026 à 21:55 (heure de Nairobi).
+La page /enseignant/notes/ajouter permet une seule note par envoi. Le contrôleur lit l’identifiant du compte dans la session et affiche les matières-semestres attribuées ainsi que les inscriptions des années correspondantes. Il réutilise les validations de création et l’écriture SQLite vérifie l’affectation.
+Vérifications sur une base de test : ajout autorisé, matière non attribuée refusée même avec un formulaire modifié, année incohérente et données invalides refusées. La liste administrative reste inaccessible à l’enseignant.
+

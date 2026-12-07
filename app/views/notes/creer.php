@@ -9,6 +9,9 @@
 <body>
 <main>
     <h1><?= $echapper($titre) ?></h1>
+    <?php if ($succes): ?>
+        <p role="status">Note enregistrée.</p>
+    <?php endif; ?>
     <?php if ($erreurs !== []): ?>
         <ul role="alert">
         <?php foreach ($erreurs as $erreur): ?>
@@ -16,6 +19,11 @@
         <?php endforeach; ?>
         </ul>
     <?php endif; ?>
+    <?php if ($enseignant && $matieresSemestres === []): ?>
+        <p>Aucune matière-semestre ne vous est attribuée.</p>
+    <?php elseif ($enseignant && $inscriptions === []): ?>
+        <p>Aucune inscription pour les années de vos matières-semestres.</p>
+    <?php else: ?>
     <form method="post">
         <input type="hidden" name="csrf" value="<?= $echapper($csrf) ?>">
         <p>
@@ -47,8 +55,11 @@
         <p><label for="type_evaluation">Type d’évaluation</label>
             <input id="type_evaluation" name="type_evaluation" value="<?= $echapper($valeurs['type_evaluation'] ?? '') ?>" placeholder="Devoir, examen…" required></p>
         <button type="submit">Enregistrer la note</button>
-        <a href="/notes">Retour à la liste</a>
+        <?php if (!$enseignant): ?>
+            <a href="/notes">Retour à la liste</a>
+        <?php endif; ?>
     </form>
+    <?php endif; ?>
 </main>
 </body>
 </html>

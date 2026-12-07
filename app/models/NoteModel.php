@@ -42,18 +42,27 @@ final class NoteModel
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function matieresSemestres(): array
+    public function matieresSemestres(?int $compte = null): array
     {
-        return $this->db->query(
+        $statement = $this->db->prepare(
             'SELECT ms.id_matiere_semestre, m.libelle AS matiere, s.libelle AS semestre, s.annee_academique AS annee
              FROM matiere_semestre ms
              JOIN matiere m ON m.id_matiere = ms.id_matiere
              JOIN semestre s ON s.id_semestre = ms.id_semestre
+             WHERE (:compte IS NULL OR EXISTS (
+                 SELECT 1 FROM utilisateur u
+                 WHERE u.id_utilisateur = :compte AND u.role = \'ENSEIGNANT\'
+                   AND u.id_enseignant = ms.id_enseignant
+             ))
              ORDER BY s.annee_academique DESC, s.libelle, m.libelle'
-        )->fetchAll(PDO::FETCH_ASSOC);
+        );
+        $statement->execute(['compte' => $compte]);
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function creer(int $inscription, int $matiereSemestre, float $note, string $date, string $type): bool
+    public function creer(
+        int $inscription, int $matiereSemestre, float $note, string $date, string $type, ?int $compte = null
+    ): bool
     {
         $statement = $this->db->prepare(
             'INSERT INTO note (id_inscription, id_matiere_semestre, note, date_evaluation, type_evaluation)
@@ -61,7 +70,12 @@ final class NoteModel
              FROM inscription i
              JOIN semestre s ON s.annee_academique = i.anne_academique
              JOIN matiere_semestre ms ON ms.id_semestre = s.id_semestre
-             WHERE i.id_inscription = :inscription AND ms.id_matiere_semestre = :matiere_semestre'
+             WHERE i.id_inscription = :inscription AND ms.id_matiere_semestre = :matiere_semestre
+               AND (:compte IS NULL OR EXISTS (
+                   SELECT 1 FROM utilisateur u
+                   WHERE u.id_utilisateur = :compte AND u.role = \'ENSEIGNANT\'
+                     AND u.id_enseignant = ms.id_enseignant
+               ))'
         );
         $statement->execute([
             'inscription' => $inscription,
@@ -69,6 +83,7 @@ final class NoteModel
             'note' => $note,
             'date' => $date,
             'type' => $type,
+            'compte' => $compte,
         ]);
 
         return $statement->rowCount() === 1;
