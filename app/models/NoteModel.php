@@ -13,7 +13,7 @@ final class NoteModel
     public function lister(): array
     {
         return $this->db->query(
-            'SELECT e.matricule, e.nom, e.prenom, c.libelle AS classe,
+            'SELECT n.id_note, e.matricule, e.nom, e.prenom, c.libelle AS classe,
                     i.anne_academique AS annee, m.libelle AS matiere, s.libelle AS semestre,
                     n.note, n.date_evaluation, n.type_evaluation
              FROM note n
@@ -60,6 +60,44 @@ final class NoteModel
              WHERE i.id_inscription = :inscription AND ms.id_matiere_semestre = :matiere_semestre'
         );
         $statement->execute([
+            'inscription' => $inscription,
+            'matiere_semestre' => $matiereSemestre,
+            'note' => $note,
+            'date' => $date,
+            'type' => $type,
+        ]);
+
+        return $statement->rowCount() === 1;
+    }
+
+    public function trouver(int $id): ?array
+    {
+        $statement = $this->db->prepare(
+            'SELECT id_inscription AS inscription, id_matiere_semestre AS matiere_semestre,
+                    note, date_evaluation, type_evaluation
+             FROM note WHERE id_note = :id'
+        );
+        $statement->execute(['id' => $id]);
+
+        return $statement->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    public function modifier(int $id, int $inscription, int $matiereSemestre, float $note, string $date, string $type): bool
+    {
+        $statement = $this->db->prepare(
+            'UPDATE note
+             SET id_inscription = :inscription, id_matiere_semestre = :matiere_semestre,
+                 note = :note, date_evaluation = :date, type_evaluation = :type
+             WHERE id_note = :id
+               AND EXISTS (
+                   SELECT 1 FROM inscription i
+                   JOIN semestre s ON s.annee_academique = i.anne_academique
+                   JOIN matiere_semestre ms ON ms.id_semestre = s.id_semestre
+                   WHERE i.id_inscription = :inscription AND ms.id_matiere_semestre = :matiere_semestre
+               )'
+        );
+        $statement->execute([
+            'id' => $id,
             'inscription' => $inscription,
             'matiere_semestre' => $matiereSemestre,
             'note' => $note,

@@ -36,3 +36,7 @@ Vérifications : affichage avec une session administrateur, refus pour un étudi
 Création d’une note consignée le 7 décembre 2026 à 21:02 (heure de Nairobi).
 Depuis /notes, l’administrateur peut ouvrir « Ajouter une note ». Le contrôleur vérifie le barème de 0 à 20, la date et le type d’évaluation. L’écriture SQLite exige une inscription et une matière-semestre de la même année académique.
 Vérifications sur une base de test : notes 0, 20 et 15,5 acceptées. Note hors barème, date impossible, type vide, année différente, inscription inexistante et jeton invalide refusés. Accès enseignant refusé.
+
+Modification d’une note consignée le 7 décembre 2026 à 21:26 (heure de Nairobi).
+Le lien « Modifier » ouvre un formulaire prérempli. NoteController réutilise les validations de création. SQLite vérifie la correspondance de l’année académique lors de la mise à jour.
+Vérifications sur une base de test : préremplissage, modification et sauvegarde identique réussies. Saisies invalides, accès enseignant et note inexistante refusés. La création reste fonctionnelle.

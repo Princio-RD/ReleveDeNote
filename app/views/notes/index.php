@@ -25,6 +25,7 @@
                     <th scope="col">Évaluation</th>
                     <th scope="col">Date</th>
                     <th scope="col">Note sur 20</th>
+                    <th scope="col">Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -39,6 +40,7 @@
                     <td><?= $echapper($note['type_evaluation']) ?></td>
                     <td><?= $echapper($note['date_evaluation']) ?></td>
                     <td><?= $echapper($note['note']) ?></td>
+                    <td><a href="/notes/<?= $echapper($note['id_note']) ?>/modifier">Modifier</a></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

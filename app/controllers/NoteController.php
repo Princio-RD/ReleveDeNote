@@ -42,6 +42,32 @@ final class NoteController
 
     public function creer(): void
     {
+        $this->enregistrer(null);
+    }
+
+    public function formulaireModification(string $identifiant): void
+    {
+        if (!$this->autoriserAdmin()) {
+            return;
+        }
+        $id = filter_var($identifiant, FILTER_VALIDATE_INT);
+        $model = new NoteModel(new PDO($this->dsn));
+        $note = $id === false ? null : $model->trouver($id);
+        if ($note === null) {
+            $this->app->halt(404, 'Note introuvable.');
+            return;
+        }
+
+        $this->afficherFormulaire($model, array_map('strval', $note), [], true);
+    }
+
+    public function modifier(string $identifiant): void
+    {
+        $this->enregistrer($identifiant);
+    }
+
+    private function enregistrer(?string $identifiant): void
+    {
         if (!$this->autoriserAdmin()) {
             return;
         }
@@ -83,20 +109,36 @@ final class NoteController
         $db = new PDO($this->dsn);
         $db->exec('PRAGMA foreign_keys = ON');
         $model = new NoteModel($db);
-        if ($erreurs === [] && !$model->creer($inscription, $matiereSemestre, $note, $date, $type)) {
-            $erreurs[] = 'Choisissez une inscription et une matière-semestre existantes de la même année académique.';
+        $id = $identifiant === null ? null : filter_var($identifiant, FILTER_VALIDATE_INT);
+        if ($id === false || ($id !== null && $model->trouver($id) === null)) {
+            $this->app->halt(404, 'Note introuvable.');
+            return;
+        }
+        if ($erreurs === []) {
+            $enregistree = $id === null
+                ? $model->creer($inscription, $matiereSemestre, $note, $date, $type)
+                : $model->modifier($id, $inscription, $matiereSemestre, $note, $date, $type);
+            if (!$enregistree) {
+                if ($id !== null && $model->trouver($id) === null) {
+                    $this->app->halt(404, 'Note introuvable.');
+                    return;
+                }
+                $erreurs[] = 'Choisissez une inscription et une matière-semestre existantes de la même année académique.';
+            }
         }
 
         if ($erreurs !== []) {
             $this->app->response()->status(422);
-            $this->afficherFormulaire($model, $valeurs, $erreurs);
+            $this->afficherFormulaire($model, $valeurs, $erreurs, $id !== null);
             return;
         }
 
         $this->app->redirect('/notes', 303);
     }
 
-    private function afficherFormulaire(NoteModel $model, array $valeurs = [], array $erreurs = []): void
+    private function afficherFormulaire(
+        NoteModel $model, array $valeurs = [], array $erreurs = [], bool $modification = false
+    ): void
     {
         $_SESSION['csrf_note'] ??= bin2hex(random_bytes(32));
         $this->app->render('notes/creer', [
@@ -105,6 +147,7 @@ final class NoteController
             'csrf' => $_SESSION['csrf_note'],
             'valeurs' => $valeurs,
             'erreurs' => $erreurs,
+            'titre' => $modification ? 'Modifier la note' : 'Ajouter une note',
         ]);
     }
 }

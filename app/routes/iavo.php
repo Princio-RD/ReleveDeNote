@@ -22,3 +22,5 @@ $notes = new NoteController($app, $dsn);
 $router->get('/notes', [$notes, 'index']);
 $router->get('/notes/creer', [$notes, 'formulaire']);
 $router->post('/notes/creer', [$notes, 'creer']);
+$router->get('/notes/@id:[1-9][0-9]*/modifier', [$notes, 'formulaireModification']);
+$router->post('/notes/@id:[1-9][0-9]*/modifier', [$notes, 'modifier']);
