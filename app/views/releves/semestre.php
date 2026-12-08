@@ -17,6 +17,7 @@
         <button class="btn" type="submit">Afficher</button>
     </form>
     <p><strong>Moyenne du semestre</strong> <?= e($moyenne($semestres[$idSemestre]['moyenne'])) ?></p>
+    <p><strong>Décision</strong> <?= e($decision) ?></p>
     <?php if ($matieres === []): ?>
         <p>Aucune matière pour ce semestre.</p>
     <?php else: ?>

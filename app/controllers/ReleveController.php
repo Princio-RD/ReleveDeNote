@@ -54,11 +54,15 @@ final class ReleveController
             }
         }
 
+        $moyenneSemestre = $idSemestre === null ? null : $semestres[$idSemestre]['moyenne'];
+        $decision = $moyenneSemestre === null ? 'En attente' : ($moyenneSemestre >= 10 ? 'Admis' : 'Ajourné');
+
         View::page('releves/semestre', [
             'inscription' => $inscription,
             'semestres' => $semestres,
             'idSemestre' => $idSemestre,
             'matieres' => $matieres,
+            'decision' => $decision,
         ], 'Relevé semestriel');
     }
 }

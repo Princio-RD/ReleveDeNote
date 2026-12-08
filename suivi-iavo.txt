@@ -80,3 +80,7 @@ Les huit moyennes de matière, les quatre moyennes de semestre et les deux moyen
 Relevé semestriel individuel consigné le 8 décembre 2026 à 08:05 (heure de Nairobi).
 Depuis les inscriptions, l’administrateur ouvre « Relevé » et choisit le semestre. Le contrôleur regroupe les évaluations par matière et réutilise les moyennes du modèle.
 Vérifications sur SQLite avec seed_iavo.sql : notes et coefficients affichés sur quatre relevés, moyennes semestrielles de 14 et 15 pour IAVO001 et de 8 et 9 pour IAVO002. Matière sans note, semestre vide, inscription ou semestre introuvable et accès étudiant refusé vérifiés.
+
+Décision du relevé semestriel consignée le 8 décembre 2026 à 08:08 (heure de Nairobi).
+Le contrôleur applique RG16 à la moyenne semestrielle avant arrondi : « Admis » à partir de 10, « Ajourné » en dessous et « En attente » si la moyenne est absente.
+Vérifications sur SQLite : 14 donne « Admis », 8 donne « Ajourné », 10 donne « Admis » et une moyenne absente donne « En attente ».

@@ -211,7 +211,7 @@ Chaque tâche ne dépend de rien d'autre.
 
 ### 5.4 Résultats et relevé de notes (`/releves`)
 - [x] Relevé semestriel individuel côté administrateur : notes par matière, coefficients, moyenne de chaque matière, moyenne du semestre
-- [ ] Décision admis / ajourné (RG16)
+- [x] Décision admis / ajourné (RG16)
 - [ ] Relevé annuel d'un étudiant (tous les semestres de l'année)
 - [ ] Version imprimable / export PDF du relevé
 
