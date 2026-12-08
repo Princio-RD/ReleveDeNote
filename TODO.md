@@ -204,7 +204,7 @@ Chaque tâche ne dépend de rien d'autre.
 
 ### 5.3 Calcul des moyennes (`/moyennes`)
 - [x] Requête SQL de la moyenne par matière et par étudiant (RG13)
-- [ ] Requête SQL de la moyenne pondérée par semestre (RG14)
+- [x] Requête SQL de la moyenne pondérée par semestre (RG14)
 - [ ] Requête SQL de la moyenne annuelle (RG15)
 - [ ] Gérer les cas limites : matière sans note, semestre sans matière, division par zéro
 - [ ] Tests : vérifier les résultats à la main sur 2 ou 3 étudiants du jeu de données
