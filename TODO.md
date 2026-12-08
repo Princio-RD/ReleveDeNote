@@ -216,7 +216,7 @@ Chaque tâche ne dépend de rien d'autre.
 - [x] Version imprimable des relevés semestriel et annuel, avec enregistrement en PDF depuis le navigateur
 
 ### 5.5 Classement (`/classement`)
-- [ ] Classement d'une classe pour un semestre et pour l'année, avec `RANK()` SQL (RG17)
+- [x] Classement d'une classe pour un semestre et pour l'année, avec `RANK()` SQL (RG17)
 - [ ] Liste des admis et des ajournés
 - [ ] Export CSV du classement
 

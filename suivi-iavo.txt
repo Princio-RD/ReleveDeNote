@@ -92,3 +92,7 @@ Vérifications sur SQLite : moyennes annuelles de 14,5 et 8,5, liens vers tous l
 Impression des relevés consignée le 8 décembre 2026 à 08:16 (heure de Nairobi).
 Le bouton « Imprimer le relevé » ouvre le dialogue d’impression du navigateur, qui permet aussi d’enregistrer en PDF. La feuille d’impression masque les commandes et conserve le semestre sélectionné.
 Vérifications : rendu HTML des deux vues avec les données SQLite et déclenchement de window.print() au clic par simulation JavaScript.
+
+Classement par classe et période consigné le 8 décembre 2026 à 08:20 (heure de Nairobi).
+Le contrôleur valide la classe et la période choisies. Le modèle réutilise les calculs de moyennes et classe par moyenne décroissante avant arrondi. Les ex æquo partagent un rang, et les étudiants sans moyenne apparaissent sans rang.
+Vérifications SQLite : résultats annuels de 14,5 et 8,5, résultats du deuxième semestre de 15 et 9, ex æquo aux rangs 1, 1 et 3, absence de moyenne et isolation des classes et années. La route administrateur affiche le formulaire.

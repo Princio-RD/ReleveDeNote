@@ -7,16 +7,18 @@ use PDO;
 final class MoyenneModel
 {
     private const MOYENNES_MATIERES =
-            'SELECT ms.id_matiere_semestre, s.id_semestre, s.libelle AS semestre,
+            'SELECT i.id_inscription, ms.id_matiere_semestre, s.id_semestre, s.libelle AS semestre,
                     m.libelle AS matiere, ms.coefficient, AVG(n.note) AS moyenne
-             FROM inscription i
+             FROM inscriptions_selectionnees i
              JOIN semestre s ON s.annee_academique = i.anne_academique
              JOIN matiere_semestre ms ON ms.id_semestre = s.id_semestre
              JOIN matiere m ON m.id_matiere = ms.id_matiere
              LEFT JOIN note n ON n.id_matiere_semestre = ms.id_matiere_semestre
                              AND n.id_inscription = i.id_inscription
-             WHERE i.id_inscription = :inscription
-             GROUP BY ms.id_matiere_semestre, s.id_semestre, s.libelle, m.libelle, ms.coefficient';
+             GROUP BY i.id_inscription, ms.id_matiere_semestre, s.id_semestre, s.libelle, m.libelle, ms.coefficient';
+
+    private const INSCRIPTION_INDIVIDUELLE =
+        'WITH inscriptions_selectionnees AS (SELECT * FROM inscription WHERE id_inscription = :inscription) ';
 
     public function __construct(private PDO $db)
     {
@@ -25,7 +27,10 @@ final class MoyenneModel
     public function parMatiere(int $inscription): array
     {
         $statement = $this->db->prepare(
-            self::MOYENNES_MATIERES . ' ORDER BY s.id_semestre, m.libelle, ms.id_matiere_semestre'
+            self::INSCRIPTION_INDIVIDUELLE .
+            'SELECT id_matiere_semestre, id_semestre, semestre, matiere, coefficient, moyenne
+             FROM (' . self::MOYENNES_MATIERES . ')
+             ORDER BY id_semestre, matiere, id_matiere_semestre'
         );
         $statement->execute(['inscription' => $inscription]);
 
@@ -33,19 +38,20 @@ final class MoyenneModel
     }
 
     private const MOYENNES_SEMESTRES =
-            'WITH matieres AS (' . self::MOYENNES_MATIERES . ')
-             SELECT s.id_semestre, s.libelle AS semestre,
+            'SELECT i.id_inscription, s.id_semestre, s.libelle AS semestre,
                     SUM(m.moyenne * m.coefficient) / NULLIF(SUM(m.coefficient), 0) AS moyenne
-             FROM inscription i
+             FROM inscriptions_selectionnees i
              JOIN semestre s ON s.annee_academique = i.anne_academique
-             LEFT JOIN matieres m ON m.id_semestre = s.id_semestre AND m.moyenne IS NOT NULL
-             WHERE i.id_inscription = :inscription
-             GROUP BY s.id_semestre, s.libelle';
+             LEFT JOIN matieres m ON m.id_inscription = i.id_inscription
+                  AND m.id_semestre = s.id_semestre AND m.moyenne IS NOT NULL
+             GROUP BY i.id_inscription, s.id_semestre, s.libelle';
 
     public function parSemestre(int $inscription): array
     {
         $statement = $this->db->prepare(
-            self::MOYENNES_SEMESTRES . ' ORDER BY s.id_semestre'
+            self::INSCRIPTION_INDIVIDUELLE . ', matieres AS (' . self::MOYENNES_MATIERES . ')
+             SELECT id_semestre, semestre, moyenne FROM (' . self::MOYENNES_SEMESTRES . ')
+             ORDER BY id_semestre'
         );
         $statement->execute(['inscription' => $inscription]);
 
@@ -55,11 +61,39 @@ final class MoyenneModel
     public function annuelle(int $inscription): ?float
     {
         $statement = $this->db->prepare(
-            'SELECT AVG(moyenne) FROM (' . self::MOYENNES_SEMESTRES . ') AS semestres'
+            self::INSCRIPTION_INDIVIDUELLE . ', matieres AS (' . self::MOYENNES_MATIERES . ')
+             SELECT AVG(moyenne) FROM (' . self::MOYENNES_SEMESTRES . ') AS semestres'
         );
         $statement->execute(['inscription' => $inscription]);
         $moyenne = $statement->fetchColumn();
 
         return $moyenne === null ? null : (float) $moyenne;
+    }
+
+    public function classement(int $classe, string $annee, ?int $semestre): array
+    {
+        $statement = $this->db->prepare(
+            'WITH inscriptions_selectionnees AS (
+                 SELECT * FROM inscription WHERE id_classe = :classe AND anne_academique = :annee
+             ), matieres AS (' . self::MOYENNES_MATIERES . '),
+             semestres AS (' . self::MOYENNES_SEMESTRES . '),
+             resultats AS (
+                 SELECT id_inscription, AVG(moyenne) AS moyenne
+                 FROM semestres
+                 WHERE :semestre IS NULL OR id_semestre = :semestre
+                 GROUP BY id_inscription
+             )
+             SELECT e.matricule, e.nom, e.prenom, r.moyenne,
+                    CASE WHEN r.moyenne IS NOT NULL
+                         THEN RANK() OVER (ORDER BY r.moyenne DESC)
+                    END AS rang
+             FROM inscriptions_selectionnees i
+             JOIN etudiant e ON e.id_etudiant = i.id_etudiant
+             LEFT JOIN resultats r ON r.id_inscription = i.id_inscription
+             ORDER BY r.moyenne DESC, e.nom, e.prenom, e.matricule'
+        );
+        $statement->execute(['classe' => $classe, 'annee' => $annee, 'semestre' => $semestre]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 }

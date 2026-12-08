@@ -3,6 +3,7 @@
 use app\controllers\InscriptionController;
 use app\controllers\NoteController;
 use app\controllers\ReleveController;
+use app\controllers\ClassementController;
 use flight\Engine;
 use flight\net\Router;
 
@@ -34,3 +35,5 @@ $releves = new ReleveController($app, $dsn);
 $router->get('/releves', [$releves, 'index']);
 $router->get('/releves/inscriptions/@id:[1-9][0-9]*', [$releves, 'semestre']);
 $router->get('/releves/inscriptions/@id:[1-9][0-9]*/annuel', [$releves, 'annuel']);
+
+$router->get('/classement', [new ClassementController($app, $dsn), 'index']);
