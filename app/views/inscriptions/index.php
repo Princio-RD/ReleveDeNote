@@ -54,6 +54,7 @@
 						<td><?= e($inscription['libelle']) ?></td>
 						<td><?= e($inscription['annee_academique']) ?></td>
 						<td class="actions">
+							<a class="btn btn--ghost btn--small" href="/releves/inscriptions/<?= (int) $inscription['id_inscription'] ?>">Relevé</a>
 							<a class="btn btn--ghost btn--small" href="/inscriptions/<?= (int) $inscription['id_inscription'] ?>/modifier">Modifier</a>
 							<a class="btn btn--danger btn--small" href="/inscriptions/<?= (int) $inscription['id_inscription'] ?>/supprimer">Supprimer</a>
 						</td>

@@ -203,32 +203,32 @@ Chaque tâche ne dépend de rien d'autre.
 - [ ] Gérer les erreurs PostgreSQL (`23503` clé étrangère, `23514` contrainte CHECK) avec des messages lisibles
 
 ### 5.3 Calcul des moyennes (`/moyennes`)
-- [ ] Requête SQL de la moyenne par matière et par étudiant (RG13)
-- [ ] Requête SQL de la moyenne pondérée par semestre (RG14)
-- [ ] Requête SQL de la moyenne annuelle (RG15)
-- [ ] Gérer les cas limites : matière sans note, semestre sans matière, division par zéro
-- [ ] Tests : vérifier les résultats à la main sur 2 ou 3 étudiants du jeu de données
+- [x] Requête SQL de la moyenne par matière et par étudiant (RG13)
+- [x] Requête SQL de la moyenne pondérée par semestre (RG14)
+- [x] Requête SQL de la moyenne annuelle (RG15)
+- [x] Gérer les cas limites : matière sans note, semestre sans matière, division par zéro
+- [x] Tests : vérifier les résultats à la main sur 2 ou 3 étudiants du jeu de données
 
 ### 5.4 Résultats et relevé de notes (`/releves`)
-- [ ] Relevé individuel : notes par matière, coefficients, moyenne de chaque matière, moyenne du semestre
-- [ ] Décision admis / ajourné (RG16)
-- [ ] Relevé annuel d'un étudiant (tous les semestres de l'année)
-- [ ] Version imprimable / export PDF du relevé
+- [x] Relevé semestriel individuel côté administrateur : notes par matière, coefficients, moyenne de chaque matière, moyenne du semestre
+- [x] Décision admis / ajourné (RG16)
+- [x] Relevé annuel d'un étudiant (tous les semestres de l'année)
+- [x] Version imprimable des relevés semestriel et annuel, avec enregistrement en PDF depuis le navigateur
 
 ### 5.5 Classement (`/classement`)
-- [ ] Classement d'une classe pour un semestre et pour l'année, avec `RANK()` SQL (RG17)
-- [ ] Liste des admis et des ajournés
-- [ ] Export CSV du classement
+- [x] Classement d'une classe pour un semestre et pour l'année, avec `RANK()` SQL (RG17)
+- [x] Liste des admis et des ajournés
+- [x] Export CSV du classement
 
 ### 5.6 Espace étudiant (`/mon-espace`, rôle ETUDIANT, lecture seule)
-- [ ] Protéger toutes les routes `/mon-espace/*` avec `Auth::requireRole('ETUDIANT')` (RG23)
-- [ ] Accueil `/mon-espace` : nom, classe, année académique, dernière moyenne
-- [ ] `/mon-espace/notes` : ses notes par semestre et par matière, avec date et type d'évaluation
-- [ ] `/mon-espace/releve` : son relevé, en réutilisant les requêtes du 5.4 avec l'`id_etudiant` pris dans la **session** (RG24)
-- [ ] `/mon-espace/rang` : son rang et le nombre d'étudiants de sa classe, sans les noms ni les notes des autres (RG26)
-- [ ] Aucune action de création, modification ou suppression dans ces pages (RG23)
-- [ ] Étudiant sans inscription ou sans note : afficher un message clair, pas une page vide
-- [ ] Test d'accès croisé : l'étudiant A essaie `/releves/<id de B>` et les routes admin, il doit obtenir **403** (RG24, RG25)
+- [x] Protéger toutes les routes `/mon-espace/*` avec `Auth::requireRole('ETUDIANT')` (RG23)
+- [x] Accueil `/mon-espace` : nom, classe, année académique, dernière moyenne
+- [x] `/mon-espace/notes` : ses notes par semestre et par matière, avec date et type d'évaluation
+- [x] `/mon-espace/releve` : son relevé, en réutilisant les requêtes du 5.4 avec l'`id_etudiant` pris dans la **session** (RG24)
+- [x] `/mon-espace/rang` : son rang et le nombre d'étudiants de sa classe, sans les noms ni les notes des autres (RG26)
+- [x] Aucune action de création, modification ou suppression dans ces pages (RG23)
+- [x] Étudiant sans inscription ou sans note : afficher un message clair, pas une page vide
+- [x] Test d'accès croisé : l'étudiant A essaie `/releves/<id de B>` et les routes admin, il doit obtenir **403** (RG24, RG25)
 
 ### 5.7 Finitions Iavo
 - [ ] Étendre `seed_iavo.sql` avec assez de notes pour tester tous les calculs

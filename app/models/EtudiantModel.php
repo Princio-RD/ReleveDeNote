@@ -102,7 +102,7 @@ class EtudiantModel extends Model
 	public function inscriptions(int $id): array
 	{
 		$requete = $this->pdo->prepare(
-			'SELECT i.id_inscription, i.anne_academique, c.libelle AS classe
+			'SELECT i.id_inscription, i.id_classe, i.anne_academique, c.libelle AS classe
 			 FROM inscription i
 			 JOIN classe c ON c.id_classe = i.id_classe
 			 WHERE i.id_etudiant = ?

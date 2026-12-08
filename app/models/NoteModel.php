@@ -10,6 +10,20 @@ final class NoteModel
     {
     }
 
+    public function parInscriptionEtSemestre(int $inscription, int $semestre): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT n.id_matiere_semestre, n.note, n.date_evaluation, n.type_evaluation
+             FROM note n
+             JOIN matiere_semestre ms ON ms.id_matiere_semestre = n.id_matiere_semestre
+             WHERE n.id_inscription = :inscription AND ms.id_semestre = :semestre
+             ORDER BY n.date_evaluation, n.id_note'
+        );
+        $statement->execute(['inscription' => $inscription, 'semestre' => $semestre]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function lister(
         ?int $classe = null,
         ?int $semestre = null,
@@ -219,7 +233,7 @@ final class NoteModel
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function creer(int $inscription, int $matiereSemestre, float $note, string $date, string $type): bool
+    public function creer(int $inscription, int $matiereSemestre, float $note, string $date, string $type, ?int $enseignant = null): bool
     {
         $statement = $this->db->prepare(
             'INSERT INTO note (id_inscription, id_matiere_semestre, note, date_evaluation, type_evaluation)
@@ -227,7 +241,8 @@ final class NoteModel
              FROM inscription i
              JOIN semestre s ON s.annee_academique = i.anne_academique
              JOIN matiere_semestre ms ON ms.id_semestre = s.id_semestre
-             WHERE i.id_inscription = :inscription AND ms.id_matiere_semestre = :matiere_semestre'
+             WHERE i.id_inscription = :inscription AND ms.id_matiere_semestre = :matiere_semestre
+               AND (:enseignant IS NULL OR ms.id_enseignant = :enseignant)'
         );
         $statement->execute([
             'inscription' => $inscription,
@@ -235,6 +250,7 @@ final class NoteModel
             'note' => $note,
             'date' => $date,
             'type' => $type,
+            'enseignant' => $enseignant,
         ]);
 
         return $statement->rowCount() === 1;

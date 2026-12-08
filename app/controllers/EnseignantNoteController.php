@@ -91,7 +91,7 @@ final class EnseignantNoteController
             'type_evaluation' => $type,
         ];
 
-        if ($erreurs === [] && !$model->creer($idInscription, $idMatiereSemestre, $note, $date, $type)) {
+        if ($erreurs === [] && !$model->creer($idInscription, $idMatiereSemestre, $note, $date, $type, $idEnseignant)) {
             $erreurs[] = 'L’inscription et la matière-semestre ne correspondent pas à la même année. Rechargez le formulaire.';
         }
 

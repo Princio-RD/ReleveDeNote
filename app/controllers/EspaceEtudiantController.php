@@ -6,6 +6,7 @@ namespace app\controllers;
 
 use app\config\Auth;
 use app\models\EtudiantModel;
+use app\models\MoyenneModel;
 use app\models\NoteModel;
 use app\utils\View;
 use flight\Engine;
@@ -20,16 +21,22 @@ final class EspaceEtudiantController
     public function index(): void
     {
         $idEtudiant = $this->idEtudiant();
-        $etudiant = (new EtudiantModel())->parId($idEtudiant);
+        $dossier = new EtudiantModel();
+        $etudiant = $dossier->parId($idEtudiant);
         if ($etudiant === null) {
             (new ErrorController($this->app))->introuvable();
             return;
         }
 
         $model = $this->model();
+        $inscriptions = $dossier->inscriptions($idEtudiant);
+        $derniereInscription = $inscriptions[0] ?? null;
         View::page('espace-etudiant/index', [
             'etudiant' => $etudiant,
-            'inscriptions' => (new EtudiantModel())->inscriptions($idEtudiant),
+            'inscriptions' => $inscriptions,
+            'derniereAnnee' => $derniereInscription['anne_academique'] ?? null,
+            'derniereMoyenne' => $derniereInscription === null ? null
+                : (new MoyenneModel(new PDO($this->dsn)))->annuelle((int) $derniereInscription['id_inscription']),
             'dernieresNotes' => $model->notesEtudiant($idEtudiant, null, null, 5, 0),
             'nombreNotes' => $model->compterNotesEtudiant($idEtudiant),
         ], 'Mon espace');
@@ -73,6 +80,39 @@ final class EspaceEtudiantController
             'pages' => $pages,
             'total' => $total,
         ], 'Mes notes');
+    }
+
+    public function rang(): void
+    {
+        $idEtudiant = $this->idEtudiant();
+        $inscriptions = array_column((new EtudiantModel())->inscriptions($idEtudiant), null, 'anne_academique');
+        $query = $this->app->request()->query;
+        $annee = $query->annee ?? array_key_first($inscriptions);
+        $semestre = $this->filtreId($query->semestre);
+        $semestres = [];
+        $resultat = null;
+        $classe = null;
+
+        if ($inscriptions !== []) {
+            if (!is_string($annee) || !isset($inscriptions[$annee]) || $semestre === false) {
+                $this->app->notFound();
+                return;
+            }
+            $inscription = $inscriptions[$annee];
+            $classe = $inscription['classe'];
+            $model = new MoyenneModel(new PDO($this->dsn));
+            $semestres = $model->parSemestre((int) $inscription['id_inscription']);
+            if ($semestre !== null && !$this->contientId($semestres, 'id_semestre', $semestre)) {
+                $this->app->notFound();
+                return;
+            }
+            $resultat = $model->rangPersonnel($idEtudiant, (int) $inscription['id_classe'], $annee, $semestre);
+        }
+
+        View::page('espace-etudiant/rang', [
+            'annees' => array_keys($inscriptions), 'annee' => $annee, 'semestres' => $semestres,
+            'semestreChoisi' => $semestre, 'classe' => $classe, 'resultat' => $resultat,
+        ], 'Mon rang');
     }
 
     private function idEtudiant(): int
