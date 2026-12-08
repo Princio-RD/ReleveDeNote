@@ -69,7 +69,7 @@ $router->group('', function (Router $router) use ($app, $dsn): void {
 	/* Pages de résultats en attente de règles de calcul validées */
 	$resultats = new ResultatsController();
 	$router->get('/moyennes', [$resultats, 'moyennes']);
-	$router->get('/mon-espace/rang', [$resultats, 'rangEtudiant']);
+	$router->get('/mon-espace/rang', [$espaceEtudiant, 'rang']);
 
 	/* Comptes utilisateurs */
 	$router->get('/utilisateurs', [UtilisateurController::class, 'index']);

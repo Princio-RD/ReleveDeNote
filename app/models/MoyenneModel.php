@@ -70,9 +70,7 @@ final class MoyenneModel
         return $moyenne === null ? null : (float) $moyenne;
     }
 
-    public function classement(int $classe, string $annee, ?int $semestre): array
-    {
-        $statement = $this->db->prepare(
+    private const CLASSEMENT =
             'WITH inscriptions_selectionnees AS (
                  SELECT * FROM inscription WHERE id_classe = :classe AND anne_academique = :annee
              ), matieres AS (' . self::MOYENNES_MATIERES . '),
@@ -82,18 +80,36 @@ final class MoyenneModel
                  FROM semestres
                  WHERE :semestre IS NULL OR id_semestre = :semestre
                  GROUP BY id_inscription
-             )
-             SELECT e.matricule, e.nom, e.prenom, r.moyenne,
+             ), classement AS (
+             SELECT i.id_etudiant, r.moyenne, COUNT(*) OVER () AS effectif,
                     CASE WHEN r.moyenne IS NOT NULL
                          THEN RANK() OVER (ORDER BY r.moyenne DESC)
                     END AS rang
              FROM inscriptions_selectionnees i
-             JOIN etudiant e ON e.id_etudiant = i.id_etudiant
              LEFT JOIN resultats r ON r.id_inscription = i.id_inscription
-             ORDER BY r.moyenne DESC, e.nom, e.prenom, e.matricule'
+             ) ';
+
+    public function classement(int $classe, string $annee, ?int $semestre): array
+    {
+        $statement = $this->db->prepare(
+            self::CLASSEMENT . 'SELECT e.matricule, e.nom, e.prenom, c.moyenne, c.rang
+             FROM classement c JOIN etudiant e ON e.id_etudiant = c.id_etudiant
+             ORDER BY c.moyenne DESC, e.nom, e.prenom, e.matricule'
         );
         $statement->execute(['classe' => $classe, 'annee' => $annee, 'semestre' => $semestre]);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function rangPersonnel(int $etudiant, int $classe, string $annee, ?int $semestre): ?array
+    {
+        $statement = $this->db->prepare(
+            self::CLASSEMENT . 'SELECT rang, effectif FROM classement WHERE id_etudiant = :etudiant'
+        );
+        $statement->execute([
+            'classe' => $classe, 'annee' => $annee, 'semestre' => $semestre, 'etudiant' => $etudiant,
+        ]);
+
+        return $statement->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 }

@@ -225,7 +225,7 @@ Chaque tâche ne dépend de rien d'autre.
 - [x] Accueil `/mon-espace` : nom, classe, année académique, dernière moyenne
 - [x] `/mon-espace/notes` : ses notes par semestre et par matière, avec date et type d'évaluation
 - [x] `/mon-espace/releve` : son relevé, en réutilisant les requêtes du 5.4 avec l'`id_etudiant` pris dans la **session** (RG24)
-- [ ] `/mon-espace/rang` : son rang et le nombre d'étudiants de sa classe, sans les noms ni les notes des autres (RG26)
+- [x] `/mon-espace/rang` : son rang et le nombre d'étudiants de sa classe, sans les noms ni les notes des autres (RG26)
 - [ ] Aucune action de création, modification ou suppression dans ces pages (RG23)
 - [ ] Étudiant sans inscription ou sans note : afficher un message clair, pas une page vide
 - [ ] Test d'accès croisé : l'étudiant A essaie `/releves/<id de B>` et les routes admin, il doit obtenir **403** (RG24, RG25)

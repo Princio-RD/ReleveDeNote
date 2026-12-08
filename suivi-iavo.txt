@@ -112,3 +112,7 @@ Vérifications sur SQLite : moyennes de 14,5 et 8,5, deux comptes isolés même 
 Relevé personnel étudiant consigné le 8 décembre 2026 à 08:41 (heure de Nairobi).
 Le contrôleur identifie l’étudiant par la session, limite les années à ses inscriptions et réutilise le relevé semestriel en lecture seule.
 Vérifications SQLite : deux étudiants isolés malgré des identifiants ajoutés à l’URL, année étrangère et semestre inconnu refusés, affichage sans inscription ni semestre, accès administrateur au relevé personnel refusé et relevé administratif toujours disponible pour ADMIN.
+
+Rang personnel étudiant consigné le 8 décembre 2026 à 08:45 (heure de Nairobi).
+Le contrôleur utilise l’identifiant étudiant de la session et ses inscriptions. Le classement SQL renvoie uniquement son rang annuel ou semestriel et l’effectif de la classe pour l’année, y compris les inscrits sans moyenne.
+Vérifications SQLite : rangs 1 et 2 pour deux inscrits, ex æquo aux rangs 1, 1 et 3, effectif de 4 avec un étudiant non classé, absence d’inscription, période invalide et accès par un autre rôle refusés. Le classement administrateur reste disponible.
