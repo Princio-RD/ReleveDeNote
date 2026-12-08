@@ -2,6 +2,7 @@
 
 use app\controllers\InscriptionController;
 use app\controllers\NoteController;
+use app\controllers\ReleveController;
 use flight\Engine;
 use flight\net\Router;
 
@@ -28,3 +29,7 @@ $router->get('/notes/@id:[1-9][0-9]*/supprimer', [$notes, 'confirmerSuppression'
 $router->post('/notes/@id:[1-9][0-9]*/supprimer', [$notes, 'supprimer']);
 $router->get('/notes/lot', [$notes, 'saisieEnLot']);
 $router->post('/notes/lot', [$notes, 'saisieEnLot']);
+
+$releves = new ReleveController($app, $dsn);
+$router->get('/releves', [$releves, 'index']);
+$router->get('/releves/inscriptions/@id:[1-9][0-9]*', [$releves, 'semestre']);

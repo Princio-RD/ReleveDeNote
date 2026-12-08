@@ -210,7 +210,7 @@ Chaque tâche ne dépend de rien d'autre.
 - [x] Tests : vérifier les résultats à la main sur 2 ou 3 étudiants du jeu de données
 
 ### 5.4 Résultats et relevé de notes (`/releves`)
-- [ ] Relevé individuel : notes par matière, coefficients, moyenne de chaque matière, moyenne du semestre
+- [x] Relevé semestriel individuel côté administrateur : notes par matière, coefficients, moyenne de chaque matière, moyenne du semestre
 - [ ] Décision admis / ajourné (RG16)
 - [ ] Relevé annuel d'un étudiant (tous les semestres de l'année)
 - [ ] Version imprimable / export PDF du relevé

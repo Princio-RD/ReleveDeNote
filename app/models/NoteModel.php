@@ -10,6 +10,20 @@ final class NoteModel
     {
     }
 
+    public function parInscriptionEtSemestre(int $inscription, int $semestre): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT n.id_matiere_semestre, n.note, n.date_evaluation, n.type_evaluation
+             FROM note n
+             JOIN matiere_semestre ms ON ms.id_matiere_semestre = n.id_matiere_semestre
+             WHERE n.id_inscription = :inscription AND ms.id_semestre = :semestre
+             ORDER BY n.date_evaluation, n.id_note'
+        );
+        $statement->execute(['inscription' => $inscription, 'semestre' => $semestre]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function lister(
         ?int $classe = null,
         ?int $semestre = null,
