@@ -1,6 +1,6 @@
 # TODO — Projet Gestion des Notes
 
-**Stack** : FlightPHP (PHP) + SQLite (base `relevenote,.db`)
+**Stack** : FlightPHP (PHP) + SQLite (base `relevenote.db`)
 **Équipe** : Princio · Iavo
 
 ---
@@ -105,11 +105,11 @@ Princio développe la connexion. Iavo n'a pas à l'attendre : il s'appuie seulem
 
 Chaque tâche ne dépend de rien d'autre.
 
-- [ ] **Princio** — Créer le squelette FlightPHP : `composer init`, `composer require mikecao/flight`, `public/index.php`, `.htaccess`
-- [ ] **Princio** — Créer `app/config/config.php` (paramètres DB) et la classe de connexion PDO PostgreSQL partagée (`app/config/Database.php`)
-- [ ] **Princio** — Créer le layout commun des vues (`app/views/layout.php` : header, menu, footer) et le CSS de base
-- [ ] **Princio** — Définir la structure des dossiers : `app/controllers`, `app/models`, `app/views`, `app/routes`, et charger `routes/princio.php` + `routes/iavo.php` dans `index.php`
-- [ ] **Princio** — Écrire `migration_auth.sql` (table `utilisateur`, voir section 1) (RG18 à RG20)
+- [x] **Princio** — Créer le squelette FlightPHP : `composer init`, `composer require mikecao/flight`, `public/index.php`, `.htaccess`
+- [x] **Princio** — Créer `app/config/config.php` (paramètres DB) et la connexion PDO SQLite partagée
+- [x] **Princio** — Créer le layout commun des vues (`app/views/layout.php` : header, menu, footer) et le CSS de base
+- [x] **Princio** — Définir la structure des dossiers : `app/controllers`, `app/models`, `app/views`, `app/routes`, et charger `routes/princio.php` + `routes/iavo.php` dans `index.php`
+- [x] **Princio** — Écrire la migration d’authentification (table `utilisateur`, rôles et liens de comptes) (RG18 à RG20)
 - [ ] **Princio** — Prévoir une migration SQLite qui ajoute ENSEIGNANT à la contrainte de rôle et conserve les comptes existants.
 - [ ] **Princio** — Écrire `app/config/Auth.php` selon le contrat d'authentification (`user()`, `requireLogin()`, `requireRole()`) et le merger tôt dans `main`
 - [x] **Iavo** — Vérifier la base SQLite avec `scripts/sqlit-init.sql` puis `scripts/sqlite-migration-iavo.sql`.
@@ -127,54 +127,54 @@ Chaque tâche ne dépend de rien d'autre.
 ## 4. Princio — Authentification, comptes et référentiels
 
 ### 4.0 Authentification et comptes (`/login`, `/logout`, `/utilisateurs`)
-- [ ] Page `/login` : formulaire, vérification avec `password_verify`, message d'erreur neutre (RG19)
-- [ ] Remplir `$_SESSION['user']` exactement comme dans le contrat, et appeler `session_regenerate_id()` à la connexion
-- [ ] `/logout` : détruire la session
-- [ ] Redirection après connexion : ADMIN vers le tableau de bord, ETUDIANT vers `/mon-espace`, ENSEIGNANT vers `/enseignant/notes/ajouter`. Afficher uniquement le lien de saisie et la déconnexion dans le menu enseignant.
-- [ ] Filtre `Flight::before('start', ...)` : toute route hors `/login` exige une connexion (RG21)
-- [ ] Pages d'erreur **403** (accès interdit) et **404** (RG25)
-- [ ] Gestion des comptes (ADMIN seulement) : lister, créer un compte ETUDIANT lié à un étudiant, créer un compte ADMIN ou ENSEIGNANT, réinitialiser un mot de passe, supprimer (RG18, RG20).
-- [ ] **Princio** — Ajouter `/profil` pour ADMIN et ETUDIANT. Utiliser l’identifiant du compte en session. Demander le mot de passe actuel pour changer le login ou le mot de passe, refuser un login déjà utilisé et hacher le nouveau mot de passe avant enregistrement. Refuser l’accès au rôle ENSEIGNANT.
-- [ ] Empêcher la suppression du dernier ADMIN (RG27)
-- [ ] Gérer les erreurs : login déjà pris (`23505`), étudiant déjà lié à un compte (RG20)
-- [ ] Script `scripts/create_admin.php` pour créer le premier administrateur
-- [ ] Protéger **tous** les CRUD des sections 4.1 à 4.5 avec `Auth::requireRole('ADMIN')` (RG22, RG25)
+- [x] Page `/login` : formulaire, vérification avec `password_verify`, message d'erreur neutre (RG19)
+- [x] Remplir `$_SESSION['user']` exactement comme dans le contrat, et appeler `session_regenerate_id()` à la connexion
+- [x] `/logout` : détruire la session
+- [x] Redirection après connexion : ADMIN vers le tableau de bord, ETUDIANT vers `/mon-espace`, ENSEIGNANT vers `/enseignant/notes/ajouter`. Afficher uniquement le lien de saisie et la déconnexion dans le menu enseignant. (les cibles Iavo renvoient 404 tant que la section 5 n'est pas faite)
+- [x] Filtre `Flight::before('start', ...)` : toute route hors `/login` exige une connexion (RG21)
+- [x] Pages d'erreur **403** (accès interdit) et **404** (RG25)
+- [x] Gestion des comptes (ADMIN seulement) : lister, créer un compte ETUDIANT lié à un étudiant, créer un compte ADMIN ou ENSEIGNANT, réinitialiser un mot de passe, supprimer (RG18, RG20).
+- [x] **Princio** — Ajouter `/profil` pour ADMIN et ETUDIANT. Utiliser l’identifiant du compte en session. Demander le mot de passe actuel pour changer le login ou le mot de passe, refuser un login déjà utilisé et hacher le nouveau mot de passe avant enregistrement. Refuser l’accès au rôle ENSEIGNANT.
+- [x] Empêcher la suppression du dernier ADMIN (RG27)
+- [x] Gérer les erreurs : login déjà pris (`23505`), étudiant déjà lié à un compte (RG20) — messages adaptés à SQLite
+- [x] Compte administrateur initial : `scripts/sqlite-seeder.sql` (données de test, identifiant `admin`)
+- [x] Protéger **tous** les CRUD des sections 4.1 à 4.5 avec `Auth::requireRole('ADMIN')` (RG22, RG25)
 
 ### 4.1 Étudiants (`/etudiants`)
-- [ ] Modèle `EtudiantModel` : lister, trouver par id, créer, modifier, supprimer
-- [ ] Contrôleur `EtudiantController` + vues : liste, formulaire création/modification, fiche
-- [ ] Validation : champs obligatoires, date de naissance valide et dans le passé (RG01)
-- [ ] Gérer l'erreur de **matricule déjà existant** avec un message clair (RG01, erreur PostgreSQL `23505`)
-- [ ] Gérer l'erreur de suppression d'un étudiant déjà inscrit (RG07, erreur `23503`)
-- [ ] Recherche par nom / prénom / matricule + pagination
+- [x] Modèle `EtudiantModel` : lister, trouver par id, créer, modifier, supprimer
+- [x] Contrôleur `EtudiantController` + vues : liste, fiche, formulaire création/modification
+- [x] Validation : champs obligatoires, date de naissance valide et dans le passé (RG01)
+- [x] Gérer l'erreur de **matricule déjà existant** avec un message clair (RG01, erreur PostgreSQL `23505`)
+- [x] Gérer l'erreur de suppression d'un étudiant déjà inscrit (RG07, erreur `23503`)
+- [x] Recherche par nom / prénom / matricule + pagination
 
 ### 4.2 Classes (`/classes`)
-- [ ] Modèle + contrôleur + vues CRUD
-- [ ] Libellé unique, message d'erreur clair (RG02)
-- [ ] Blocage de la suppression si la classe a des inscriptions (RG07)
+- [x] Modèle + contrôleur + vues CRUD
+- [x] Libellé unique, message d'erreur clair (RG02)
+- [x] Blocage de la suppression si la classe a des inscriptions (RG07)
 
 ### 4.3 Matières (`/matieres`)
-- [ ] Modèle + contrôleur + vues CRUD
-- [ ] Libellé unique, message d'erreur clair (RG03)
-- [ ] Blocage de la suppression si la matière est rattachée à un semestre (RG07)
+- [x] Modèle + contrôleur + vues CRUD
+- [x] Libellé unique, message d'erreur clair (RG03)
+- [x] Blocage de la suppression si la matière est rattachée à un semestre (RG07)
 
 ### 4.4 Semestres (`/semestres`)
-- [ ] Modèle + contrôleur + vues CRUD
-- [ ] Validation du format `AAAA-AAAA` et de la cohérence des deux années (RG04)
-- [ ] Blocage de la suppression si le semestre a des matières associées (RG07)
+- [x] Modèle + contrôleur + vues CRUD
+- [x] Validation du format `AAAA-AAAA` et de la cohérence des deux années (RG04)
+- [x] Blocage de la suppression si le semestre a des matières associées (RG07)
 
 ### 4.5 Matières par semestre et coefficients (`/matieres-semestres`)
-- [ ] Modèle + contrôleur + vues : associer une matière à un semestre avec son coefficient
-- [ ] Empêcher le doublon matière/semestre (RG05)
-- [ ] Refuser un coefficient ≤ 0 (RG06)
-- [ ] Vue « maquette du semestre » : liste des matières d'un semestre avec la somme des coefficients
-- [ ] Blocage de la suppression si des notes existent déjà (RG07)
+- [x] Modèle + contrôleur + vues : associer une matière à un semestre avec son coefficient
+- [x] Empêcher le doublon matière/semestre (RG05)
+- [x] Refuser un coefficient ≤ 0 (RG06)
+- [x] Vue « maquette du semestre » : liste des matières d'un semestre avec la somme des coefficients
+- [x] Blocage de la suppression si des notes existent déjà (RG07)
 
 ### 4.6 Finitions Princio
-- [ ] Page d'accueil / tableau de bord : nombre d'étudiants, de classes, de matières, de semestres
-- [ ] Import CSV des étudiants (avec rapport des lignes rejetées)
-- [ ] Écrire `seed_princio.sql` et tester chaque CRUD seul
-- [ ] Gestion uniforme des erreurs et des messages flash (succès / erreur)
+- [x] Page d'accueil / tableau de bord : nombre d'étudiants, de classes, de matières, de semestres
+- [x] Import CSV des étudiants (avec rapport des lignes rejetées)
+- [x] Écrire `seed_princio.sql` et tester chaque CRUD seul
+- [x] Gestion uniforme des erreurs et des messages flash (succès / erreur)
 
 ---
 

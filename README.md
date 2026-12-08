@@ -47,14 +47,14 @@ Le serveur vérifie le rôle pour chaque action. Une requête sans session vers 
 
 ### Comptes et navigation
 
-- **Authentification.** Connexion (`/login`), déconnexion (`/logout`), création et réinitialisation des comptes par l’administrateur. Pour couvrir l’inscription demandée par le modèle, proposer l’activation d’un compte étudiant à partir d’une invitation à usage unique liée à un dossier existant. L’administrateur crée les comptes du personnel.
+- **Authentification.** Connexion (`/login`), déconnexion (`/logout`), création et réinitialisation des comptes par l’administrateur. La déconnexion est une action POST protégée par CSRF. Les échecs de connexion sont limités à cinq par couple adresse IP/identifiant et vingt par adresse IP sur une fenêtre de quinze minutes. Pour couvrir l’inscription demandée par le modèle, proposer l’activation d’un compte étudiant à partir d’une invitation à usage unique liée à un dossier existant. L’administrateur crée les comptes du personnel.
 - **Autorisation.** Appliquer la matrice de droits à chaque écran, formulaire, export et accès à un dossier. Régénérer l’identifiant de session à la connexion puis orienter chaque utilisateur vers son espace.
 - **Navigation.** Afficher un menu adapté au rôle et une adresse par écran. Prévoir des pages 403 et 404 avec un retour vers un écran accessible.
 - **Profil et paramètres.** Sur `/profil`, l’étudiant et l’administrateur peuvent modifier leur propre identifiant de connexion et leur mot de passe. Le serveur identifie le compte depuis la session, vérifie le mot de passe actuel pour chaque modification, refuse un identifiant déjà utilisé et stocke le nouveau mot de passe sous forme de hachage. Les informations du dossier scolaire se modifient dans les référentiels. La réinitialisation du mot de passe enseignant relève de l’administrateur.
 
 ### Gestion de la scolarité
 
-- **Listes.** Afficher les étudiants, classes, matières, semestres, inscriptions et notes. Prévoir tri et pagination côté serveur pour les listes principales. Rechercher un étudiant par nom, prénom ou matricule. Filtrer les inscriptions par classe et année académique, et les notes par classe, semestre ou matière.
+- **Listes.** Afficher les étudiants, classes, matières, semestres, inscriptions et notes. Prévoir tri et pagination côté serveur pour les listes principales. Rechercher un étudiant par nom, prénom ou matricule. Filtrer les inscriptions par classe et année académique, et les notes par classe, semestre ou matière. Les listes de notes et d’inscriptions sont paginées côté serveur, à raison de 25 éléments par page, et leurs filtres restent dans l’URL.
 - **Détail.** Afficher la fiche étudiant avec ses inscriptions. Afficher la maquette du semestre avec matières, coefficients et somme des coefficients. Afficher le détail d’un relevé avec notes et moyennes.
 - **Formulaires.** Permettre la création et la modification des référentiels, inscriptions et notes selon le rôle. Prévoir la saisie en lot des notes d’une classe pour une matière-semestre et l’import CSV des étudiants avec rapport des lignes rejetées. Valider chaque saisie côté serveur.
 - **Suppression.** Demander confirmation en nommant l’élément concerné. Refuser les suppressions incompatibles avec les relations existantes et indiquer la dépendance qui bloque l’action.

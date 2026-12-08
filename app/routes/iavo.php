@@ -28,5 +28,3 @@ $router->get('/notes/@id:[1-9][0-9]*/supprimer', [$notes, 'confirmerSuppression'
 $router->post('/notes/@id:[1-9][0-9]*/supprimer', [$notes, 'supprimer']);
 $router->get('/notes/lot', [$notes, 'saisieEnLot']);
 $router->post('/notes/lot', [$notes, 'saisieEnLot']);
-$router->get('/enseignant/notes/ajouter', [$notes, 'formulaireEnseignant']);
-$router->post('/enseignant/notes/ajouter', [$notes, 'creerEnseignant']);

@@ -2,7 +2,9 @@
 
 namespace app\controllers;
 
+use app\config\Auth;
 use app\models\InscriptionModel;
+use app\utils\View;
 use flight\Engine;
 use PDO;
 use PDOException;
@@ -15,13 +17,7 @@ final class InscriptionController
 
     private function autoriserAdmin(): bool
     {
-        if (session_status() !== PHP_SESSION_ACTIVE) {
-            session_start();
-        }
-        if (($_SESSION['user']['role'] ?? null) !== 'ADMIN') {
-            $this->app->halt(403, 'Accès réservé à l’administration.');
-            return false;
-        }
+        Auth::requireRole('ADMIN');
         return true;
     }
 
@@ -42,13 +38,21 @@ final class InscriptionController
         }
 
         $model = new InscriptionModel(new PDO($this->dsn));
-        $this->app->render('inscriptions/index', [
-            'inscriptions' => $model->lister($classe, $annee),
+        $parPage = 25;
+        $total = $model->compter($classe, $annee);
+        $pages = max(1, (int) ceil($total / $parPage));
+        $page = max(1, (int) ($query->page ?? 1));
+        $page = min($page, $pages);
+        View::page('inscriptions/index', [
+            'inscriptions' => $model->lister($classe, $annee, $parPage, ($page - 1) * $parPage),
             'classes' => $model->classes(),
             'annees' => $model->annees(),
             'classeSelectionnee' => $classe,
             'anneeSelectionnee' => $annee,
-        ]);
+            'page' => $page,
+            'pages' => $pages,
+            'total' => $total,
+        ], 'Inscriptions');
     }
 
     public function formulaire(): void
@@ -134,6 +138,7 @@ final class InscriptionController
             $this->app->halt(404, 'Inscription introuvable.');
             return;
         }
+        flash('success', 'Inscription supprimée.');
         $this->app->redirect('/inscriptions', 303);
     }
 
@@ -148,11 +153,11 @@ final class InscriptionController
         }
 
         $_SESSION['csrf_inscription'] ??= bin2hex(random_bytes(32));
-        $this->app->render('inscriptions/supprimer', [
+        View::page('inscriptions/supprimer', [
             'inscription' => $inscription,
             'csrf' => $_SESSION['csrf_inscription'],
             'erreur' => $erreur,
-        ]);
+        ], 'Supprimer l’inscription');
     }
 
     private function verifierJeton(mixed $jetonRecu): bool
@@ -217,6 +222,7 @@ final class InscriptionController
             return;
         }
 
+        flash('success', $id === null ? 'Inscription créée.' : 'Inscription modifiée.');
         $this->app->redirect('/inscriptions', 303);
     }
 
@@ -229,7 +235,7 @@ final class InscriptionController
         ?int $id = null
     ): void {
         $_SESSION['csrf_inscription'] ??= bin2hex(random_bytes(32));
-        $this->app->render('inscriptions/creer', [
+        View::page('inscriptions/creer', [
             'etudiants' => $model->etudiants(),
             'classes' => $model->classes(),
             'csrf' => $_SESSION['csrf_inscription'],
@@ -239,6 +245,6 @@ final class InscriptionController
             'annee' => $annee,
             'titre' => $id === null ? 'Nouvelle inscription' : 'Modifier l’inscription',
             'libelleBouton' => $id === null ? 'Créer l’inscription' : 'Enregistrer les modifications',
-        ]);
+        ], $id === null ? 'Nouvelle inscription' : 'Modifier l’inscription');
     }
 }

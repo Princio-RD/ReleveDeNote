@@ -37,7 +37,8 @@ CREATE TABLE IF NOT EXISTS inscription (
 CREATE TABLE IF NOT EXISTS semestre (
     id_semestre INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT NOT NULL,
-    annee_academique TEXT NOT NULL
+    annee_academique TEXT NOT NULL,
+    UNIQUE (libelle, annee_academique)
 );
 
 CREATE TABLE IF NOT EXISTS matiere_semestre (
