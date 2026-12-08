@@ -6,24 +6,47 @@ use PDO;
 
 final class InscriptionModel
 {
+    public const TRIS = [
+        'recentes' => 'i.anne_academique DESC, c.libelle, e.nom, e.prenom, e.matricule',
+        'etudiant' => 'e.nom, e.prenom, e.matricule, i.anne_academique DESC',
+        'matricule' => 'e.matricule, i.anne_academique DESC',
+        'classe' => 'c.libelle, i.anne_academique DESC, e.nom, e.prenom, e.matricule',
+        'annee' => 'i.anne_academique, c.libelle, e.nom, e.prenom, e.matricule',
+    ];
+    public const STATUTS = [
+        'brouillon' => 'Brouillon',
+        'validee' => 'Validée',
+        'cloturee' => 'Clôturée',
+        'annulee' => 'Annulée',
+    ];
+    public const TRANSITIONS = [
+        'brouillon' => ['validee', 'annulee'],
+        'validee' => ['cloturee', 'annulee'],
+        'cloturee' => [],
+        'annulee' => ['brouillon'],
+    ];
+
     public function __construct(private PDO $db)
     {
     }
 
-    public function lister(?int $classe, ?string $annee, int $limite = 25, int $offset = 0): array
+    public function lister(?int $classe, ?string $annee, int $limite = 25, int $offset = 0, string $tri = 'recentes', ?string $statut = null): array
     {
-        $sql = 'SELECT i.id_inscription, e.matricule, e.nom, e.prenom, c.libelle,
+        $ordre = self::TRIS[$tri] ?? self::TRIS['recentes'];
+        $sql = 'SELECT i.id_inscription, i.statut, e.matricule, e.nom, e.prenom, c.libelle,
                        i.anne_academique AS annee_academique
                 FROM inscription i
                 JOIN etudiant e ON e.id_etudiant = i.id_etudiant
                 JOIN classe c ON c.id_classe = i.id_classe
                 WHERE (:classe IS NULL OR i.id_classe = :classe)
                   AND (:annee IS NULL OR i.anne_academique = :annee)
-                ORDER BY i.anne_academique DESC, c.libelle, e.nom, e.prenom, e.matricule
+                  AND (:statut IS NULL OR i.statut = :statut)
+                ORDER BY ' . $ordre . ', i.id_inscription
                 LIMIT :limite OFFSET :offset';
         $statement = $this->db->prepare($sql);
         $statement->bindValue(':classe', $classe, $classe === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
         $statement->bindValue(':annee', $annee, $annee === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $statement->bindValue(':statut', $statut, $statut === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
         $statement->bindValue(':limite', $limite, PDO::PARAM_INT);
         $statement->bindValue(':offset', $offset, PDO::PARAM_INT);
         $statement->execute();
@@ -31,16 +54,18 @@ final class InscriptionModel
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function compter(?int $classe, ?string $annee): int
+    public function compter(?int $classe, ?string $annee, ?string $statut = null): int
     {
         $statement = $this->db->prepare(
             'SELECT COUNT(*)
              FROM inscription
              WHERE (:classe IS NULL OR id_classe = :classe)
-               AND (:annee IS NULL OR anne_academique = :annee)'
+               AND (:annee IS NULL OR anne_academique = :annee)
+               AND (:statut IS NULL OR statut = :statut)'
         );
         $statement->bindValue(':classe', $classe, $classe === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
         $statement->bindValue(':annee', $annee, $annee === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $statement->bindValue(':statut', $statut, $statut === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
         $statement->execute();
 
         return (int) $statement->fetchColumn();
@@ -64,22 +89,37 @@ final class InscriptionModel
             ->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function creer(int $etudiant, int $classe, string $annee): bool
+    public function creer(int $etudiant, int $classe, string $annee, bool $brouillon = false): bool
     {
         $statement = $this->db->prepare(
-            'INSERT INTO inscription (id_etudiant, id_classe, anne_academique)
-             VALUES (:etudiant, :classe, :annee)
+            'INSERT INTO inscription (id_etudiant, id_classe, anne_academique, statut)
+             VALUES (:etudiant, :classe, :annee, :statut)
              ON CONFLICT (id_etudiant, anne_academique) DO NOTHING'
         );
-        $statement->execute(['etudiant' => $etudiant, 'classe' => $classe, 'annee' => $annee]);
+        $statement->execute(['etudiant' => $etudiant, 'classe' => $classe, 'annee' => $annee,
+            'statut' => $brouillon ? 'brouillon' : 'validee']);
 
         return $statement->rowCount() === 1;
+    }
+
+    public function changerStatut(int $id, string $actuel, string $suivant): bool
+    {
+        if (!in_array($suivant, self::TRANSITIONS[$actuel] ?? [], true)) {
+            return false;
+        }
+        $requete = $this->db->prepare(
+            "UPDATE inscription SET statut = :suivant
+             WHERE id_inscription = :id AND statut = :actuel
+               AND (:suivant <> 'annulee' OR NOT EXISTS (SELECT 1 FROM note WHERE id_inscription = :id))"
+        );
+        $requete->execute(['suivant' => $suivant, 'id' => $id, 'actuel' => $actuel]);
+        return $requete->rowCount() === 1;
     }
 
     public function trouver(int $id): ?array
     {
         $statement = $this->db->prepare(
-            'SELECT i.id_etudiant, i.id_classe, i.anne_academique, e.nom, e.prenom, c.libelle
+            'SELECT i.id_etudiant, i.id_classe, i.anne_academique, i.statut, e.nom, e.prenom, c.libelle
              FROM inscription i
              JOIN etudiant e ON e.id_etudiant = i.id_etudiant
              JOIN classe c ON c.id_classe = i.id_classe

@@ -1,16 +1,24 @@
-<h1>Notes</h1>
+<h1><?= $archives ? 'Notes archivées' : 'Notes' ?></h1>
 
 <p class="lead">Consultez et filtrez les évaluations enregistrées par étudiant, classe, semestre ou matière.</p>
 
 <div class="page-head">
 	<div class="actions">
-		<a class="btn" href="/notes/creer">Ajouter une note</a>
-		<a class="btn btn--ghost" href="/notes/lot">Saisie en lot</a>
+		<?php if ($archives): ?>
+			<a class="btn btn--ghost" href="/notes">Voir les notes actives</a>
+		<?php else: ?>
+			<a class="btn" href="/notes/creer">Ajouter une note</a>
+			<a class="btn btn--ghost" href="/notes/lot">Saisie en lot</a>
+			<a class="btn btn--ghost" href="/notes?archives=1">Voir les archives</a>
+		<?php endif; ?>
 	</div>
 	<span class="muted"><?= (int) $total ?> résultat(s)</span>
 </div>
 
 <form class="search list-filters" method="get" action="/notes">
+	<?php if ($archives): ?>
+		<input type="hidden" name="archives" value="1">
+	<?php endif; ?>
 	<div class="field">
 		<label for="classe">Classe</label>
 		<select id="classe" name="classe">
@@ -40,8 +48,12 @@
 			<?php endforeach; ?>
 		</select>
 	</div>
+	<div class="field">
+		<label for="date">Date d’évaluation</label>
+		<input id="date" name="date" type="date" value="<?= e($dateSelectionnee ?? '') ?>">
+	</div>
 	<button class="btn btn--ghost" type="submit">Filtrer</button>
-	<a class="btn btn--ghost" href="/notes">Effacer</a>
+	<a class="btn btn--ghost" href="<?= $archives ? '/notes?archives=1' : '/notes' ?>">Effacer</a>
 </form>
 
 <?php if ($notes === []): ?>
@@ -76,8 +88,12 @@
 						<td><?= e($note['date_evaluation']) ?></td>
 						<td><?= e($note['note']) ?></td>
 						<td class="actions">
-							<a class="btn btn--ghost btn--small" href="/notes/<?= (int) $note['id_note'] ?>/modifier">Modifier</a>
-							<a class="btn btn--danger btn--small" href="/notes/<?= (int) $note['id_note'] ?>/supprimer">Supprimer</a>
+							<?php if ($archives): ?>
+								<a class="btn btn--danger btn--small" href="/notes/<?= (int) $note['id_note'] ?>/supprimer?archives=1">Supprimer définitivement</a>
+							<?php else: ?>
+								<a class="btn btn--ghost btn--small" href="/notes/<?= (int) $note['id_note'] ?>/modifier">Modifier</a>
+								<a class="btn btn--danger btn--small" href="/notes/<?= (int) $note['id_note'] ?>/supprimer">Archiver</a>
+							<?php endif; ?>
 						</td>
 					</tr>
 				<?php endforeach; ?>
@@ -88,9 +104,11 @@
 	<?php if ($pages > 1): ?>
 		<?php
 		$filters = array_filter([
+			'archives' => $archives ? 1 : null,
 			'classe' => $classeSelectionnee,
 			'semestre' => $semestreSelectionne,
 			'matiere' => $matiereSelectionnee,
+			'date' => $dateSelectionnee,
 		], static fn ($value): bool => $value !== null);
 		?>
 		<nav class="pagination" aria-label="Pagination des notes">

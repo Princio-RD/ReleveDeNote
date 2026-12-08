@@ -14,6 +14,22 @@ use PDOException;
  */
 class MatiereController extends Controller
 {
+	public function fiche(string $identifiant): void
+	{
+		Auth::requireRole('ADMIN');
+		$model = new MatiereModel();
+		$matiere = $model->parId((int) $identifiant);
+		if ($matiere === null) {
+			(new ErrorController($this->app))->introuvable();
+			return;
+		}
+
+		View::page('matieres/fiche', [
+			'matiere' => $matiere,
+			'semestres' => $model->semestres((int) $identifiant),
+		], $matiere['libelle']);
+	}
+
 	public function confirmerSuppression(string $identifiant): void
 	{
 		Auth::requireRole('ADMIN');

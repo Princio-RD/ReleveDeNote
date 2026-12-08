@@ -42,6 +42,7 @@ class DashboardController extends Controller
 			'annees' => $annees,
 			'anneeSelectionnee' => $annee,
 			'effectifs' => $annee === '' ? [] : $model->effectifsParClasse($annee),
+			'suivi' => $model->suiviEvaluations($annee, (new \DateTimeImmutable('now', new \DateTimeZone('Africa/Nairobi')))->format('Y-m-d')),
 		]), 'Tableau de bord');
 	}
 }

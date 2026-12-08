@@ -32,6 +32,10 @@ final class InscriptionController
             ? null
             : filter_var($query->classe, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $annee = $query->annee === '' ? null : $query->annee;
+        $tri = $query->tri;
+        $tri = is_string($tri) && isset(InscriptionModel::TRIS[$tri]) ? $tri : 'recentes';
+        $statut = $query->statut;
+        $statut = is_string($statut) && isset(InscriptionModel::STATUTS[$statut]) ? $statut : null;
         if ($classe === false || ($annee !== null && (!is_string($annee) || !preg_match('/^\d{4}-\d{4}$/D', $annee)))) {
             $this->app->halt(400, 'Filtres d’inscription invalides.');
             return;
@@ -39,12 +43,16 @@ final class InscriptionController
 
         $model = new InscriptionModel(new PDO($this->dsn));
         $parPage = 25;
-        $total = $model->compter($classe, $annee);
+        $total = $model->compter($classe, $annee, $statut);
         $pages = max(1, (int) ceil($total / $parPage));
         $page = max(1, (int) ($query->page ?? 1));
         $page = min($page, $pages);
         View::page('inscriptions/index', [
-            'inscriptions' => $model->lister($classe, $annee, $parPage, ($page - 1) * $parPage),
+            'inscriptions' => $model->lister($classe, $annee, $parPage, ($page - 1) * $parPage, $tri, $statut),
+            'statuts' => InscriptionModel::STATUTS,
+            'transitions' => InscriptionModel::TRANSITIONS,
+            'statutSelectionne' => $statut,
+            'tri' => $tri,
             'classes' => $model->classes(),
             'annees' => $model->annees(),
             'classeSelectionnee' => $classe,
@@ -53,6 +61,25 @@ final class InscriptionController
             'pages' => $pages,
             'total' => $total,
         ], 'Inscriptions');
+    }
+
+    public function changerStatut(string $identifiant): void
+    {
+        if (!$this->autoriserAdmin() || !csrf_check()) {
+            Auth::forbidden();
+        }
+
+        $actuel = $_POST['actuel'] ?? '';
+        $suivant = $_POST['suivant'] ?? '';
+        $model = new InscriptionModel(new PDO($this->dsn));
+        if (is_string($actuel) && is_string($suivant) && $model->changerStatut((int) $identifiant, $actuel, $suivant)) {
+            flash('success', 'Statut de l’inscription mis à jour.');
+        } else {
+            flash('error', 'Ce changement est impossible. Actualisez la liste. Une inscription avec des notes ne peut pas être annulée.');
+        }
+
+        $query = array_intersect_key($_GET, array_flip(['classe', 'annee', 'tri', 'statut', 'page']));
+        $this->app->redirect('/inscriptions' . ($query === [] ? '' : '?' . http_build_query($query)), 303);
     }
 
     public function formulaire(): void
@@ -200,7 +227,7 @@ final class InscriptionController
             $erreur = 'Sélectionnez un étudiant, une classe et deux années consécutives au format AAAA-AAAA.';
         } else {
             try {
-                if ($id === null && !$model->creer($etudiant, $classe, $annee)) {
+                if ($id === null && !$model->creer($etudiant, $classe, $annee, $data->brouillon === '1')) {
                     $erreur = 'Cet étudiant est déjà inscrit pour cette année académique.';
                 } elseif ($id !== null && !$model->modifier($id, $etudiant, $classe, $annee)) {
                     $this->app->halt(404, 'Inscription introuvable.');

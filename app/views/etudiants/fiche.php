@@ -1,3 +1,4 @@
+<nav aria-label="Fil d’Ariane"><a href="/etudiants">Étudiants</a> / Fiche étudiant</nav>
 <h1>Fiche étudiant</h1>
 
 <section class="card">

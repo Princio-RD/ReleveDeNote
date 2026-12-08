@@ -1,3 +1,4 @@
+<nav aria-label="Fil d’Ariane"><a href="/notes">Notes</a> / Saisie en lot</nav>
 <h1>Saisir les notes en lot</h1>
 
 <p class="lead">Choisissez une classe et une matière-semestre. Les notes sont enregistrées ensemble uniquement si toutes les valeurs sont valides.</p>

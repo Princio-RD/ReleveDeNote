@@ -26,7 +26,7 @@ $libelleFormulaire = old_input('libelle', $modifie['libelle'] ?? '');
 			<tbody>
 				<?php foreach ($matieres as $matiere): ?>
 					<tr>
-						<td><?= e($matiere['libelle']) ?></td>
+						<td><a href="/matieres/<?= (int) $matiere['id_matiere'] ?>"><?= e($matiere['libelle']) ?></a></td>
 						<td class="actions">
 							<a class="btn btn--ghost btn--small" href="/matieres?modifier=<?= (int) $matiere['id_matiere'] ?>">Modifier</a>
 							<a class="btn btn--danger btn--small" href="/matieres/<?= (int) $matiere['id_matiere'] ?>/supprimer">Supprimer</a>

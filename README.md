@@ -4,6 +4,24 @@
 **Équipe** — Princio et Iavo  
 **Statut** — Version de travail soumise à validation
 
+### Lancement local
+
+Installer PHP 8.1 ou supérieur avec PDO SQLite et Mbstring, Composer et l’utilitaire `sqlite3`. À la racine du dépôt, exécuter `composer install`. Si `app/config/config.php` est absent, copier `app/config/config_sample.php` vers ce chemin.
+
+Préparer une base de démonstration neuve et lancer le serveur. Exemple PowerShell depuis la racine du dépôt.
+
+```powershell
+sqlite3 -bail data/demo-scolaris.db ".read scripts/sqlit-init.sql" ".read scripts/sqlite-migration-iavo.sql" ".read scripts/seed_iavo.sql"
+$env:DB_PATH = 'data/demo-scolaris.db'
+php -S localhost:8000 -t public
+```
+
+Ouvrir [Scolaris](http://localhost:8000). Les comptes fictifs sont `iavo_admin`, `iavo_enseignant`, `iavo_etudiant1` et `iavo_etudiant2`. Leur mot de passe commun figure dans [le journal de test](suivi-iavo.txt). Pour retrouver la base habituelle après la démonstration, arrêter le serveur et exécuter `Remove-Item Env:DB_PATH`.
+
+Le premier accès à une base déjà en service ajoute les colonnes de statut, d’archivage et de coefficient historique si besoin. Les inscriptions existantes prennent le statut « Validée ». La migration utilise le coefficient en vigueur pour initialiser l’historique des notes existantes.
+
+Documents de rendu. [Rapport d’avancement](Flightphp-Avancement-20261208.md) · [Charte](CHARTE.md) · [Note de recherche](NOTE-RECHERCHE.md)
+
 ## 1. Contexte et objectif
 
 Le service de scolarité d’un établissement souhaite centraliser les dossiers étudiants, les inscriptions et les notes dans une application web. L’administrateur gère les dossiers et les résultats. L’enseignant dispose d’un formulaire lui permettant uniquement d’ajouter des notes. Chaque étudiant consulte ses propres notes, moyennes, relevés et rang depuis un espace personnel.
@@ -78,7 +96,7 @@ Une inscription rattache un étudiant à une classe pour une année. Chaque note
 
 ### Schéma relationnel de la base
 
-**Lecture du schéma.** PK désigne la clé primaire, FK une clé étrangère et UK un champ unique. Les tables présentent leurs champs principaux. La table INVITATION_COMPTE correspond à la proposition d’activation sur invitation.
+**Lecture du schéma.** PK désigne la clé primaire, FK une clé étrangère et UK un champ unique. Les tables présentent leurs champs principaux. Une invitation à la fois peut être délivrée à un dossier étudiant.
 
 Les termes entre parenthèses indiquent les équivalents proposés dans le sujet.
 
@@ -88,7 +106,7 @@ erDiagram
         INTEGER id_etudiant PK
         TEXT matricule UK
     }
-    CLASSE (Stock){
+    CLASSE["CLASSE (Stock)"] {
         INTEGER id_classe PK
         TEXT libelle UK
     }
@@ -110,6 +128,7 @@ erDiagram
         INTEGER id_etudiant FK
         INTEGER id_classe FK
         TEXT anne_academique
+        TEXT statut
     }
     MATIERE_SEMESTRE["MATIERE_SEMESTRE (Produit rattaché à une catégorie)"] {
         INTEGER id_matiere_semestre PK
@@ -123,6 +142,8 @@ erDiagram
         INTEGER id_inscription FK
         INTEGER id_matiere_semestre FK
         DECIMAL note
+        DECIMAL coefficient_saisi
+        TEXT deleted_at
     }
     UTILISATEUR {
         INTEGER id_utilisateur PK
@@ -131,8 +152,14 @@ erDiagram
         TEXT role
     }
     INVITATION_COMPTE {
-        INTEGER id_invitation PK
-        INTEGER id_etudiant FK
+        INTEGER id_etudiant PK, FK
+        TEXT empreinte UK
+        INTEGER expire_a
+    }
+    PROFIL_UTILISATEUR {
+        INTEGER id_utilisateur PK, FK
+        TEXT nom_affiche
+        TEXT email
     }
     ETUDIANT ||--o{ INSCRIPTION : possède
     CLASSE ||--o{ INSCRIPTION : accueille
@@ -143,12 +170,13 @@ erDiagram
     ENSEIGNANT o|--o{ MATIERE_SEMESTRE : enseigne
     ENSEIGNANT o|--o| UTILISATEUR : compte
     ETUDIANT o|--o| UTILISATEUR : compte
-    ETUDIANT ||--o{ INVITATION_COMPTE : peut_recevoir
+    ETUDIANT ||--o| INVITATION_COMPTE : peut_recevoir
+    UTILISATEUR ||--o| PROFIL_UTILISATEUR : renseigne
 ```
 
 **Moyenne pondérée (calcul du total)** — Les notes et les coefficients servent à calculer les moyennes utilisées dans les relevés et les classements.
 
-**Effectifs par classe (tableau de bord)** — Le graphique compare le nombre d’inscriptions par classe pour l’année sélectionnée.
+**Effectifs par classe (tableau de bord)** — Le graphique compare les inscriptions validées et clôturées pour l’année sélectionnée. Le tableau affiche aussi les évaluations du jour, le volume par mois et les dossiers en attente de note.
 
 **Places disponibles dans une classe (stock)** — Proposition à implémenter. Pour chaque année académique, le nombre de places restantes correspond à la capacité maximale de la classe moins le nombre d’étudiants inscrits.
 

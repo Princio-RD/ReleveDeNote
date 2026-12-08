@@ -19,6 +19,7 @@ $app->path(dirname(__DIR__));
 $app->set('flight.views.path', dirname(__DIR__) . '/app/views');
 $router = $app->router();
 $dsn = 'sqlite:' . $baseTest;
+\app\utils\SchemaScolarite::actualiser(new PDO($dsn));
 
 session_name('IAVOTESTSESSID');
 session_start();

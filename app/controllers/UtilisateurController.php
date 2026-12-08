@@ -6,6 +6,7 @@ namespace app\controllers;
 
 use app\config\Auth;
 use app\models\UtilisateurModel;
+use app\models\InvitationModel;
 use app\utils\View;
 
 /**
@@ -13,6 +14,22 @@ use app\utils\View;
  */
 class UtilisateurController extends Controller
 {
+	public function inviter(): void
+	{
+		Auth::requireRole('ADMIN');
+		if (!csrf_check()) {
+			Auth::forbidden();
+		}
+		$id = filter_var($_POST['id_etudiant'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+		$code = $id === false ? null : (new InvitationModel())->creer($id);
+		if ($code === null) {
+			flash('error', 'Sélectionnez un étudiant sans compte.');
+		} else {
+			$_SESSION['invitation_compte'] = $code;
+		}
+		redirect_to('/utilisateurs');
+	}
+
 	public function confirmerSuppression(string $identifiant): void
 	{
 		Auth::requireRole('ADMIN');
@@ -36,12 +53,16 @@ class UtilisateurController extends Controller
 		Auth::requireRole('ADMIN');
 
 		$model = new UtilisateurModel();
+		$invitation = $_SESSION['invitation_compte'] ?? null;
+		unset($_SESSION['invitation_compte']);
+		\Flight::response()->header('Cache-Control', 'no-store');
 
 		View::page('utilisateurs/index', [
 			'utilisateurs' => $model->tous(),
 			'etudiants' => $model->etudiantsSansCompte(),
 			'enseignants' => $model->enseignants(),
 			'roles' => Auth::ROLES,
+			'invitation' => $invitation,
 		], 'Comptes');
 	}
 

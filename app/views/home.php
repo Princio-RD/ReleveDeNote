@@ -60,6 +60,37 @@
 	<?php endif; ?>
 </section>
 
+<?php if ($anneeSelectionnee !== ''): ?>
+	<section class="card dashboard-section">
+		<h2>Suivi des évaluations · <?= e($anneeSelectionnee) ?></h2>
+		<dl>
+			<dt>Évaluations du jour (commandes du jour)</dt>
+			<dd><?= (int) $suivi['evaluations_du_jour'] ?></dd>
+			<dt>Volume d’évaluations (indicateur d’activité)</dt>
+			<dd><?= (int) $suivi['evaluations'] ?></dd>
+			<dt>Inscriptions sans note (commandes en attente)</dt>
+			<dd><?= (int) $suivi['attente'] ?></dd>
+		</dl>
+		<h3>Évaluations par mois</h3>
+		<?php if ($suivi['evolution'] === []): ?>
+			<p class="empty">Aucune évaluation pour cette année.</p>
+		<?php else: ?>
+			<?php $maximum = max(array_column($suivi['evolution'], 'effectif')); ?>
+			<div class="bar-chart">
+				<?php foreach ($suivi['evolution'] as $mois): ?>
+					<div class="bar-chart__row">
+						<span class="bar-chart__label"><?= e($mois['mois']) ?></span>
+						<div class="bar-chart__track">
+							<progress class="bar-chart__bar" max="<?= (int) $maximum ?>" value="<?= (int) $mois['effectif'] ?>" aria-label="Évaluations en <?= e($mois['mois']) ?>"></progress>
+						</div>
+						<span class="bar-chart__value"><?= (int) $mois['effectif'] ?></span>
+					</div>
+				<?php endforeach; ?>
+			</div>
+		<?php endif; ?>
+	</section>
+<?php endif; ?>
+
 <section class="dashboard-section">
 	<div class="section-heading">
 		<div>

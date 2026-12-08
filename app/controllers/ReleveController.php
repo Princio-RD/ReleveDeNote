@@ -29,7 +29,7 @@ final class ReleveController
         $id = filter_var($identifiant, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $db = new PDO($this->dsn);
         $inscription = $id === false ? null : (new InscriptionModel($db))->trouver($id);
-        if ($inscription === null) {
+        if ($inscription === null || !in_array($inscription['statut'], ['validee', 'cloturee'], true)) {
             $this->app->notFound();
             return;
         }
@@ -46,7 +46,7 @@ final class ReleveController
             return;
         }
 
-        $inscriptions = array_column((new EtudiantModel())->inscriptions($idEtudiant), null, 'anne_academique');
+        $inscriptions = array_column((new EtudiantModel())->inscriptions($idEtudiant, true), null, 'anne_academique');
         if ($inscriptions === []) {
             View::page('releves/sans-inscription', [], 'Mon relevé');
             return;
@@ -112,7 +112,7 @@ final class ReleveController
         $id = filter_var($identifiant, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $db = new PDO($this->dsn);
         $inscription = $id === false ? null : (new InscriptionModel($db))->trouver($id);
-        if ($inscription === null) {
+        if ($inscription === null || !in_array($inscription['statut'], ['validee', 'cloturee'], true)) {
             $this->app->notFound();
             return;
         }

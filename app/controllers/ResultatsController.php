@@ -16,7 +16,7 @@ final class ResultatsController
     {
         Auth::requireRole('ADMIN');
         $db = db();
-        $inscriptions = array_column((new NoteModel($db))->inscriptions(), null, 'id_inscription');
+        $inscriptions = array_column((new NoteModel($db))->inscriptions(pourSaisie: false), null, 'id_inscription');
         $choix = Flight::request()->query->inscription;
         $id = $choix === null ? array_key_first($inscriptions) : filter_var(
             $choix, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]

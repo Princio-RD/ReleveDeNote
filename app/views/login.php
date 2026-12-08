@@ -46,5 +46,6 @@ $login = $login ?? '';
 
 	<p class="auth__help">
 		Votre compte est créé par l’administration. En cas d’oubli, demandez sa réinitialisation au service de scolarité.
+		<a href="/activer">Activer un compte étudiant</a>
 	</p>
 </div>

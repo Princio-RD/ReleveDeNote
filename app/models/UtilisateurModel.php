@@ -9,6 +9,42 @@ namespace app\models;
  */
 class UtilisateurModel extends Model
 {
+	private function assurerTableProfil(): void
+	{
+		$this->pdo->exec(
+			'CREATE TABLE IF NOT EXISTS profil_utilisateur (
+				id_utilisateur INTEGER PRIMARY KEY REFERENCES utilisateur(id_utilisateur) ON DELETE CASCADE,
+				nom_affiche TEXT NOT NULL,
+				email TEXT NOT NULL
+			)'
+		);
+	}
+
+	public function coordonnees(int $id): array
+	{
+		$this->assurerTableProfil();
+		$requete = $this->pdo->prepare('SELECT nom_affiche, email FROM profil_utilisateur WHERE id_utilisateur = ?');
+		$requete->execute([$id]);
+		return $requete->fetch() ?: ['nom_affiche' => '', 'email' => ''];
+	}
+
+	public function enregistrerProfil(int $id, string $login, ?string $hache, string $nom, string $email): void
+	{
+		$this->assurerTableProfil();
+		$this->pdo->beginTransaction();
+		try {
+			$this->modifier($id, $login, $hache);
+			$this->pdo->prepare(
+				'INSERT INTO profil_utilisateur (id_utilisateur, nom_affiche, email) VALUES (?, ?, ?)
+				 ON CONFLICT (id_utilisateur) DO UPDATE SET nom_affiche = excluded.nom_affiche, email = excluded.email'
+			)->execute([$id, $nom, $email]);
+			$this->pdo->commit();
+		} catch (\Throwable $exception) {
+			$this->pdo->rollBack();
+			throw $exception;
+		}
+	}
+
 
 	public function tous(): array
 	{
