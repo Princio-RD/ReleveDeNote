@@ -120,3 +120,7 @@ Vérifications SQLite : rangs 1 et 2 pour deux inscrits, ex æquo aux rangs 1, 1
 Vérification finale de l’espace étudiant consignée le 8 décembre 2026 à 08:48 (heure de Nairobi).
 Les quatre routes (accueil, notes, relevé et rang) ont été testées sur une base SQLite temporaire. Les deux étudiants de démonstration restent isolés malgré des identifiants étrangers dans l’URL. L’administrateur et l’enseignant reçoivent 403, et le visiteur est redirigé vers la connexion.
 Les requêtes POST, PUT, PATCH et DELETE sont rejetées sur les quatre pages. La comparaison de la base avant et après les requêtes ne montre aucune modification. Les dossiers sans inscription et sans note affichent un message. Les tentatives d’accès aux relevés administratifs de l’autre étudiant, aux inscriptions, aux notes et au classement reçoivent 403.
+
+Vérification du rendu d’impression consignée le 8 décembre 2026 à 09:16 (heure de Nairobi).
+Le moteur d’impression de Chrome en mode sans fenêtre a produit un PDF par relevé à partir des vues et des données SQLite de démonstration. Inspection visuelle : une page par relevé, aucune coupure, menus, boutons et liens d’action masqués.
+Semestriel : S1, notes, coefficients, moyenne de 14/20 et décision Admis visibles. Annuel : S1 à 14/20, S2 à 15/20 et moyenne annuelle de 14,50/20 visibles. Les colonnes restent serrées par endroits. Le dialogue d’impression interactif n’a pas été testé.

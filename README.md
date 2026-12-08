@@ -80,9 +80,11 @@ Une inscription rattache un étudiant à une classe pour une année. Chaque note
 
 **Lecture du schéma.** PK désigne la clé primaire, FK une clé étrangère et UK un champ unique. Les tables présentent leurs champs principaux. La table INVITATION_COMPTE correspond à la proposition d’activation sur invitation.
 
+Les termes entre parenthèses indiquent les équivalents proposés dans le sujet.
+
 ```mermaid
 erDiagram
-    ETUDIANT {
+    ETUDIANT["ETUDIANT (Client)"] {
         INTEGER id_etudiant PK
         TEXT matricule UK
     }
@@ -90,11 +92,11 @@ erDiagram
         INTEGER id_classe PK
         TEXT libelle UK
     }
-    MATIERE {
+    MATIERE["MATIERE (Produit)"] {
         INTEGER id_matiere PK
         TEXT libelle UK
     }
-    SEMESTRE {
+    SEMESTRE["SEMESTRE (Catégorie)"] {
         INTEGER id_semestre PK
         TEXT annee_academique
     }
@@ -103,20 +105,20 @@ erDiagram
         TEXT nom
         TEXT prenom
     }
-    INSCRIPTION {
+    INSCRIPTION["INSCRIPTION (Commande)"] {
         INTEGER id_inscription PK
         INTEGER id_etudiant FK
         INTEGER id_classe FK
         TEXT anne_academique
     }
-    MATIERE_SEMESTRE {
+    MATIERE_SEMESTRE["MATIERE_SEMESTRE (Produit rattaché à une catégorie)"] {
         INTEGER id_matiere_semestre PK
         INTEGER id_matiere FK
         INTEGER id_semestre FK
         INTEGER id_enseignant FK
         DECIMAL coefficient
     }
-    NOTE {
+    NOTE["NOTE (Ligne de commande)"] {
         INTEGER id_note PK
         INTEGER id_inscription FK
         INTEGER id_matiere_semestre FK
@@ -144,7 +146,11 @@ erDiagram
     ETUDIANT ||--o{ INVITATION_COMPTE : peut_recevoir
 ```
 
-Les moyennes, relevés et rangs sont dérivés des inscriptions, des notes et des coefficients. L’intégration doit achever les migrations SQLite, notamment les contraintes liées aux rôles, et vérifier leur exécution sur une base de démonstration.
+**Moyenne pondérée (calcul du total)** — Les notes et les coefficients servent à calculer les moyennes utilisées dans les relevés et les classements.
+
+**Effectifs par classe (tableau de bord)** — Le graphique compare le nombre d’inscriptions par classe pour l’année sélectionnée.
+
+L’intégration doit achever les migrations SQLite, notamment les contraintes liées aux rôles, et vérifier leur exécution sur une base de démonstration.
 
 ## 6. Design d’interface
 

@@ -12,8 +12,8 @@
 | ETU 1 (numéro étudiant du membre 1) |  4239 |
 | Membre 2 (user git) | razafindrazakaiavo-pixel |
 | ETU 2 (numéro étudiant du membre 2) | 4384 |
-| Contexte choisi (gargote, papeterie, autre) |  relevee de note |
-| Nom du projet | university |
+| Contexte choisi (gargote, papeterie, autre) | Autre — gestion de la scolarité et des relevés de notes |
+| Nom du projet | University — Relevé de notes |
 | Adresse du dépôt Git | https://github.com/Princio-RD/ReleveDeNote.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
@@ -22,13 +22,13 @@
 
 ## Prérequis : niveau 1 validé
 
-- [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [ ] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
 - [x] Les rôles et la protection des routes fonctionnent
 - [x] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [x] Le `README` permet de lancer le projet
+- [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [ ] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** Le client correspond au dossier étudiant. Connexion et déconnexion présentes. Inscription autonome à valider. La base de test utilise `scripts/sqlit-init.sql`, `scripts/sqlite-migration-iavo.sql` et `scripts/seed_iavo.sql`. Compléter les consignes de lancement dans le README.
 
 ---
 
@@ -36,16 +36,16 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | x |
-| 2 | Commandes et lignes de commande | À faire | x |
-| 3 | Tri, recherche et filtres | À faire | x |
-| 4 | Formulaires complets | À faire | x |
-| 5 | Suppression logique et suppression définitive | À faire | x |
-| 6 | Tableau de bord | À faire | x |
-| 7 | Profil et paramètres | À faire | x |
-| 8 | Navigation et retours à l'utilisateur | À faire | x |
-| 9 | Design finalisé | À faire | x |
-| 10 | Jalon final et démonstration | À faire | x |
+| 1 | Produits et catégories | En cours | — |
+| 2 | Commandes et lignes de commande | En cours | — |
+| 3 | Tri, recherche et filtres | En cours | — |
+| 4 | Formulaires complets | En cours | — |
+| 5 | Suppression logique et suppression définitive | En cours | — |
+| 6 | Tableau de bord | En cours | — |
+| 7 | Profil et paramètres | En cours | — |
+| 8 | Navigation et retours à l'utilisateur | En cours | — |
+| 9 | Design finalisé | En cours | — |
+| 10 | Jalon final et démonstration | À faire | — |
 
 ---
 
@@ -53,15 +53,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | — | ETU 1 · Tables semestre, matiere et matiere_semestre. |
+| Liste des produits avec leur catégorie | [x] | — | ETU 1 · Liste des matières par semestre avec coefficients. |
+| Détail d'un produit | [ ] | — | Fiche dédiée à confirmer. Les données sont visibles dans la liste. |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | — | ETU 1 · Création et modification des matières et de leur association au semestre. Le coefficient positif remplace la donnée quantitative du sujet. |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | — | Gestion du référentiel par ADMIN. Étudiant en lecture sur ses propres résultats. |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+La table `matiere_semestre` relie la matière au semestre par clés étrangères. Le couple est unique et le coefficient strictement positif. Une matière peut revenir avec un coefficient différent dans un autre semestre.
 
 ---
 
@@ -69,22 +69,24 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 7 déc. 2026 | ETU 2 · Une inscription relie un étudiant à une classe et une année. Une note relie cette inscription à une matière-semestre. |
+| Création d'une commande avec plusieurs lignes | [x] | 7 déc. 2026 | ETU 2 · Saisie en lot de plusieurs notes pour une classe et une matière-semestre. |
+| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | — | Le calcul utilise le coefficient actuel. La note ne conserve pas de copie historique. |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 8 déc. 2026 | ETU 2 · Les moyennes sont recalculées à la consultation depuis les notes et coefficients. |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | — | Admis, ajourné et en attente sont des résultats calculés. Le cycle de validation et d’annulation reste à définir. |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 8 déc. 2026 | ETU 2 · Liste des inscriptions et relevé individuel avec les notes. |
+| Un utilisateur ne modifie que ses propres commandes | [ ] | — | L’étudiant lit ses résultats. L’enseignant ajoute des notes uniquement dans les matières-semestres attribuées. Les corrections relèvent de l’administrateur. |
+| Annulation d'une commande par le gestionnaire | [ ] | — | La suppression de note est confirmée. L’annulation par statut reste ouverte. |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+La moyenne d’une matière est la moyenne de ses notes.\
+La moyenne d’un semestre pondère les moyennes disponibles par leurs coefficients, puis la moyenne annuelle agrège les semestres disponibles.\
+Le modèle lit le coefficient actuel. Une copie historique serait nécessaire pour figer le calcul.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+Sur SQLite, un identifiant ajouté à l’URL ne donne pas accès aux résultats d’un autre étudiant. Une tentative d’accès à son relevé administratif renvoie 403. L’enseignant ne peut pas saisir une note hors affectation.
 
 ---
 
@@ -92,31 +94,33 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | — | Ordre SQL fixe présent. Tri interactif par colonne à vérifier. |
+| Recherche textuelle avec délai de déclenchement | [ ] | — | Recherche par nom, prénom ou matricule disponible. Délai de déclenchement à vérifier. |
+| Filtres (statut, date, catégorie) | [x] | — | Classe et année pour les inscriptions. Classe, semestre et matière pour les notes. |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | — | Filtres et recherche transmis en GET. Tri interactif à vérifier. |
+| Message clair quand aucun résultat ne correspond | [x] | — | Messages de liste vide dans les inscriptions, les notes et le classement. |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+Le formulaire transmet la classe et l’année par GET.\
+Le contrôleur valide les paramètres et les transmet au modèle.\
+SQLite applique les filtres avec une requête préparée et renvoie la page de résultats.
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** À réaliser avec mesure du nombre de lignes et du temps. Les tests documentés utilisent le jeu de démonstration.
 
 ---
 
 ## Étape 4 : Formulaires complets
 
 - [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
+- [x] Saisie conservée après une erreur
 - [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
+- [x] Validation côté serveur au moins aussi stricte que côté client
 - [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Saisie d’une note | Barème de 0 à 20, date valide, type obligatoire et année cohérente. | « La note doit être comprise entre 0 et 20. » |
 
 ---
 
@@ -126,11 +130,11 @@
 - [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
 - [ ] Les listes et les recherches ignorent les lignes supprimées
 - [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+La clé étrangère bloque la suppression d’une inscription qui possède des notes. Le formulaire explique le refus. La suppression définitive demande confirmation. L’archivage par `deleted_at` reste ouvert.
 
 ---
 
@@ -138,19 +142,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [ ] | — | Équivalent proposé : inscriptions ou évaluations du jour. Indicateur dédié à faire. |
+| Chiffre d'affaires | [ ] | — | Totaux d’étudiants, classes, matières et semestres affichés. L’équivalence avec cet indicateur est à valider. |
+| Commandes en attente | [ ] | — | Équivalent proposé : inscriptions sans note. Indicateur dédié à faire. |
+| Choix de la période | [x] | — | Sélection de l’année académique. |
+| Graphique d'évolution adapté à la donnée | [ ] | — | Comparaison des effectifs par classe disponible. Graphique d’évolution dans le temps à vérifier ou adapter. |
+| Totaux identiques à ceux des listes | [ ] | — | Comparer les totaux aux listes pendant la démonstration. |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** Barres d’effectifs par classe pour comparer les tailles de classe sur l’année choisie.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT c.libelle, COUNT(i.id_inscription) AS effectif
+FROM classe c
+LEFT JOIN inscription i ON i.id_classe = c.id_classe
+  AND i.anne_academique = :annee
+GROUP BY c.id_classe, c.libelle
+HAVING COUNT(i.id_inscription) > 0
+ORDER BY c.libelle;
 ```
 
 ---
@@ -158,11 +168,11 @@
 ## Étape 7 : Profil et paramètres
 
 - [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté dans une requête de profil
 - [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** Le profil modifie le login et le mot de passe après vérification de l’ancien. Le contrôleur utilise le compte de la session et ne traite aucun champ rôle. Le test d’une requête contenant un rôle reste à consigner.
 
 ---
 
@@ -172,11 +182,11 @@
 - [ ] Retour arrière et rafraîchissement sans perte de contexte
 - [ ] Message de succès et d'erreur après chaque action
 - [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
+- [x] État « liste vide » avec consigne
 - [ ] Aucune trace technique affichée à l'utilisateur
 - [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** Test navigateur à réaliser sur les formulaires, filtres et relevés.
 
 ---
 
@@ -188,9 +198,7 @@
 - [ ] Affichage correct sur téléphone
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
-**Remarques de la personne qui a testé et corrections apportées :**
-
-…
+**Remarques de la personne qui a testé et corrections apportées :** Test extérieur à organiser sur le parcours dossier étudiant, inscription, saisie des notes et relevé.
 
 ---
 
@@ -213,7 +221,7 @@
 - [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [ ] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : https://github.com/Princio-RD/ReleveDeNote/commit/7de4835**
 
 ---
 
@@ -223,15 +231,16 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 1 à 4 | Codex | Équivalences, développement des inscriptions et notes, validations et tests. | Exécutions sur SQLite de test et vérification des accès. | Logique de saisie dans les contrôleurs et transaction pour la saisie en lot. |
+| 6 à 10 | Codex | Moyennes, relevés, classements, espace étudiant et vérification du rendu. | Calculs manuels, tests des trois rôles et suivi dans `suivi-iavo.txt`. | Gestion des notes manquantes, des ex æquo et de l’identité de session. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Le calcul des moyennes passait les tests SQLite, mais l’écran Moyennes affichait encore une page d’attente. Le test du rendu de la route a révélé l’écart.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+La route oriente la requête. Le contrôleur valide les droits et la saisie. Le modèle interroge la base. La vue présente le résultat.
 
 ---
 
@@ -241,7 +250,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 7 décembre 2026 | Non relevée | Base de test, inscriptions et notes. | Moyennes, relevés et classement. | Intégration de la connexion en cours à cette étape. |
+| 8 décembre 2026 | Non relevée | Moyennes, relevés, classement et vérifications de l’espace étudiant. | Scénario de démonstration, documentation et tests restants. | Équivalences du sujet à valider. |
 
 ---
 
@@ -249,17 +259,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Connexion, comptes, profil, référentiels scolaires et tableau de bord. |
+| Membre 2 (ETU 2) | Inscriptions, notes, moyennes, relevés, classement, tests SQLite et finalisation de l’espace étudiant. |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Inscription, saisie des notes, relevés, classement et isolation des résultats par session.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Fusion des branches, règles d’accès par rôle et cas des matières et semestres sans notes.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Filtres GET, validations POST, sessions, clés étrangères, transactions SQLite et agrégations.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Valider les équivalences de l’étape Commandes, l’historisation du coefficient et la suppression logique.
