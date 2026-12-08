@@ -63,6 +63,27 @@ final class ReleveController
             'idSemestre' => $idSemestre,
             'matieres' => $matieres,
             'decision' => $decision,
+            'idInscription' => $id,
         ], 'Relevé semestriel');
+    }
+
+    public function annuel(string $identifiant): void
+    {
+        Auth::requireRole('ADMIN');
+        $id = filter_var($identifiant, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $db = new PDO($this->dsn);
+        $inscription = $id === false ? null : (new InscriptionModel($db))->trouver($id);
+        if ($inscription === null) {
+            $this->app->notFound();
+            return;
+        }
+
+        $moyennes = new MoyenneModel($db);
+        View::page('releves/annuel', [
+            'idInscription' => $id,
+            'inscription' => $inscription,
+            'semestres' => $moyennes->parSemestre($id),
+            'moyenneAnnuelle' => $moyennes->annuelle($id),
+        ], 'Relevé annuel');
     }
 }

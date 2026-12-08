@@ -1,5 +1,6 @@
 <?php $moyenne = static fn ($valeur): string => $valeur === null ? 'Non calculée' : number_format((float) $valeur, 2, ',', ' ') . ' / 20'; ?>
 <h1>Relevé semestriel</h1>
+<p><a class="btn btn--ghost" href="/releves/inscriptions/<?= (int) $idInscription ?>/annuel">Relevé annuel</a></p>
 <p><?= e($inscription['nom'] . ' ' . $inscription['prenom']) ?>
     · <?= e($inscription['libelle']) ?>
     · <?= e($inscription['anne_academique']) ?></p>

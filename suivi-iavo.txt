@@ -84,3 +84,7 @@ Vérifications sur SQLite avec seed_iavo.sql : notes et coefficients affichés s
 Décision du relevé semestriel consignée le 8 décembre 2026 à 08:08 (heure de Nairobi).
 Le contrôleur applique RG16 à la moyenne semestrielle avant arrondi : « Admis » à partir de 10, « Ajourné » en dessous et « En attente » si la moyenne est absente.
 Vérifications sur SQLite : 14 donne « Admis », 8 donne « Ajourné », 10 donne « Admis » et une moyenne absente donne « En attente ».
+
+Relevé annuel individuel consigné le 8 décembre 2026 à 08:13 (heure de Nairobi).
+Depuis le relevé semestriel, l’administrateur ouvre « Relevé annuel ». Le contrôleur charge les semestres de l’année, leurs moyennes et la moyenne annuelle. Chaque semestre renvoie à son relevé détaillé.
+Vérifications sur SQLite : moyennes annuelles de 14,5 et 8,5, liens vers tous les semestres, semestre sans moyenne, année sans semestre, inscription introuvable et accès étudiant refusé.
