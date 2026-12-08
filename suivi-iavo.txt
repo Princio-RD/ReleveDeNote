@@ -62,3 +62,7 @@ Vérifications SQLite : moyennes de 15 et 8, matière sans note, note de 0 et in
 Moyenne pondérée par semestre consignée le 8 décembre 2026 à 07:30 (heure de Nairobi).
 Le modèle multiplie chaque moyenne de matière par son coefficient et divise par la somme des coefficients des matières notées. Un semestre sans note renvoie NULL. Le traitement des matières sans note reste à valider avec l’équipe.
 Vérifications sur SQLite : moyennes de 14 et 15 pour la première inscription, moyenne de 8 pour la deuxième, note de 0, matière sans note, semestre vide et inscription absente.
+
+Moyenne annuelle consignée le 8 décembre 2026 à 07:31 (heure de Nairobi).
+Le modèle calcule la moyenne des moyennes semestrielles disponibles, sans arrondi intermédiaire. Sans moyenne semestrielle, le résultat est NULL.
+Vérifications sur SQLite : moyennes annuelles de 14,5 et 8,5 pour les deux inscriptions de démonstration, semestre manquant, moyenne de 0 et absence de résultat.

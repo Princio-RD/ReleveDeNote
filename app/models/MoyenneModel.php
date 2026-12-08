@@ -32,9 +32,7 @@ final class MoyenneModel
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function parSemestre(int $inscription): array
-    {
-        $statement = $this->db->prepare(
+    private const MOYENNES_SEMESTRES =
             'WITH matieres AS (' . self::MOYENNES_MATIERES . ')
              SELECT s.id_semestre, s.libelle AS semestre,
                     SUM(m.moyenne * m.coefficient) / NULLIF(SUM(m.coefficient), 0) AS moyenne
@@ -42,11 +40,26 @@ final class MoyenneModel
              JOIN semestre s ON s.annee_academique = i.anne_academique
              LEFT JOIN matieres m ON m.id_semestre = s.id_semestre AND m.moyenne IS NOT NULL
              WHERE i.id_inscription = :inscription
-             GROUP BY s.id_semestre, s.libelle
-             ORDER BY s.id_semestre'
+             GROUP BY s.id_semestre, s.libelle';
+
+    public function parSemestre(int $inscription): array
+    {
+        $statement = $this->db->prepare(
+            self::MOYENNES_SEMESTRES . ' ORDER BY s.id_semestre'
         );
         $statement->execute(['inscription' => $inscription]);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function annuelle(int $inscription): ?float
+    {
+        $statement = $this->db->prepare(
+            'SELECT AVG(moyenne) FROM (' . self::MOYENNES_SEMESTRES . ') AS semestres'
+        );
+        $statement->execute(['inscription' => $inscription]);
+        $moyenne = $statement->fetchColumn();
+
+        return $moyenne === null ? null : (float) $moyenne;
     }
 }
