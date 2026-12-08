@@ -29,7 +29,7 @@ use flight\net\Router;
  */
 
 /*
- * Toute page, sauf /login et /logout, exige une session (RG21).
+ * L’accueil, /login et /logout sont accessibles sans session.
  * Le filtre s'exécute avant le routage : un visiteur est renvoyé vers /login
  * sans que le contrôleur de la page ne soit appelé.
  */
@@ -37,7 +37,7 @@ $app->before('start', function (): void {
 	$path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 	$path = rtrim($path, '/') ?: '/';
 
-	if (in_array($path, ['/login', '/logout'], true) === true) {
+	if (in_array($path, ['/', '/login', '/logout', '/activer'], true) === true) {
 		return;
 	}
 
@@ -50,6 +50,8 @@ $router->group('', function (Router $router) use ($app, $dsn): void {
 	$router->get('/login', [AuthController::class, 'formulaire']);
 	$router->post('/login', [AuthController::class, 'connexion']);
 	$router->post('/logout', [AuthController::class, 'deconnexion']);
+	$router->get('/activer', [AuthController::class, 'formulaireActivation']);
+	$router->post('/activer', [AuthController::class, 'activer']);
 
 	/* Tableau de bord et profil */
 	$router->get('/', [DashboardController::class, 'index']);
@@ -75,6 +77,7 @@ $router->group('', function (Router $router) use ($app, $dsn): void {
 	$router->get('/utilisateurs', [UtilisateurController::class, 'index']);
 	$router->get('/utilisateurs/@id:[1-9][0-9]*/supprimer', [UtilisateurController::class, 'confirmerSuppression']);
 	$router->post('/utilisateurs', [UtilisateurController::class, 'creer']);
+	$router->post('/utilisateurs/inviter', [UtilisateurController::class, 'inviter']);
 	$router->post('/utilisateurs/mot-de-passe', [UtilisateurController::class, 'reinitialiserMotDePasse']);
 	$router->post('/utilisateurs/supprimer', [UtilisateurController::class, 'supprimer']);
 
@@ -95,6 +98,7 @@ $router->group('', function (Router $router) use ($app, $dsn): void {
 
 	/* Matières */
 	$router->get('/matieres', [MatiereController::class, 'index']);
+	$router->get('/matieres/@id:[1-9][0-9]*', [MatiereController::class, 'fiche']);
 	$router->get('/matieres/@id:[1-9][0-9]*/supprimer', [MatiereController::class, 'confirmerSuppression']);
 	$router->post('/matieres/enregistrer', [MatiereController::class, 'enregistrer']);
 	$router->post('/matieres/supprimer', [MatiereController::class, 'supprimer']);

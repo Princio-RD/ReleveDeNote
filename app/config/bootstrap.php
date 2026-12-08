@@ -23,9 +23,18 @@ $app = Flight::app();
  * will be returned by the require statement where you can assign it to a var.
  */
 $config = require('config.php'); // charge aussi le fichier .env
+$cheminBase = $_ENV['DB_PATH'] ?? getenv('DB_PATH');
+if (is_string($cheminBase) && $cheminBase !== '') {
+	$_ENV['DB_PATH'] = $cheminBase;
+	$config['database']['file_path'] = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . $cheminBase;
+}
 
 // Connexion PDO (db()) et fonctions utils des pages (e, flash, csrf, redirect_to)
 require(__DIR__ . $ds . '..' . $ds . 'utils' . $ds . 'helpers.php');
+$app->set('scolaris.db_path', $config['database']['file_path']);
+if (is_file($config['database']['file_path'])) {
+	\app\utils\SchemaScolarite::actualiser(db());
+}
 
 /*
  * Session PHP native (le plugin flightphp/session n'est pas installé).

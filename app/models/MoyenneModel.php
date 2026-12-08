@@ -8,17 +8,21 @@ final class MoyenneModel
 {
     private const MOYENNES_MATIERES =
             'SELECT i.id_inscription, ms.id_matiere_semestre, s.id_semestre, s.libelle AS semestre,
-                    m.libelle AS matiere, ms.coefficient, AVG(n.note) AS moyenne
+                    m.libelle AS matiere, COALESCE(AVG(n.coefficient_saisi), ms.coefficient) AS coefficient,
+                    AVG(n.note) AS moyenne
              FROM inscriptions_selectionnees i
              JOIN semestre s ON s.annee_academique = i.anne_academique
              JOIN matiere_semestre ms ON ms.id_semestre = s.id_semestre
              JOIN matiere m ON m.id_matiere = ms.id_matiere
              LEFT JOIN note n ON n.id_matiere_semestre = ms.id_matiere_semestre
                              AND n.id_inscription = i.id_inscription
+                             AND n.deleted_at IS NULL
              GROUP BY i.id_inscription, ms.id_matiere_semestre, s.id_semestre, s.libelle, m.libelle, ms.coefficient';
 
     private const INSCRIPTION_INDIVIDUELLE =
-        'WITH inscriptions_selectionnees AS (SELECT * FROM inscription WHERE id_inscription = :inscription) ';
+        'WITH inscriptions_selectionnees AS (
+            SELECT * FROM inscription WHERE id_inscription = :inscription AND statut IN (\'validee\', \'cloturee\')
+        ) ';
 
     public function __construct(private PDO $db)
     {
@@ -73,6 +77,7 @@ final class MoyenneModel
     private const CLASSEMENT =
             'WITH inscriptions_selectionnees AS (
                  SELECT * FROM inscription WHERE id_classe = :classe AND anne_academique = :annee
+                   AND statut IN (\'validee\', \'cloturee\')
              ), matieres AS (' . self::MOYENNES_MATIERES . '),
              semestres AS (' . self::MOYENNES_SEMESTRES . '),
              resultats AS (

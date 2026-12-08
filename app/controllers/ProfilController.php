@@ -18,7 +18,8 @@ class ProfilController extends Controller
 	{
 		Auth::requireRole('ADMIN', 'ETUDIANT');
 
-		View::page('profil', ['login' => Auth::user()['login']], 'Mon profil');
+		$coordonnees = (new UtilisateurModel())->coordonnees((int) Auth::id());
+		View::page('profil', ['login' => Auth::user()['login']] + $coordonnees, 'Mon profil');
 	}
 
 	public function enregistrer(): void
@@ -35,7 +36,11 @@ class ProfilController extends Controller
 		$confirmation = (string) ($_POST['confirmation'] ?? '');
 
 		$model = new UtilisateurModel();
-		$utilisateur = $model->parId((int) Auth::id());
+		$id = (int) Auth::id();
+		$utilisateur = $model->parId($id);
+		$coordonnees = $model->coordonnees($id);
+		$nom = trim((string) ($_POST['nom_affiche'] ?? $coordonnees['nom_affiche']));
+		$email = trim((string) ($_POST['email'] ?? $coordonnees['email']));
 
 		$erreur = null;
 
@@ -49,19 +54,24 @@ class ProfilController extends Controller
 			$erreur = 'Les deux nouveaux mots de passe ne correspondent pas.';
 		} elseif ($model->loginPris($login, (int) Auth::id()) === true) {
 			$erreur = 'Cet identifiant est déjà utilisé par un autre compte.';
+		} elseif (mb_strlen($nom) > 120) {
+			$erreur = 'Le nom affiché doit comporter au maximum 120 caractères.';
+		} elseif ($email !== '' && (strlen($email) > 254 || filter_var($email, FILTER_VALIDATE_EMAIL) === false)) {
+			$erreur = 'Saisissez une adresse e-mail valide.';
 		}
 
 		if ($erreur !== null) {
-			flash_input(['nom_utilisateur' => $login]);
+			flash_input(['nom_utilisateur' => $login, 'nom_affiche' => $nom, 'email' => $email]);
 			flash('error', $erreur);
 			redirect_to('/profil');
 		}
 
 		$hache = $nouveau === '' ? null : password_hash($nouveau, PASSWORD_DEFAULT);
-		$model->modifier((int) Auth::id(), $login, $hache);
+		$model->enregistrerProfil($id, $login, $hache, $nom, $email);
 
 		// La session garde le login affiché dans le menu
 		$_SESSION['user']['login'] = $login;
+		$_SESSION['user']['nom_affiche'] = $nom;
 
 		flash('success', 'Votre profil a été mis à jour.');
 		redirect_to('/profil');

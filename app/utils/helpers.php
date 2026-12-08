@@ -22,7 +22,8 @@ function db(): PDO
 	static $pdo = null;
 
 	if ($pdo === null) {
-		$chemin = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . ($_ENV['DB_PATH'] ?? 'data/relevenote.db');
+		$chemin = class_exists(\Flight::class, false) ? \Flight::get('scolaris.db_path') : null;
+		$chemin ??= dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . ($_ENV['DB_PATH'] ?? 'data/relevenote.db');
 
 		$pdo = new PDO('sqlite:' . $chemin, null, null, [
 			PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,

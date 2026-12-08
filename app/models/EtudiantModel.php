@@ -99,16 +99,19 @@ class EtudiantModel extends Model
 		$this->pdo->prepare('DELETE FROM etudiant WHERE id_etudiant = ?')->execute([$id]);
 	}
 
-	public function inscriptions(int $id): array
+	public function inscriptions(int $id, bool $actives = false): array
 	{
 		$requete = $this->pdo->prepare(
 			'SELECT i.id_inscription, i.id_classe, i.anne_academique, c.libelle AS classe
 			 FROM inscription i
 			 JOIN classe c ON c.id_classe = i.id_classe
 			 WHERE i.id_etudiant = ?
+			   AND (? = 0 OR i.statut IN (\'validee\', \'cloturee\'))
 			 ORDER BY i.anne_academique DESC, c.libelle'
 		);
-		$requete->execute([$id]);
+		$requete->bindValue(1, $id, \PDO::PARAM_INT);
+		$requete->bindValue(2, (int) $actives, \PDO::PARAM_INT);
+		$requete->execute();
 		return $requete->fetchAll();
 	}
 }

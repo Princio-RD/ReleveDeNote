@@ -6,6 +6,7 @@ namespace app\controllers;
 
 use app\config\Auth;
 use app\models\LoginAttemptModel;
+use app\models\InvitationModel;
 use app\models\UtilisateurModel;
 use app\utils\View;
 use Flight;
@@ -15,6 +16,39 @@ use Flight;
  */
 class AuthController extends Controller
 {
+	public function formulaireActivation(): void
+	{
+		if (Auth::check()) {
+			Auth::redirect(Auth::home((string) Auth::role()));
+		}
+		Flight::response()->header('Cache-Control', 'no-store');
+		View::page('activation', [], 'Activer un compte étudiant');
+	}
+
+	public function activer(): void
+	{
+		if (Auth::check()) {
+			Auth::redirect(Auth::home((string) Auth::role()));
+		}
+		if (!csrf_check()) {
+			Auth::forbidden();
+		}
+
+		$code = trim((string) ($_POST['code'] ?? ''));
+		$login = trim((string) ($_POST['nom_utilisateur'] ?? ''));
+		$motDePasse = (string) ($_POST['mot_de_passe'] ?? '');
+		if (!preg_match('/\A[a-f0-9]{48}\z/', $code) || $login === '' || strlen($login) > 120
+			|| strlen($motDePasse) < 8 || strlen($motDePasse) > 72
+			|| !(new InvitationModel())->activer($code, $login, password_hash($motDePasse, PASSWORD_DEFAULT))) {
+			flash_input(['nom_utilisateur' => $login]);
+			flash('error', 'Vérifiez le code, choisissez un identifiant disponible et un mot de passe de 8 à 72 octets.');
+			redirect_to('/activer');
+		}
+
+		flash('success', 'Compte activé. Vous pouvez vous connecter.');
+		redirect_to('/login');
+	}
+
 	public function formulaire(): void
 	{
 		if (Auth::check() === true) {
@@ -52,7 +86,8 @@ class AuthController extends Controller
 			return;
 		}
 
-		$utilisateur = (new UtilisateurModel())->parLogin($login);
+		$model = new UtilisateurModel();
+		$utilisateur = $model->parLogin($login);
 
 		// Message neutre : on n'indique pas si l'identifiant existe (RG19)
 		if ($utilisateur === null || password_verify($motDePasse, (string) $utilisateur['mdp']) === false) {
@@ -67,7 +102,7 @@ class AuthController extends Controller
 		}
 
 		$tentatives->clearPair($ipAddress, $login);
-		Auth::login($utilisateur);
+		Auth::login($utilisateur + $model->coordonnees((int) $utilisateur['id_utilisateur']));
 		Auth::redirect(Auth::home((string) Auth::role()));
 	}
 

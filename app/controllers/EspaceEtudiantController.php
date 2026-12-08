@@ -29,7 +29,7 @@ final class EspaceEtudiantController
         }
 
         $model = $this->model();
-        $inscriptions = $dossier->inscriptions($idEtudiant);
+        $inscriptions = $dossier->inscriptions($idEtudiant, true);
         $derniereInscription = $inscriptions[0] ?? null;
         View::page('espace-etudiant/index', [
             'etudiant' => $etudiant,
@@ -85,7 +85,7 @@ final class EspaceEtudiantController
     public function rang(): void
     {
         $idEtudiant = $this->idEtudiant();
-        $inscriptions = array_column((new EtudiantModel())->inscriptions($idEtudiant), null, 'anne_academique');
+        $inscriptions = array_column((new EtudiantModel())->inscriptions($idEtudiant, true), null, 'anne_academique');
         $query = $this->app->request()->query;
         $annee = $query->annee ?? array_key_first($inscriptions);
         $semestre = $this->filtreId($query->semestre);

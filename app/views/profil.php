@@ -8,7 +8,7 @@
 <h1>Mon profil</h1>
 
 <p class="lead">
-	Modifiez votre identifiant de connexion. Pour changer de mot de passe,
+	Modifiez vos coordonnées et votre identifiant de connexion. Pour changer de mot de passe,
 	saisissez-en un nouveau : le mot de passe actuel est toujours demandé.
 </p>
 
@@ -19,6 +19,17 @@
 		<div class="field">
 			<label for="nom_utilisateur">Identifiant</label>
 			<input id="nom_utilisateur" name="nom_utilisateur" value="<?= e(old_input('nom_utilisateur', $login)) ?>" autocomplete="username" required>
+		</div>
+
+		<div class="grid">
+			<div class="field">
+				<label for="nom_affiche">Nom affiché</label>
+				<input id="nom_affiche" name="nom_affiche" value="<?= e(old_input('nom_affiche', $nom_affiche)) ?>" maxlength="120" autocomplete="name">
+			</div>
+			<div class="field">
+				<label for="email">Adresse e-mail</label>
+				<input id="email" name="email" type="email" value="<?= e(old_input('email', $email)) ?>" maxlength="254" autocomplete="email">
+			</div>
 		</div>
 
 		<div class="field">

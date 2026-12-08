@@ -48,4 +48,8 @@ INSERT INTO utilisateur (nom_utilisateur, mdp, role, id_etudiant, id_enseignant)
     ('iavo_etudiant2', '$2y$10$Ze3j1rncuyyvthIjtPa40eUFsFXsl728T04kdpkQeQzacv5QIVXay', 'ETUDIANT', 2, NULL),
     ('iavo_enseignant', '$2y$10$Ze3j1rncuyyvthIjtPa40eUFsFXsl728T04kdpkQeQzacv5QIVXay', 'ENSEIGNANT', NULL, 1);
 
+UPDATE note SET coefficient_saisi = (
+    SELECT coefficient FROM matiere_semestre WHERE id_matiere_semestre = note.id_matiere_semestre
+);
+
 COMMIT;

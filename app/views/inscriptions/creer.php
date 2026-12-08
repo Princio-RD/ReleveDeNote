@@ -1,3 +1,4 @@
+<nav aria-label="Fil d’Ariane"><a href="/inscriptions">Inscriptions</a> / <?= e($titre) ?></nav>
 <h1><?= e($titre) ?></h1>
 
 <a class="btn btn--ghost btn--small" href="/inscriptions">Retour à la liste</a>
@@ -40,6 +41,9 @@
 		</div>
 
 		<div class="form-actions">
+			<?php if ($libelleBouton === 'Créer l’inscription'): ?>
+				<label><input type="checkbox" name="brouillon" value="1"<?= ($_POST['brouillon'] ?? '') === '1' ? ' checked' : '' ?>> Enregistrer en brouillon</label>
+			<?php endif; ?>
 			<button class="btn" type="submit"><?= e($libelleBouton) ?></button>
 			<a class="btn btn--ghost" href="/inscriptions">Annuler</a>
 		</div>

@@ -562,6 +562,11 @@ p {
 	border-color: #8a2620;
 }
 
+form[aria-busy="true"] button:disabled {
+	cursor: wait;
+	opacity: 0.65;
+}
+
 .form-actions .btn + .btn {
 	margin-left: 0.5rem;
 }

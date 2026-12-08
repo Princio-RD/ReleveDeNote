@@ -86,6 +86,7 @@ class Auth
 			'id'          => (int) $utilisateur['id_utilisateur'],
 			'role'        => (string) $utilisateur['role'],
 			'login'       => (string) $utilisateur['nom_utilisateur'],
+			'nom_affiche' => (string) ($utilisateur['nom_affiche'] ?? ''),
 			'id_etudiant' => ($utilisateur['id_etudiant'] ?? null) === null
 				? null
 				: (int) $utilisateur['id_etudiant'],

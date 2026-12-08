@@ -17,6 +17,7 @@ $router->get('/inscriptions/creer', [$inscriptions, 'formulaire']);
 $router->post('/inscriptions/creer', [$inscriptions, 'creer']);
 $router->get('/inscriptions/@id:[1-9][0-9]*/modifier', [$inscriptions, 'formulaireModification']);
 $router->post('/inscriptions/@id:[1-9][0-9]*/modifier', [$inscriptions, 'modifier']);
+$router->post('/inscriptions/@id:[1-9][0-9]*/statut', [$inscriptions, 'changerStatut']);
 $router->get('/inscriptions/@id:[1-9][0-9]*/supprimer', [$inscriptions, 'confirmerSuppression']);
 $router->post('/inscriptions/@id:[1-9][0-9]*/supprimer', [$inscriptions, 'supprimer']);
 

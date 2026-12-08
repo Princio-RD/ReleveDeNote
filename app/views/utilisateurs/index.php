@@ -57,6 +57,31 @@
 <?php endif; ?>
 
 <section class="card">
+	<h2>Inviter un étudiant</h2>
+	<?php if ($invitation !== null): ?>
+		<p role="status">Code valable 24 heures, à transmettre à l’étudiant pour la page « Activer un compte étudiant ».</p>
+		<p><code id="code-invitation"><?= e($invitation) ?></code></p>
+	<?php endif; ?>
+	<?php if ($etudiants === []): ?>
+		<p class="empty">Tous les étudiants ont déjà un compte.</p>
+	<?php else: ?>
+		<form method="post" action="/utilisateurs/inviter">
+			<?= csrf_field() ?>
+			<div class="field">
+				<label for="etudiant_invite">Étudiant à inviter</label>
+				<select id="etudiant_invite" name="id_etudiant" required>
+					<option value="">Sélectionner un étudiant</option>
+					<?php foreach ($etudiants as $etudiant): ?>
+						<option value="<?= (int) $etudiant['id_etudiant'] ?>"><?= e($etudiant['matricule'] . ' — ' . $etudiant['nom'] . ' ' . $etudiant['prenom']) ?></option>
+					<?php endforeach; ?>
+				</select>
+			</div>
+			<button class="btn" type="submit">Générer un code</button>
+		</form>
+	<?php endif; ?>
+</section>
+
+<section class="card">
 	<h2>Créer un compte</h2>
 
 	<form method="post" action="/utilisateurs">

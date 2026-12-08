@@ -29,21 +29,26 @@ final class NoteController
         }
         $model = new NoteModel(new PDO($this->dsn));
         $query = $this->app->request()->query;
+        $archives = $query->archives === '1';
         $classe = $this->filtreId($query->classe);
         $semestre = $this->filtreId($query->semestre);
         $matiere = $this->filtreId($query->matiere);
-        if ($classe === false || $semestre === false || $matiere === false) {
+        $date = $query->date === '' ? null : $query->date;
+        if ($classe === false || $semestre === false || $matiere === false
+            || ($date !== null && (!is_string($date) || !NoteValidation::dateValide($date)))) {
             flash('error', 'Les filtres sélectionnés ne sont pas valides.');
-            redirect_to('/notes');
+            redirect_to($archives ? '/notes?archives=1' : '/notes');
         }
 
         $parPage = 25;
-        $total = $model->compter($classe, $semestre, $matiere);
+        $total = $model->compter($classe, $semestre, $matiere, $archives, $date);
         $pages = max(1, (int) ceil($total / $parPage));
         $page = max(1, (int) ($query->page ?? 1));
         $page = min($page, $pages);
         View::page('notes/index', [
-            'notes' => $model->lister($classe, $semestre, $matiere, $parPage, ($page - 1) * $parPage),
+            'notes' => $model->lister($classe, $semestre, $matiere, $parPage, ($page - 1) * $parPage, $archives, $date),
+            'archives' => $archives,
+            'dateSelectionnee' => $date,
             'classes' => $model->classes(),
             'semestres' => $model->semestres(),
             'matieres' => $model->matieres(),
@@ -97,7 +102,8 @@ final class NoteController
 
         $id = filter_var($identifiant, FILTER_VALIDATE_INT);
         $model = new NoteModel(new PDO($this->dsn));
-        $note = $id === false ? null : $model->trouver($id);
+        $definitif = $this->app->request()->query->archives === '1';
+        $note = $id === false ? null : $model->trouver($id, $definitif);
         if ($note === null) {
             $this->app->halt(404, 'Note introuvable.');
             return;
@@ -107,7 +113,8 @@ final class NoteController
         View::page('notes/supprimer', [
             'note' => $note,
             'csrf' => $_SESSION['csrf_note'],
-        ], 'Supprimer la note');
+            'definitif' => $definitif,
+        ], $definitif ? 'Supprimer définitivement la note' : 'Archiver la note');
     }
 
     public function supprimer(string $identifiant): void
@@ -120,13 +127,14 @@ final class NoteController
         $db = new PDO($this->dsn);
         $db->exec('PRAGMA foreign_keys = ON');
         $model = new NoteModel($db);
-        if ($id === false || !$model->supprimer($id)) {
+        $definitif = $this->app->request()->query->archives === '1';
+        if ($id === false || !$model->supprimer($id, $definitif)) {
             $this->app->halt(404, 'Note introuvable.');
             return;
         }
 
-        flash('success', 'Note supprimée.');
-        $this->app->redirect('/notes', 303);
+        flash('success', $definitif ? 'Note supprimée définitivement.' : 'Note archivée.');
+        $this->app->redirect($definitif ? '/notes?archives=1' : '/notes', 303);
     }
 
     private function verifierJeton(mixed $jetonRecu): bool
@@ -275,11 +283,14 @@ final class NoteController
         $type = $valeurs['type_evaluation'];
 
         $erreurs = [];
-        if ($inscription === false || $matiereSemestre === false) {
-            $erreurs[] = 'Sélectionnez une inscription et une matière-semestre.';
+        if ($inscription === false) {
+            $erreurs['inscription'] = 'Sélectionnez une inscription.';
+        }
+        if ($matiereSemestre === false) {
+            $erreurs['matiere_semestre'] = 'Sélectionnez une matière-semestre.';
         }
         if ($note === false) {
-            $erreurs[] = 'La note doit être comprise entre 0 et 20.';
+            $erreurs['note'] = 'La note doit être comprise entre 0 et 20.';
         }
         $erreurs = array_merge($erreurs, $this->validerEvaluation($date, $type));
 
@@ -320,7 +331,7 @@ final class NoteController
     {
         $_SESSION['csrf_note'] ??= bin2hex(random_bytes(32));
         View::page('notes/creer', [
-            'inscriptions' => $model->inscriptions(),
+            'inscriptions' => $model->inscriptions(pourSaisie: !$modification),
             'matieresSemestres' => $model->matieresSemestres(),
             'csrf' => $_SESSION['csrf_note'],
             'valeurs' => $valeurs,

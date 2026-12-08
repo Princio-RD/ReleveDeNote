@@ -18,7 +18,7 @@ $naissanceFormulaire = old_input('date_naissance', $modifie['date_naissance'] ??
 
 <div class="page-head">
 	<a class="btn btn--ghost btn--small" href="/etudiants/importer">Importer CSV</a>
-	<form class="search" method="get" action="/etudiants">
+	<form class="search" method="get" action="/etudiants" data-recherche-differee>
 		<input type="search" name="q" value="<?= e($recherche ?? '') ?>" placeholder="Nom, prénom ou matricule" aria-label="Rechercher un étudiant">
 		<button class="btn btn--ghost btn--small" type="submit">Rechercher</button>
 	</form>

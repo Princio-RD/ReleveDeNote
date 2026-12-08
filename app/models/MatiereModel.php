@@ -33,6 +33,18 @@ class MatiereModel extends Model
 		return $requete->fetch() !== false;
 	}
 
+	public function semestres(int $id): array
+	{
+		$requete = $this->pdo->prepare(
+			'SELECT s.libelle, s.annee_academique, ms.coefficient
+			 FROM matiere_semestre ms JOIN semestre s ON s.id_semestre = ms.id_semestre
+			 WHERE ms.id_matiere = ?
+			 ORDER BY s.annee_academique DESC, s.libelle'
+		);
+		$requete->execute([$id]);
+		return $requete->fetchAll();
+	}
+
 	public function creer(string $libelle): void
 	{
 		$this->pdo->prepare('INSERT INTO matiere (libelle) VALUES (?)')->execute([$libelle]);

@@ -2,6 +2,7 @@
 $user = $_SESSION['user'] ?? null;
 $role = is_array($user) ? ($user['role'] ?? null) : null;
 $login = is_array($user) ? ($user['login'] ?? null) : null;
+$nomProfil = ($user['nom_affiche'] ?? '') ?: ($login ?? 'Utilisateur');
 $current = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 
 $isActive = static function (string $path) use ($current): bool {
@@ -10,8 +11,8 @@ $isActive = static function (string $path) use ($current): bool {
 
 $initials = 'SC';
 if ($login !== null) {
-	$parts = preg_split('/[.\s_-]+/', (string) $login) ?: [];
-	$initials = strtoupper(substr((string) ($parts[0] ?? 'S'), 0, 1) . substr((string) ($parts[1] ?? 'C'), 0, 1));
+	$parts = preg_split('/[.\s_-]+/u', $nomProfil) ?: [];
+	$initials = mb_strtoupper(mb_substr($parts[0] ?? 'S', 0, 1) . mb_substr($parts[1] ?? 'C', 0, 1));
 }
 
 $iconPaths = [
@@ -79,6 +80,11 @@ if ($role === 'ADMIN') {
 	<a class="skip-link" href="#contenu">Aller au contenu</a>
 	<?php if ($role === null): ?>
 		<main id="contenu" class="auth-layout">
+			<?php foreach (\flash_get() as $message): ?>
+				<div class="alert alert--<?= e($message['type']) ?>" role="<?= $message['type'] === 'success' ? 'status' : 'alert' ?>">
+					<?= e($message['message']) ?>
+				</div>
+			<?php endforeach; ?>
 			<?= $content ?>
 		</main>
 	<?php else: ?>
@@ -115,7 +121,7 @@ if ($role === 'ADMIN') {
 						<a class="profile-link" href="/profil">
 							<span class="profile-avatar" aria-hidden="true"><?= e($initials) ?></span>
 							<span>
-								<strong><?= e((string) ($login ?? 'Utilisateur')) ?></strong>
+								<strong><?= e($nomProfil) ?></strong>
 								<small><?= e((string) $role) ?></small>
 							</span>
 						</a>
@@ -123,7 +129,7 @@ if ($role === 'ADMIN') {
 						<div class="profile-link">
 							<span class="profile-avatar" aria-hidden="true"><?= e($initials) ?></span>
 							<span>
-								<strong><?= e((string) ($login ?? 'Utilisateur')) ?></strong>
+								<strong><?= e($nomProfil) ?></strong>
 								<small><?= e((string) $role) ?></small>
 							</span>
 						</div>
@@ -148,5 +154,6 @@ if ($role === 'ADMIN') {
 			</main>
 		</div>
 	<?php endif; ?>
+	<script src="/assets/formulaires.js" nonce="<?= e((string) Flight::get('csp_nonce')) ?>" defer></script>
 </body>
 </html>
