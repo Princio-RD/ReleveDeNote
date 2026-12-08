@@ -222,8 +222,8 @@ Chaque tâche ne dépend de rien d'autre.
 
 ### 5.6 Espace étudiant (`/mon-espace`, rôle ETUDIANT, lecture seule)
 - [ ] Protéger toutes les routes `/mon-espace/*` avec `Auth::requireRole('ETUDIANT')` (RG23)
-- [ ] Accueil `/mon-espace` : nom, classe, année académique, dernière moyenne
-- [ ] `/mon-espace/notes` : ses notes par semestre et par matière, avec date et type d'évaluation
+- [x] Accueil `/mon-espace` : nom, classe, année académique, dernière moyenne
+- [x] `/mon-espace/notes` : ses notes par semestre et par matière, avec date et type d'évaluation
 - [ ] `/mon-espace/releve` : son relevé, en réutilisant les requêtes du 5.4 avec l'`id_etudiant` pris dans la **session** (RG24)
 - [ ] `/mon-espace/rang` : son rang et le nombre d'étudiants de sa classe, sans les noms ni les notes des autres (RG26)
 - [ ] Aucune action de création, modification ou suppression dans ces pages (RG23)

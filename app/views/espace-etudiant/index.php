@@ -7,6 +7,13 @@
 	<a class="btn" href="/mon-espace/notes">Consulter mes notes</a>
 </header>
 
+<?php if ($derniereAnnee !== null): ?>
+	<section class="card">
+		<h2>Moyenne annuelle · <?= e($derniereAnnee) ?></h2>
+		<p><?= $derniereMoyenne === null ? 'Non calculée' : e(number_format($derniereMoyenne, 2, ',', ' ')) . ' / 20' ?></p>
+	</section>
+<?php endif; ?>
+
 <section class="card">
 	<h2>Mes inscriptions</h2>
 	<?php if ($inscriptions === []): ?>
@@ -55,5 +62,5 @@
 </section>
 
 <div class="alert alert--info" role="status">
-	Les moyennes, le relevé et le rang seront affichés après validation des règles de calcul académiques.
+	Le relevé personnel et le rang seront disponibles prochainement.
 </div>

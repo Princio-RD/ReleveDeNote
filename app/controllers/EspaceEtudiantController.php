@@ -6,6 +6,7 @@ namespace app\controllers;
 
 use app\config\Auth;
 use app\models\EtudiantModel;
+use app\models\MoyenneModel;
 use app\models\NoteModel;
 use app\utils\View;
 use flight\Engine;
@@ -20,16 +21,22 @@ final class EspaceEtudiantController
     public function index(): void
     {
         $idEtudiant = $this->idEtudiant();
-        $etudiant = (new EtudiantModel())->parId($idEtudiant);
+        $dossier = new EtudiantModel();
+        $etudiant = $dossier->parId($idEtudiant);
         if ($etudiant === null) {
             (new ErrorController($this->app))->introuvable();
             return;
         }
 
         $model = $this->model();
+        $inscriptions = $dossier->inscriptions($idEtudiant);
+        $derniereInscription = $inscriptions[0] ?? null;
         View::page('espace-etudiant/index', [
             'etudiant' => $etudiant,
-            'inscriptions' => (new EtudiantModel())->inscriptions($idEtudiant),
+            'inscriptions' => $inscriptions,
+            'derniereAnnee' => $derniereInscription['anne_academique'] ?? null,
+            'derniereMoyenne' => $derniereInscription === null ? null
+                : (new MoyenneModel(new PDO($this->dsn)))->annuelle((int) $derniereInscription['id_inscription']),
             'dernieresNotes' => $model->notesEtudiant($idEtudiant, null, null, 5, 0),
             'nombreNotes' => $model->compterNotesEtudiant($idEtudiant),
         ], 'Mon espace');
