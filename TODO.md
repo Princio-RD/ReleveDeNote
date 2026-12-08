@@ -213,7 +213,7 @@ Chaque tâche ne dépend de rien d'autre.
 - [x] Relevé semestriel individuel côté administrateur : notes par matière, coefficients, moyenne de chaque matière, moyenne du semestre
 - [x] Décision admis / ajourné (RG16)
 - [x] Relevé annuel d'un étudiant (tous les semestres de l'année)
-- [ ] Version imprimable / export PDF du relevé
+- [x] Version imprimable des relevés semestriel et annuel, avec enregistrement en PDF depuis le navigateur
 
 ### 5.5 Classement (`/classement`)
 - [ ] Classement d'une classe pour un semestre et pour l'année, avec `RANK()` SQL (RG17)

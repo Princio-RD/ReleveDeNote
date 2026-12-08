@@ -1204,6 +1204,28 @@ h2 {
 	.table-wrap {
 		break-inside: avoid;
 	}
+
+	.releve-actions,
+	.app-main:has(.releve) > .alert {
+		display: none !important;
+	}
+
+	.releve .table-wrap {
+		overflow: visible;
+		break-inside: auto;
+	}
+
+	.releve table {
+		min-width: 0;
+	}
+
+	.releve thead {
+		display: table-header-group;
+	}
+
+	.releve tr {
+		break-inside: avoid;
+	}
 }
 
 .pagination {

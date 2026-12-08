@@ -1,5 +1,8 @@
 <?php $moyenne = static fn ($valeur): string => $valeur === null ? 'Non calculée' : number_format((float) $valeur, 2, ',', ' ') . ' / 20'; ?>
+<script src="/assets/releve-impression.js" defer></script>
+<article class="releve">
 <h1>Relevé semestriel</h1>
+<p class="releve-actions"><button class="btn" type="button" data-imprimer-releve>Imprimer le relevé</button></p>
 <p><a class="btn btn--ghost" href="/releves/inscriptions/<?= (int) $idInscription ?>/annuel">Relevé annuel</a></p>
 <p><?= e($inscription['nom'] . ' ' . $inscription['prenom']) ?>
     · <?= e($inscription['libelle']) ?>
@@ -8,7 +11,8 @@
 <?php if ($idSemestre === null): ?>
     <p>Aucun semestre pour cette année académique.</p>
 <?php else: ?>
-    <form method="get">
+    <p><strong>Semestre</strong> <?= e($semestres[$idSemestre]['semestre']) ?></p>
+    <form method="get" class="releve-actions">
         <label for="semestre">Semestre</label>
         <select id="semestre" name="semestre">
             <?php foreach ($semestres as $id => $semestre): ?>
@@ -50,3 +54,4 @@
     <?php endif; ?>
 <?php endif; ?>
 <p><a class="btn btn--ghost" href="/inscriptions">Retour aux inscriptions</a></p>
+</article>

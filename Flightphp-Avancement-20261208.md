@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | Princio-RD |
+| ETU 1 (numéro étudiant du membre 1) |  4239 |
+| Membre 2 (user git) | razafindrazakaiavo-pixel |
+| ETU 2 (numéro étudiant du membre 2) | 4384 |
+| Contexte choisi (gargote, papeterie, autre) |  relevee de note |
+| Nom du projet | university |
+| Adresse du dépôt Git | https://github.com/Princio-RD/ReleveDeNote.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 

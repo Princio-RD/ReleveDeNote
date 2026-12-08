@@ -88,3 +88,7 @@ Vérifications sur SQLite : 14 donne « Admis », 8 donne « Ajourné », 10 don
 Relevé annuel individuel consigné le 8 décembre 2026 à 08:13 (heure de Nairobi).
 Depuis le relevé semestriel, l’administrateur ouvre « Relevé annuel ». Le contrôleur charge les semestres de l’année, leurs moyennes et la moyenne annuelle. Chaque semestre renvoie à son relevé détaillé.
 Vérifications sur SQLite : moyennes annuelles de 14,5 et 8,5, liens vers tous les semestres, semestre sans moyenne, année sans semestre, inscription introuvable et accès étudiant refusé.
+
+Impression des relevés consignée le 8 décembre 2026 à 08:16 (heure de Nairobi).
+Le bouton « Imprimer le relevé » ouvre le dialogue d’impression du navigateur, qui permet aussi d’enregistrer en PDF. La feuille d’impression masque les commandes et conserve le semestre sélectionné.
+Vérifications : rendu HTML des deux vues avec les données SQLite et déclenchement de window.print() au clic par simulation JavaScript.
