@@ -218,7 +218,7 @@ Chaque tâche ne dépend de rien d'autre.
 ### 5.5 Classement (`/classement`)
 - [x] Classement d'une classe pour un semestre et pour l'année, avec `RANK()` SQL (RG17)
 - [x] Liste des admis et des ajournés
-- [ ] Export CSV du classement
+- [x] Export CSV du classement
 
 ### 5.6 Espace étudiant (`/mon-espace`, rôle ETUDIANT, lecture seule)
 - [ ] Protéger toutes les routes `/mon-espace/*` avec `Auth::requireRole('ETUDIANT')` (RG23)

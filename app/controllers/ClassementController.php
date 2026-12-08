@@ -36,14 +36,23 @@ final class ClassementController
         }
 
         $query = $this->app->request()->query;
+        $export = $query->format === 'csv';
         $classe = filter_var($query->classe, FILTER_VALIDATE_INT);
         $periode = is_string($query->periode) ? $query->periode : '';
         $selection = isset($classes[$classe], $periodes[$periode]);
         $erreur = !$selection && ($query->classe !== null || $query->periode !== null);
         $resultats = [];
         $decisions = ['Admis' => [], 'Ajournés' => []];
+        if ($export && !$selection) {
+            $this->app->halt(422, 'Choisissez une classe et une période valides.');
+            return;
+        }
         if ($selection) {
             $resultats = (new MoyenneModel($db))->classement($classe, $periodes[$periode]['annee'], $periodes[$periode]['semestre']);
+            if ($export) {
+                $this->exporterCsv($resultats, $classe, $classes[$classe], $periodes[$periode]['libelle']);
+                return;
+            }
             foreach ($resultats as $ligne) {
                 if ($ligne['moyenne'] !== null) {
                     $decisions[$ligne['moyenne'] >= 10 ? 'Admis' : 'Ajournés'][] = $ligne;
@@ -64,5 +73,38 @@ final class ClassementController
             'resultats' => $resultats,
             'decisions' => $decisions,
         ], 'Classement');
+    }
+
+    private function exporterCsv(array $resultats, int $classe, string $libelleClasse, string $periode): void
+    {
+        $flux = fopen('php://temp', 'w+b');
+        fwrite($flux, "\xEF\xBB\xBF");
+        fputcsv($flux, ['Rang', 'Matricule', 'Nom', 'Prénom', 'Moyenne sur 20', 'Classe', 'Période'], ';', '"', '');
+        foreach ($resultats as $ligne) {
+            fputcsv($flux, [
+                $ligne['rang'] ?? '',
+                $this->texteCsv($ligne['matricule']),
+                $this->texteCsv($ligne['nom']),
+                $this->texteCsv($ligne['prenom']),
+                $ligne['moyenne'] === null ? '' : number_format((float) $ligne['moyenne'], 2, ',', ''),
+                $this->texteCsv($libelleClasse),
+                $this->texteCsv($periode),
+            ], ';', '"', '');
+        }
+        rewind($flux);
+        $csv = stream_get_contents($flux);
+        fclose($flux);
+
+        $this->app->response()
+            ->header('Content-Type', 'text/csv; charset=UTF-8')
+            ->header('Content-Disposition', 'attachment; filename="classement-classe-' . $classe . '.csv"')
+            ->header('Cache-Control', 'no-store')
+            ->write($csv);
+    }
+
+    private function texteCsv(string $texte): string
+    {
+        // Empêche les valeurs saisies d’être interprétées comme des formules par le tableur.
+        return preg_match('/^(?:\s*[=+@-]|[\t\r\n])/u', $texte) ? "'" . $texte : $texte;
     }
 }

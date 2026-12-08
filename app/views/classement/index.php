@@ -20,6 +20,11 @@
     </div>
     <button class="btn" type="submit">Afficher le classement</button>
 </form>
+<?php if ($selection): ?>
+    <p><a class="btn btn--ghost" href="/classement?<?= e(http_build_query([
+        'classe' => $classeChoisie, 'periode' => $periodeChoisie, 'format' => 'csv',
+    ])) ?>">Exporter en CSV</a></p>
+<?php endif; ?>
 <?php if ($erreur): ?>
     <p role="alert">Choisissez une classe et une période valides.</p>
 <?php elseif ($selection && $resultats === []): ?>
