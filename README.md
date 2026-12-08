@@ -88,7 +88,7 @@ erDiagram
         INTEGER id_etudiant PK
         TEXT matricule UK
     }
-    CLASSE {
+    CLASSE (Stock){
         INTEGER id_classe PK
         TEXT libelle UK
     }
@@ -149,6 +149,8 @@ erDiagram
 **Moyenne pondérée (calcul du total)** — Les notes et les coefficients servent à calculer les moyennes utilisées dans les relevés et les classements.
 
 **Effectifs par classe (tableau de bord)** — Le graphique compare le nombre d’inscriptions par classe pour l’année sélectionnée.
+
+**Places disponibles dans une classe (stock)** — Proposition à implémenter. Pour chaque année académique, le nombre de places restantes correspond à la capacité maximale de la classe moins le nombre d’étudiants inscrits.
 
 L’intégration doit achever les migrations SQLite, notamment les contraintes liées aux rôles, et vérifier leur exécution sur une base de démonstration.
 

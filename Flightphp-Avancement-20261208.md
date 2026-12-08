@@ -25,7 +25,7 @@
 - [ ] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
 - [x] Les rôles et la protection des routes fonctionnent
 - [x] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [x] La base SQLite de test se recrée à partir des scripts du projet
 - [ ] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** Le client correspond au dossier étudiant. Connexion et déconnexion présentes. Inscription autonome à valider. La base de test utilise `scripts/sqlit-init.sql`, `scripts/sqlite-migration-iavo.sql` et `scripts/seed_iavo.sql`. Compléter les consignes de lancement dans le README.
@@ -186,7 +186,7 @@ ORDER BY c.libelle;
 - [ ] Aucune trace technique affichée à l'utilisateur
 - [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** Test navigateur à réaliser sur les formulaires, filtres et relevés.
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** Les écrans des trois rôles ont été vérifiés avec les données SQLite de test. Chrome en mode sans fenêtre a produit des relevés PDF semestriel et annuel lisibles, avec une page chacun et sans coupe. Les colonnes sont serrées par endroits. Le dialogue interactif d’impression et les essais de retour et de rafraîchissement restent à vérifier.
 
 ---
 
@@ -208,7 +208,7 @@ ORDER BY c.libelle;
 - [ ] `README` à jour (installation, lancement, comptes de démonstration)
 - [ ] `schema.sql` et `seed.sql` à jour
 - [ ] Maquettes et charte ajoutées au dépôt
-- [ ] Note de recherche complète, sources incluses
+- [ ] Note de recherche complète, sources incluses (à joindre à la remise)
 
 **Scénario de démonstration réalisé sans erreur :**
 
@@ -221,7 +221,7 @@ ORDER BY c.libelle;
 - [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [ ] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : https://github.com/Princio-RD/ReleveDeNote/commit/7de4835**
+**Adresse du dernier commit : https://github.com/Princio-RD/ReleveDeNote/commit/5ca01f41da4d753a012065f7e1dbbc5c8f1029b2**
 
 ---
 
@@ -236,7 +236,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-Le calcul des moyennes passait les tests SQLite, mais l’écran Moyennes affichait encore une page d’attente. Le test du rendu de la route a révélé l’écart.
+Le calcul des moyennes passait les tests SQLite, mais l’écran Moyennes affichait encore une page d’attente. Le test du rendu de la route a révélé l’écart. L’écran a été remplacé par une vue qui affiche les moyennes par matière, semestre et année. Les résultats annuels de 14,50/20 et 8,50/20 ont été vérifiés sur SQLite.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
@@ -251,7 +251,7 @@ Une ligne par séance de travail.
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
 | 7 décembre 2026 | Non relevée | Base de test, inscriptions et notes. | Moyennes, relevés et classement. | Intégration de la connexion en cours à cette étape. |
-| 8 décembre 2026 | Non relevée | Moyennes, relevés, classement et vérifications de l’espace étudiant. | Scénario de démonstration, documentation et tests restants. | Équivalences du sujet à valider. |
+| 8 décembre 2026 | Non relevée | Moyennes, relevés, classement CSV, espace étudiant et contrôle du rendu d’impression. | Scénario de démonstration, documentation et tests restants. | Équivalences du sujet à valider. |
 
 ---
 
