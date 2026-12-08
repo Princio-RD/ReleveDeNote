@@ -29,7 +29,7 @@ use flight\net\Router;
  */
 
 /*
- * Toute page, sauf /login et /logout, exige une session (RG21).
+ * L’accueil, /login et /logout sont accessibles sans session.
  * Le filtre s'exécute avant le routage : un visiteur est renvoyé vers /login
  * sans que le contrôleur de la page ne soit appelé.
  */
@@ -37,7 +37,7 @@ $app->before('start', function (): void {
 	$path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 	$path = rtrim($path, '/') ?: '/';
 
-	if (in_array($path, ['/login', '/logout'], true) === true) {
+	if (in_array($path, ['/', '/login', '/logout'], true) === true) {
 		return;
 	}
 

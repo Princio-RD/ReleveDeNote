@@ -7,6 +7,7 @@ namespace app\controllers;
 use app\config\Auth;
 use app\models\StatistiquesModel;
 use app\utils\View;
+use Flight;
 
 /**
  * Tableau de bord administrateur (TODO.md 4.6).
@@ -15,6 +16,19 @@ class DashboardController extends Controller
 {
 	public function index(): void
 	{
+		if (!Auth::check()) {
+			Flight::render('accueil-public');
+			return;
+		}
+		$destination = match (Auth::role()) {
+			'ETUDIANT' => '/mon-espace',
+			'ENSEIGNANT' => '/enseignant/notes/ajouter',
+			default => null,
+		};
+		if ($destination !== null) {
+			Flight::redirect($destination);
+			return;
+		}
 		Auth::requireRole('ADMIN');
 
 		$model = new StatistiquesModel();

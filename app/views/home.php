@@ -7,19 +7,19 @@
 
 <section class="stats" aria-label="Indicateurs de la scolarité">
 	<article class="card stat">
-		<span class="stat__label">Étudiants</span>
+		<span class="stat__label">Étudiants (clients)</span>
 		<span class="stat__value"><?= (int) ($etudiants ?? 0) ?></span>
 	</article>
 	<article class="card stat">
-		<span class="stat__label">Classes</span>
+		<span class="stat__label">Classes (stock)</span>
 		<span class="stat__value"><?= (int) ($classes ?? 0) ?></span>
 	</article>
 	<article class="card stat">
-		<span class="stat__label">Matières</span>
+		<span class="stat__label">Matières (produits)</span>
 		<span class="stat__value"><?= (int) ($matieres ?? 0) ?></span>
 	</article>
 	<article class="card stat">
-		<span class="stat__label">Semestres</span>
+		<span class="stat__label">Semestres (catégories)</span>
 		<span class="stat__value"><?= (int) ($semestres ?? 0) ?></span>
 	</article>
 </section>

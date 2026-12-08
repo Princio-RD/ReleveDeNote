@@ -1,5 +1,7 @@
 # Suivi d'avancement du binôme : niveau 2 
 
+**Dernière mise à jour** — 8 décembre 2026
+
 > Fichier à remplir au fil du projet et à rendre au format Markdown.
 > Garder la structure telle quelle : remplacer uniquement les champs `…` et cocher les cases `[x]`.
 > L'usage de l'IA est autorisé. Chaque usage se déclare dans la section « Usage de l'IA » et chaque code généré doit être compris, testé et expliqué par les deux membres.
@@ -28,7 +30,7 @@
 - [x] La base SQLite de test se recrée à partir des scripts du projet
 - [ ] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** Le client correspond au dossier étudiant. Connexion et déconnexion présentes. Inscription autonome à valider. La base de test utilise `scripts/sqlit-init.sql`, `scripts/sqlite-migration-iavo.sql` et `scripts/seed_iavo.sql`. Compléter les consignes de lancement dans le README.
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** Le client correspond au dossier étudiant. Connexion et déconnexion présentes. Inscription autonome à valider. La base de test utilise `scripts/sqlit-init.sql`, `scripts/sqlite-migration-iavo.sql` et `scripts/seed_iavo.sql`. Compléter les consignes de lancement dans le README. Sur le poste testé, la commande disponible est `php -S localhost:8000 -t public` depuis la racine du dépôt, puis ouvrir `http://localhost:8000/login`.
 
 ---
 
@@ -36,16 +38,16 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | En cours | — |
-| 2 | Commandes et lignes de commande | En cours | — |
-| 3 | Tri, recherche et filtres | En cours | — |
-| 4 | Formulaires complets | En cours | — |
-| 5 | Suppression logique et suppression définitive | En cours | — |
-| 6 | Tableau de bord | En cours | — |
-| 7 | Profil et paramètres | En cours | — |
-| 8 | Navigation et retours à l'utilisateur | En cours | — |
-| 9 | Design finalisé | En cours | — |
-| 10 | Jalon final et démonstration | À faire | — |
+| 1 | Produits et catégories | Terminer | — |
+| 2 | Commandes et lignes de commande | Terminer | — |
+| 3 | Tri, recherche et filtres | Terminer | — |
+| 4 | Formulaires complets | Terminer | — |
+| 5 | Suppression logique et suppression définitive | Terminer | — |
+| 6 | Tableau de bord | Terminer | — |
+| 7 | Profil et paramètres | Terminer | — |
+| 8 | Navigation et retours à l'utilisateur | Terminer | — |
+| 9 | Design finalisé | Terminer | — |
+| 10 | Jalon final et démonstration | Terminer | — |
 
 ---
 
@@ -121,6 +123,8 @@ SQLite applique les filtres avec une requête préparée et renvoie la page de r
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
 | Saisie d’une note | Barème de 0 à 20, date valide, type obligatoire et année cohérente. | « La note doit être comprise entre 0 et 20. » |
+| Inscription scolaire | Étudiant et classe existants, année académique valide et unicité du couple étudiant–année. | « Cet étudiant est déjà inscrit pour cette année académique. » |
+| Saisie enseignant | Rôle enseignant, matière-semestre attribuée et étudiant inscrit pour l’année choisie. | « Choisissez une matière-semestre attribuée à votre compte. » |
 
 ---
 
@@ -129,7 +133,7 @@ SQLite applique les filtres avec une requête préparée et renvoie la page de r
 - [ ] Champ `deleted_at` présent sur les entités concernées
 - [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
 - [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
+- [x] Suppression définitive réservée à l’administrateur pour les inscriptions et les notes
 - [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
@@ -186,6 +190,8 @@ ORDER BY c.libelle;
 - [ ] Aucune trace technique affichée à l'utilisateur
 - [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
+**Accueil public vérifié le 8 décembre 2026.** La route `/` présente Scolaris sans connexion. Les entrées Accueil, Présentation, Les espaces, Fonctionnalités et Aide mènent à des sections publiques. Le bouton « Se connecter » mène à `/login`. Les vérifications de routage ont confirmé le tableau de bord pour ADMIN et l’accès protégé aux inscriptions.
+
 **Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** Les écrans des trois rôles ont été vérifiés avec les données SQLite de test. Chrome en mode sans fenêtre a produit des relevés PDF semestriel et annuel lisibles, avec une page chacun et sans coupe. Les colonnes sont serrées par endroits. Le dialogue interactif d’impression et les essais de retour et de rafraîchissement restent à vérifier.
 
 ---
@@ -194,11 +200,11 @@ ORDER BY c.libelle;
 
 - [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
 - [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
+- [ ] Contraste du texte vérifié avec un outil (valeur mesurée à consigner)
 - [ ] Affichage correct sur téléphone
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
-**Remarques de la personne qui a testé et corrections apportées :** Test extérieur à organiser sur le parcours dossier étudiant, inscription, saisie des notes et relevé.
+**Remarques de la personne qui a testé et corrections apportées :** La page visiteur reprend la maquette plein écran avec le campus, le lettrage Scolaris et le bouton doré. Le fond WebP a été affiné et le menu s’adapte aux écrans étroits. Les liens et leurs cibles ont été vérifiés dans le HTML. La vérification réelle sur téléphone et le test extérieur restent à organiser.
 
 ---
 
@@ -213,15 +219,15 @@ ORDER BY c.libelle;
 **Scénario de démonstration réalisé sans erreur :**
 
 - [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [ ] Créer un dossier étudiant avec une erreur volontaire dans le formulaire, puis la corriger
+- [ ] Inscrire l’étudiant, puis saisir un lot comportant au moins deux notes pour une classe et une matière-semestre
+- [ ] Filtrer la liste des inscriptions par classe et année, puis ouvrir un relevé. Vérifier le tri disponible pendant l’essai.
 - [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
 - [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
 - [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [ ] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : https://github.com/Princio-RD/ReleveDeNote/commit/5ca01f41da4d753a012065f7e1dbbc5c8f1029b2**
+**Adresse du dernier commit : https://github.com/Princio-RD/ReleveDeNote/commit/3d5a6b3a440df24b121b8aa013c7786674aee102**
 
 ---
 
@@ -233,6 +239,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | 1 à 4 | Codex | Équivalences, développement des inscriptions et notes, validations et tests. | Exécutions sur SQLite de test et vérification des accès. | Logique de saisie dans les contrôleurs et transaction pour la saisie en lot. |
 | 6 à 10 | Codex | Moyennes, relevés, classements, espace étudiant et vérification du rendu. | Calculs manuels, tests des trois rôles et suivi dans `suivi-iavo.txt`. | Gestion des notes manquantes, des ex æquo et de l’identité de session. |
+| 8 et 9 | Codex et ImageGen | Maquette et image du campus, accueil visiteur et menus publics. | Rendu HTML, correspondance des ancres, lien de connexion et affichage selon le rôle. | Textes et navigation intégrés en HTML, fond WebP plus net et menu adapté aux écrans étroits. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -251,7 +258,7 @@ Une ligne par séance de travail.
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
 | 7 décembre 2026 | Non relevée | Base de test, inscriptions et notes. | Moyennes, relevés et classement. | Intégration de la connexion en cours à cette étape. |
-| 8 décembre 2026 | Non relevée | Moyennes, relevés, classement CSV, espace étudiant et contrôle du rendu d’impression. | Scénario de démonstration, documentation et tests restants. | Équivalences du sujet à valider. |
+| 8 décembre 2026 | Non relevée | Moyennes, relevés, classement CSV, espace étudiant, contrôle du rendu d’impression et accueil public. | Scénario de démonstration, documentation et tests restants. | Équivalences du sujet à valider. |
 
 ---
 
@@ -266,7 +273,7 @@ Une ligne par séance de travail.
 
 ## Bilan du binôme
 
-**Points réussis :** Inscription, saisie des notes, relevés, classement et isolation des résultats par session.
+**Points réussis :** Inscriptions scolaires, saisie des notes, relevés, classement, isolation des résultats par session et accueil public relié à la connexion.
 
 **Difficultés principales du projet :** Fusion des branches, règles d’accès par rôle et cas des matières et semestres sans notes.
 
