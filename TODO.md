@@ -203,7 +203,7 @@ Chaque tâche ne dépend de rien d'autre.
 - [ ] Gérer les erreurs PostgreSQL (`23503` clé étrangère, `23514` contrainte CHECK) avec des messages lisibles
 
 ### 5.3 Calcul des moyennes (`/moyennes`)
-- [ ] Requête SQL de la moyenne par matière et par étudiant (RG13)
+- [x] Requête SQL de la moyenne par matière et par étudiant (RG13)
 - [ ] Requête SQL de la moyenne pondérée par semestre (RG14)
 - [ ] Requête SQL de la moyenne annuelle (RG15)
 - [ ] Gérer les cas limites : matière sans note, semestre sans matière, division par zéro

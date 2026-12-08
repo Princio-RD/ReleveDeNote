@@ -53,3 +53,8 @@ Formulaire enseignant consigné le 7 décembre 2026 à 21:55 (heure de Nairobi).
 La page /enseignant/notes/ajouter permet une seule note par envoi. Le contrôleur lit l’identifiant du compte dans la session et affiche les matières-semestres attribuées ainsi que les inscriptions des années correspondantes. Il réutilise les validations de création et l’écriture SQLite vérifie l’affectation.
 Vérifications sur une base de test : ajout autorisé, matière non attribuée refusée même avec un formulaire modifié, année incohérente et données invalides refusées. La liste administrative reste inaccessible à l’enseignant.
 
+
+Étape 4 — Calcul des moyennes
+Moyenne par matière consignée le 8 décembre 2026 à 07:12 (heure de Nairobi).
+MoyenneModel calcule la moyenne arithmétique des notes pour chaque matière-semestre de l’année de l’inscription. Une matière sans note renvoie NULL. La pondération par type d’évaluation reste à valider.
+Vérifications SQLite : moyennes de 15 et 8, matière sans note, note de 0 et inscription absente.
