@@ -40,4 +40,22 @@
             </tbody>
         </table>
     </div>
+    <?php foreach ($decisions as $titre => $etudiants): ?>
+        <section>
+            <h2><?= e($titre) ?> (<?= count($etudiants) ?>)</h2>
+            <?php if ($etudiants === []): ?>
+                <p>Aucun étudiant dans cette liste.</p>
+            <?php else: ?>
+                <ul>
+                    <?php foreach ($etudiants as $etudiant): ?>
+                        <li><?= e($etudiant['matricule'] . ' · ' . $etudiant['nom'] . ' ' . $etudiant['prenom']) ?>
+                            · <?= e(number_format((float) $etudiant['moyenne'], 2, ',', ' ')) ?> / 20</li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </section>
+    <?php endforeach; ?>
+    <?php if (count($resultats) > count($decisions['Admis']) + count($decisions['Ajournés'])): ?>
+        <p>Les étudiants dont la moyenne est non calculée sont en attente de décision.</p>
+    <?php endif; ?>
 <?php endif; ?>

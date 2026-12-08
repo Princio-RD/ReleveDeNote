@@ -217,7 +217,7 @@ Chaque tâche ne dépend de rien d'autre.
 
 ### 5.5 Classement (`/classement`)
 - [x] Classement d'une classe pour un semestre et pour l'année, avec `RANK()` SQL (RG17)
-- [ ] Liste des admis et des ajournés
+- [x] Liste des admis et des ajournés
 - [ ] Export CSV du classement
 
 ### 5.6 Espace étudiant (`/mon-espace`, rôle ETUDIANT, lecture seule)

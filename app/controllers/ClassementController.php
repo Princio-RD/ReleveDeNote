@@ -41,8 +41,14 @@ final class ClassementController
         $selection = isset($classes[$classe], $periodes[$periode]);
         $erreur = !$selection && ($query->classe !== null || $query->periode !== null);
         $resultats = [];
+        $decisions = ['Admis' => [], 'Ajournés' => []];
         if ($selection) {
             $resultats = (new MoyenneModel($db))->classement($classe, $periodes[$periode]['annee'], $periodes[$periode]['semestre']);
+            foreach ($resultats as $ligne) {
+                if ($ligne['moyenne'] !== null) {
+                    $decisions[$ligne['moyenne'] >= 10 ? 'Admis' : 'Ajournés'][] = $ligne;
+                }
+            }
         }
         if ($erreur) {
             $this->app->response()->status(422);
@@ -56,6 +62,7 @@ final class ClassementController
             'selection' => $selection,
             'erreur' => $erreur,
             'resultats' => $resultats,
+            'decisions' => $decisions,
         ], 'Classement');
     }
 }

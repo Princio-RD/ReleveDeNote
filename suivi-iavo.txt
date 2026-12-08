@@ -96,3 +96,7 @@ Vérifications : rendu HTML des deux vues avec les données SQLite et déclenche
 Classement par classe et période consigné le 8 décembre 2026 à 08:20 (heure de Nairobi).
 Le contrôleur valide la classe et la période choisies. Le modèle réutilise les calculs de moyennes et classe par moyenne décroissante avant arrondi. Les ex æquo partagent un rang, et les étudiants sans moyenne apparaissent sans rang.
 Vérifications SQLite : résultats annuels de 14,5 et 8,5, résultats du deuxième semestre de 15 et 9, ex æquo aux rangs 1, 1 et 3, absence de moyenne et isolation des classes et années. La route administrateur affiche le formulaire.
+
+Listes des admis et des ajournés consignées le 8 décembre 2026 à 08:30 (heure de Nairobi).
+Le contrôleur applique RG16 à la moyenne brute de la période choisie. À partir de 10, l’étudiant figure parmi les admis. En dessous, il figure parmi les ajournés. Sans moyenne, la décision reste en attente.
+Vérifications sur SQLite : listes correctes pour S1, S2 et l’année, résultat de 10 classé admis, étudiant sans moyenne absent des deux listes et accès étudiant refusé.
