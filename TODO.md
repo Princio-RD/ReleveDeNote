@@ -206,8 +206,8 @@ Chaque tâche ne dépend de rien d'autre.
 - [x] Requête SQL de la moyenne par matière et par étudiant (RG13)
 - [x] Requête SQL de la moyenne pondérée par semestre (RG14)
 - [x] Requête SQL de la moyenne annuelle (RG15)
-- [ ] Gérer les cas limites : matière sans note, semestre sans matière, division par zéro
-- [ ] Tests : vérifier les résultats à la main sur 2 ou 3 étudiants du jeu de données
+- [x] Gérer les cas limites : matière sans note, semestre sans matière, division par zéro
+- [x] Tests : vérifier les résultats à la main sur 2 ou 3 étudiants du jeu de données
 
 ### 5.4 Résultats et relevé de notes (`/releves`)
 - [ ] Relevé individuel : notes par matière, coefficients, moyenne de chaque matière, moyenne du semestre

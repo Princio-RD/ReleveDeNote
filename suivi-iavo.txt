@@ -66,3 +66,13 @@ Vérifications sur SQLite : moyennes de 14 et 15 pour la première inscription, 
 Moyenne annuelle consignée le 8 décembre 2026 à 07:31 (heure de Nairobi).
 Le modèle calcule la moyenne des moyennes semestrielles disponibles, sans arrondi intermédiaire. Sans moyenne semestrielle, le résultat est NULL.
 Vérifications sur SQLite : moyennes annuelles de 14,5 et 8,5 pour les deux inscriptions de démonstration, semestre manquant, moyenne de 0 et absence de résultat.
+
+Cas limites des moyennes vérifiés le 8 décembre 2026 à 07:33 (heure de Nairobi).
+Une matière sans note renvoie NULL et son coefficient est exclu du calcul semestriel. Un semestre sans matière renvoie NULL. Si la somme des coefficients vaut zéro, NULLIF évite la division et la moyenne renvoie NULL.
+Les trois cas ont été vérifiés sur une base SQLite en mémoire. Les coefficients ont été forcés à zéro uniquement sur cette base pour exercer le garde-fou.
+
+Vérification finale des moyennes consignée le 8 décembre 2026 à 08:01 (heure de Nairobi).
+Base SQLite en mémoire chargée avec seed_iavo.sql pour l’année 2026-2027. Coefficients : 2 pour Développement web, 1 pour Bases de données.
+- Mia Rakoto (IAVO001) — Matières S1 : (14 + 16) / 2 = 15 en Web, 12 en Bases de données. Matières S2 : 16 en Web, 13 en Bases de données. Semestres : (15 × 2 + 12) / 3 = 14 et (16 × 2 + 13) / 3 = 15. Année : (14 + 15) / 2 = 14,5.
+- Tiana Rabe (IAVO002) — Matières S1 : 8 en Web et 8 en Bases de données. Matières S2 : 10 en Web et 7 en Bases de données. Semestres : (8 × 2 + 8) / 3 = 8 et (10 × 2 + 7) / 3 = 9. Année : (8 + 9) / 2 = 8,5.
+Les huit moyennes de matière, les quatre moyennes de semestre et les deux moyennes annuelles correspondent aux résultats du modèle.
