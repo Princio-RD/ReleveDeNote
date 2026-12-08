@@ -221,14 +221,14 @@ Chaque tâche ne dépend de rien d'autre.
 - [x] Export CSV du classement
 
 ### 5.6 Espace étudiant (`/mon-espace`, rôle ETUDIANT, lecture seule)
-- [ ] Protéger toutes les routes `/mon-espace/*` avec `Auth::requireRole('ETUDIANT')` (RG23)
+- [x] Protéger toutes les routes `/mon-espace/*` avec `Auth::requireRole('ETUDIANT')` (RG23)
 - [x] Accueil `/mon-espace` : nom, classe, année académique, dernière moyenne
 - [x] `/mon-espace/notes` : ses notes par semestre et par matière, avec date et type d'évaluation
 - [x] `/mon-espace/releve` : son relevé, en réutilisant les requêtes du 5.4 avec l'`id_etudiant` pris dans la **session** (RG24)
 - [x] `/mon-espace/rang` : son rang et le nombre d'étudiants de sa classe, sans les noms ni les notes des autres (RG26)
-- [ ] Aucune action de création, modification ou suppression dans ces pages (RG23)
-- [ ] Étudiant sans inscription ou sans note : afficher un message clair, pas une page vide
-- [ ] Test d'accès croisé : l'étudiant A essaie `/releves/<id de B>` et les routes admin, il doit obtenir **403** (RG24, RG25)
+- [x] Aucune action de création, modification ou suppression dans ces pages (RG23)
+- [x] Étudiant sans inscription ou sans note : afficher un message clair, pas une page vide
+- [x] Test d'accès croisé : l'étudiant A essaie `/releves/<id de B>` et les routes admin, il doit obtenir **403** (RG24, RG25)
 
 ### 5.7 Finitions Iavo
 - [ ] Étendre `seed_iavo.sql` avec assez de notes pour tester tous les calculs
