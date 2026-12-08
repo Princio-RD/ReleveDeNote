@@ -108,3 +108,7 @@ Vérifications sur SQLite : exports semestriel et annuel relus par un parseur CS
 Accueil et notes de l’étudiant vérifiés le 8 décembre 2026 à 08:37 (heure de Nairobi).
 L’accueil affiche la moyenne annuelle de l’inscription la plus récente. La liste des notes utilise l’identifiant étudiant de la session et permet de filtrer par semestre et matière.
 Vérifications sur SQLite : moyennes de 14,5 et 8,5, deux comptes isolés même avec un identifiant ajouté à l’URL, filtre avec date et type d’évaluation, état sans inscription ou sans note et accès refusé aux rôles administrateur et enseignant sur les routes testées.
+
+Relevé personnel étudiant consigné le 8 décembre 2026 à 08:41 (heure de Nairobi).
+Le contrôleur identifie l’étudiant par la session, limite les années à ses inscriptions et réutilise le relevé semestriel en lecture seule.
+Vérifications SQLite : deux étudiants isolés malgré des identifiants ajoutés à l’URL, année étrangère et semestre inconnu refusés, affichage sans inscription ni semestre, accès administrateur au relevé personnel refusé et relevé administratif toujours disponible pour ADMIN.

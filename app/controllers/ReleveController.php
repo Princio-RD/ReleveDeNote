@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\config\Auth;
+use app\models\EtudiantModel;
 use app\models\InscriptionModel;
 use app\models\MoyenneModel;
 use app\models\NoteModel;
@@ -33,6 +34,43 @@ final class ReleveController
             return;
         }
 
+        $this->afficherSemestre($db, $id, $inscription);
+    }
+
+    public function personnel(): void
+    {
+        Auth::requireRole('ETUDIANT');
+        $idEtudiant = Auth::idEtudiant();
+        if ($idEtudiant === null || $idEtudiant < 1) {
+            Auth::forbidden();
+            return;
+        }
+
+        $inscriptions = array_column((new EtudiantModel())->inscriptions($idEtudiant), null, 'anne_academique');
+        if ($inscriptions === []) {
+            View::page('releves/sans-inscription', [], 'Mon relevé');
+            return;
+        }
+
+        $annee = $this->app->request()->query->annee ?? array_key_first($inscriptions);
+        if (!is_string($annee) || !isset($inscriptions[$annee])) {
+            $this->app->notFound();
+            return;
+        }
+
+        $id = (int) $inscriptions[$annee]['id_inscription'];
+        $db = new PDO($this->dsn);
+        $inscription = (new InscriptionModel($db))->trouver($id);
+        if ($inscription === null || (int) $inscription['id_etudiant'] !== $idEtudiant) {
+            $this->app->notFound();
+            return;
+        }
+
+        $this->afficherSemestre($db, $id, $inscription, array_keys($inscriptions));
+    }
+
+    private function afficherSemestre(PDO $db, int $id, array $inscription, array $anneesPersonnelles = []): void
+    {
         $moyennes = new MoyenneModel($db);
         $semestres = array_column($moyennes->parSemestre($id), null, 'id_semestre');
         $choix = $this->app->request()->query->semestre;
@@ -64,7 +102,8 @@ final class ReleveController
             'matieres' => $matieres,
             'decision' => $decision,
             'idInscription' => $id,
-        ], 'Relevé semestriel');
+            'anneesPersonnelles' => $anneesPersonnelles,
+        ], $anneesPersonnelles === [] ? 'Relevé semestriel' : 'Mon relevé');
     }
 
     public function annuel(string $identifiant): void

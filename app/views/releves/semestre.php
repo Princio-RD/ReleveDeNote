@@ -1,9 +1,21 @@
 <?php $moyenne = static fn ($valeur): string => $valeur === null ? 'Non calculée' : number_format((float) $valeur, 2, ',', ' ') . ' / 20'; ?>
 <script src="/assets/releve-impression.js" defer></script>
 <article class="releve">
-<h1>Relevé semestriel</h1>
+<h1><?= $anneesPersonnelles === [] ? 'Relevé semestriel' : 'Mon relevé semestriel' ?></h1>
 <p class="releve-actions"><button class="btn" type="button" data-imprimer-releve>Imprimer le relevé</button></p>
+<?php if ($anneesPersonnelles === []): ?>
 <p><a class="btn btn--ghost" href="/releves/inscriptions/<?= (int) $idInscription ?>/annuel">Relevé annuel</a></p>
+<?php else: ?>
+    <form method="get" class="releve-actions">
+        <label for="annee">Année académique</label>
+        <select id="annee" name="annee">
+            <?php foreach ($anneesPersonnelles as $annee): ?>
+                <option value="<?= e($annee) ?>"<?= $annee === $inscription['anne_academique'] ? ' selected' : '' ?>><?= e($annee) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <button class="btn" type="submit">Choisir l’année</button>
+    </form>
+<?php endif; ?>
 <p><?= e($inscription['nom'] . ' ' . $inscription['prenom']) ?>
     · <?= e($inscription['libelle']) ?>
     · <?= e($inscription['anne_academique']) ?></p>
@@ -13,6 +25,9 @@
 <?php else: ?>
     <p><strong>Semestre</strong> <?= e($semestres[$idSemestre]['semestre']) ?></p>
     <form method="get" class="releve-actions">
+        <?php if ($anneesPersonnelles !== []): ?>
+            <input type="hidden" name="annee" value="<?= e($inscription['anne_academique']) ?>">
+        <?php endif; ?>
         <label for="semestre">Semestre</label>
         <select id="semestre" name="semestre">
             <?php foreach ($semestres as $id => $semestre): ?>
@@ -53,5 +68,9 @@
         </div>
     <?php endif; ?>
 <?php endif; ?>
-<p><a class="btn btn--ghost" href="/inscriptions">Retour aux inscriptions</a></p>
+<?php if ($anneesPersonnelles === []): ?>
+    <p><a class="btn btn--ghost" href="/inscriptions">Retour aux inscriptions</a></p>
+<?php else: ?>
+    <p><a class="btn btn--ghost" href="/mon-espace">Retour à mon espace</a></p>
+<?php endif; ?>
 </article>

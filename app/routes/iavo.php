@@ -35,5 +35,6 @@ $releves = new ReleveController($app, $dsn);
 $router->get('/releves', [$releves, 'index']);
 $router->get('/releves/inscriptions/@id:[1-9][0-9]*', [$releves, 'semestre']);
 $router->get('/releves/inscriptions/@id:[1-9][0-9]*/annuel', [$releves, 'annuel']);
+$router->get('/mon-espace/releve', [$releves, 'personnel']);
 
 $router->get('/classement', [new ClassementController($app, $dsn), 'index']);
