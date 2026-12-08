@@ -14,6 +14,41 @@
  **********************************************/
 
 /**********************************************
+ *        Chargement du fichier .env          *
+ **********************************************/
+// Lit le .env de la racine du projet et remplit $_ENV / $_SERVER / getenv().
+// Format accepté : CLE=valeur, lignes vides et commentaires (#) ignorés.
+$envFile = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . '.env';
+
+if (is_file($envFile) === true) {
+	foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+		$line = trim($line);
+
+		if ($line === '' || $line[0] === '#' || strpos($line, '=') === false) {
+			continue;
+		}
+
+		[$cle, $valeur] = explode('=', $line, 2);
+		$cle = trim($cle);
+		$valeur = trim($valeur);
+
+		// Retire les guillemets simples ou doubles encadrant la valeur
+		$longueur = strlen($valeur);
+		if ($longueur >= 2 && ($valeur[0] === '"' || $valeur[0] === "'") && $valeur[$longueur - 1] === $valeur[0]) {
+			$valeur = substr($valeur, 1, -1);
+		}
+
+		if ($cle === '' || array_key_exists($cle, $_ENV) === true) {
+			continue;
+		}
+
+		$_ENV[$cle] = $valeur;
+		$_SERVER[$cle] = $valeur;
+		putenv($cle . '=' . $valeur);
+	}
+}
+
+/**********************************************
  *         Application Environment            *
  **********************************************/
 // Set your timezone (e.g., 'America/New_York', 'UTC')
@@ -73,7 +108,7 @@ return [
 		// 'password' => 'your_password',  // Database password (never commit real passwords)
 
 		// SQLite Example:
-		// 'file_path' => __DIR__ . $ds . '..' . $ds . 'database.sqlite', // Path to SQLite file
+		'file_path' => dirname(__DIR__, 2) . '/data/relevenote.db',
 	],
 
 	// Google OAuth Credentials

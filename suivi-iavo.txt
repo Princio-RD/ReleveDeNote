@@ -1,0 +1,126 @@
+Étape 1 — Préparation de la base de test
+Terminée le 7 décembre 2026 à 19:23 .
+
+Depuis la racine du projet, charger les scripts dans une nouvelle base de test.
+
+sqlite3 -bail iavo-test.db ".read scripts/sqlit-init.sql" ".read scripts/sqlite-migration-iavo.sql" ".read scripts/seed_iavo.sql"
+
+Comptes de test
+- Administrateur — iavo_admin
+- Étudiants — iavo_etudiant1 et iavo_etudiant2
+- Enseignant — iavo_enseignant
+- Mot de passe commun — Iavo-Test-2026!
+
+Vérification sur une base SQLite en mémoire. Les scripts ont chargé les quatre comptes et les neuf notes. Le contrôle des clés étrangères n’a relevé aucune erreur et PHP a validé les quatre hachages de mot de passe.
+
+Étape 2 — Gestion des inscriptions
+Création consignée le 7 décembre 2026 à 19:45 .
+
+Depuis la liste des inscriptions, l’administrateur peut ouvrir « Nouvelle inscription », puis choisir un étudiant, une classe et une année académique. La validation se fait dans InscriptionController. SQLite empêche les doubles inscriptions pour le même étudiant et la même année, y compris dans deux classes différentes.
+
+Vérifications sur une base SQLite de test : création réussie, doublon refusé et référence à un étudiant inexistant rejetée.
+
+Modification consignée le 7 décembre 2026 à 19:50 (heure de Nairobi).
+Depuis la liste, le bouton « Modifier » ouvre un formulaire prérempli pour l’administrateur. Le contrôleur valide la saisie et affiche un message lorsque le couple étudiant et année appartient déjà à une autre inscription.
+Vérifications : ouverture du formulaire, modification réussie, sauvegarde sans changement, refus du doublon et détection d’un identifiant absent.
+
+Suppression consignée le 7 décembre 2026 à 19:58 (heure de Nairobi).
+Depuis la liste, « Supprimer » affiche l’étudiant, la classe et l’année avant confirmation. Le contrôleur réserve la suppression aux administrateurs et affiche un message quand la clé étrangère SQLite bloque une inscription qui possède des notes.
+Vérifications : affichage de la confirmation, suppression d’une inscription sans note, refus pour une inscription avec notes et conservation des notes.
+
+Étape 3 — Notes côté administrateur
+Liste des notes consignée le 7 décembre 2026 à 20:18 (heure de Nairobi).
+La page /notes affiche les notes et les données associées, de l’évaluation la plus récente à la plus ancienne. NoteController vérifie le rôle ADMIN et NoteModel charge les données SQLite.
+Vérifications : affichage avec une session administrateur, refus pour un étudiant, liste vide et ordre des neuf notes de démonstration.
+
+Création d’une note consignée le 7 décembre 2026 à 21:02 (heure de Nairobi).
+Depuis /notes, l’administrateur peut ouvrir « Ajouter une note ». Le contrôleur vérifie le barème de 0 à 20, la date et le type d’évaluation. L’écriture SQLite exige une inscription et une matière-semestre de la même année académique.
+Vérifications sur une base de test : notes 0, 20 et 15,5 acceptées. Note hors barème, date impossible, type vide, année différente, inscription inexistante et jeton invalide refusés. Accès enseignant refusé.
+
+Modification d’une note consignée le 7 décembre 2026 à 21:26 (heure de Nairobi).
+Le lien « Modifier » ouvre un formulaire prérempli. NoteController réutilise les validations de création. SQLite vérifie la correspondance de l’année académique lors de la mise à jour.
+Vérifications sur une base de test : préremplissage, modification et sauvegarde identique réussies. Saisies invalides, accès enseignant et note inexistante refusés. La création reste fonctionnelle.
+
+Suppression d’une note consignée le 7 décembre 2026 à 21:32 (heure de Nairobi).
+Le lien « Supprimer » affiche l’étudiant, la matière-semestre et l’évaluation avant confirmation. Le contrôleur réserve la suppression à l’administrateur et vérifie le jeton du formulaire.
+Vérifications sur une base SQLite de test : l’écran de confirmation conserve la note, l’envoi confirmé supprime uniquement la note ciblée, et les requêtes avec un rôle non autorisé, un jeton invalide ou une note inexistante sont refusées.
+
+Saisie en lot consignée le 7 décembre 2026 à 21:42 (heure de Nairobi).
+Depuis /notes/lot, l’administrateur choisit une classe et une matière-semestre. Le contrôleur affiche les inscriptions de l’année correspondante, vérifie les notes et applique la date et le type communs. Les cases vides sont ignorées et le lot est enregistré dans une seule transaction.
+Vérifications sur une base SQLite de test : saisie multiple, note 0, note décimale, ligne vide et création individuelle validées. Lot invalide, inscription hors sélection, date ou type invalide, mauvais rôle et jeton invalide refusés. Un échec à la deuxième insertion annule aussi la première.
+
+Formulaire enseignant consigné le 7 décembre 2026 à 21:55 (heure de Nairobi).
+La page /enseignant/notes/ajouter permet une seule note par envoi. Le contrôleur lit l’identifiant du compte dans la session et affiche les matières-semestres attribuées ainsi que les inscriptions des années correspondantes. Il réutilise les validations de création et l’écriture SQLite vérifie l’affectation.
+Vérifications sur une base de test : ajout autorisé, matière non attribuée refusée même avec un formulaire modifié, année incohérente et données invalides refusées. La liste administrative reste inaccessible à l’enseignant.
+
+
+Étape 4 — Calcul des moyennes
+Moyenne par matière consignée le 8 décembre 2026 à 07:12 (heure de Nairobi).
+MoyenneModel calcule la moyenne arithmétique des notes pour chaque matière-semestre de l’année de l’inscription. Une matière sans note renvoie NULL. La pondération par type d’évaluation reste à valider.
+Vérifications SQLite : moyennes de 15 et 8, matière sans note, note de 0 et inscription absente.
+
+Moyenne pondérée par semestre consignée le 8 décembre 2026 à 07:30 (heure de Nairobi).
+Le modèle multiplie chaque moyenne de matière par son coefficient et divise par la somme des coefficients des matières notées. Un semestre sans note renvoie NULL. Le traitement des matières sans note reste à valider avec l’équipe.
+Vérifications sur SQLite : moyennes de 14 et 15 pour la première inscription, moyenne de 8 pour la deuxième, note de 0, matière sans note, semestre vide et inscription absente.
+
+Moyenne annuelle consignée le 8 décembre 2026 à 07:31 (heure de Nairobi).
+Le modèle calcule la moyenne des moyennes semestrielles disponibles, sans arrondi intermédiaire. Sans moyenne semestrielle, le résultat est NULL.
+Vérifications sur SQLite : moyennes annuelles de 14,5 et 8,5 pour les deux inscriptions de démonstration, semestre manquant, moyenne de 0 et absence de résultat.
+
+Cas limites des moyennes vérifiés le 8 décembre 2026 à 07:33 (heure de Nairobi).
+Une matière sans note renvoie NULL et son coefficient est exclu du calcul semestriel. Un semestre sans matière renvoie NULL. Si la somme des coefficients vaut zéro, NULLIF évite la division et la moyenne renvoie NULL.
+Les trois cas ont été vérifiés sur une base SQLite en mémoire. Les coefficients ont été forcés à zéro uniquement sur cette base pour exercer le garde-fou.
+
+Vérification finale des moyennes consignée le 8 décembre 2026 à 08:01 (heure de Nairobi).
+Base SQLite en mémoire chargée avec seed_iavo.sql pour l’année 2026-2027. Coefficients : 2 pour Développement web, 1 pour Bases de données.
+- Mia Rakoto (IAVO001) — Matières S1 : (14 + 16) / 2 = 15 en Web, 12 en Bases de données. Matières S2 : 16 en Web, 13 en Bases de données. Semestres : (15 × 2 + 12) / 3 = 14 et (16 × 2 + 13) / 3 = 15. Année : (14 + 15) / 2 = 14,5.
+- Tiana Rabe (IAVO002) — Matières S1 : 8 en Web et 8 en Bases de données. Matières S2 : 10 en Web et 7 en Bases de données. Semestres : (8 × 2 + 8) / 3 = 8 et (10 × 2 + 7) / 3 = 9. Année : (8 + 9) / 2 = 8,5.
+Les huit moyennes de matière, les quatre moyennes de semestre et les deux moyennes annuelles correspondent aux résultats du modèle.
+
+Relevé semestriel individuel consigné le 8 décembre 2026 à 08:05 (heure de Nairobi).
+Depuis les inscriptions, l’administrateur ouvre « Relevé » et choisit le semestre. Le contrôleur regroupe les évaluations par matière et réutilise les moyennes du modèle.
+Vérifications sur SQLite avec seed_iavo.sql : notes et coefficients affichés sur quatre relevés, moyennes semestrielles de 14 et 15 pour IAVO001 et de 8 et 9 pour IAVO002. Matière sans note, semestre vide, inscription ou semestre introuvable et accès étudiant refusé vérifiés.
+
+Décision du relevé semestriel consignée le 8 décembre 2026 à 08:08 (heure de Nairobi).
+Le contrôleur applique RG16 à la moyenne semestrielle avant arrondi : « Admis » à partir de 10, « Ajourné » en dessous et « En attente » si la moyenne est absente.
+Vérifications sur SQLite : 14 donne « Admis », 8 donne « Ajourné », 10 donne « Admis » et une moyenne absente donne « En attente ».
+
+Relevé annuel individuel consigné le 8 décembre 2026 à 08:13 (heure de Nairobi).
+Depuis le relevé semestriel, l’administrateur ouvre « Relevé annuel ». Le contrôleur charge les semestres de l’année, leurs moyennes et la moyenne annuelle. Chaque semestre renvoie à son relevé détaillé.
+Vérifications sur SQLite : moyennes annuelles de 14,5 et 8,5, liens vers tous les semestres, semestre sans moyenne, année sans semestre, inscription introuvable et accès étudiant refusé.
+
+Impression des relevés consignée le 8 décembre 2026 à 08:16 (heure de Nairobi).
+Le bouton « Imprimer le relevé » ouvre le dialogue d’impression du navigateur, qui permet aussi d’enregistrer en PDF. La feuille d’impression masque les commandes et conserve le semestre sélectionné.
+Vérifications : rendu HTML des deux vues avec les données SQLite et déclenchement de window.print() au clic par simulation JavaScript.
+
+Classement par classe et période consigné le 8 décembre 2026 à 08:20 (heure de Nairobi).
+Le contrôleur valide la classe et la période choisies. Le modèle réutilise les calculs de moyennes et classe par moyenne décroissante avant arrondi. Les ex æquo partagent un rang, et les étudiants sans moyenne apparaissent sans rang.
+Vérifications SQLite : résultats annuels de 14,5 et 8,5, résultats du deuxième semestre de 15 et 9, ex æquo aux rangs 1, 1 et 3, absence de moyenne et isolation des classes et années. La route administrateur affiche le formulaire.
+
+Listes des admis et des ajournés consignées le 8 décembre 2026 à 08:30 (heure de Nairobi).
+Le contrôleur applique RG16 à la moyenne brute de la période choisie. À partir de 10, l’étudiant figure parmi les admis. En dessous, il figure parmi les ajournés. Sans moyenne, la décision reste en attente.
+Vérifications sur SQLite : listes correctes pour S1, S2 et l’année, résultat de 10 classé admis, étudiant sans moyenne absent des deux listes et accès étudiant refusé.
+
+Export CSV du classement consigné le 8 décembre 2026 à 08:33 (heure de Nairobi).
+Le contrôleur exporte la classe et la période sélectionnées en CSV UTF-8 à séparateur point-virgule. Le fichier reprend les rangs SQL et laisse le rang vide quand la moyenne manque.
+Vérifications sur SQLite : exports semestriel et annuel relus par un parseur CSV, rangs ex æquo 1, 1 et 3 conservés, rang absent sans moyenne, filtre invalide et accès étudiant refusés.
+
+Accueil et notes de l’étudiant vérifiés le 8 décembre 2026 à 08:37 (heure de Nairobi).
+L’accueil affiche la moyenne annuelle de l’inscription la plus récente. La liste des notes utilise l’identifiant étudiant de la session et permet de filtrer par semestre et matière.
+Vérifications sur SQLite : moyennes de 14,5 et 8,5, deux comptes isolés même avec un identifiant ajouté à l’URL, filtre avec date et type d’évaluation, état sans inscription ou sans note et accès refusé aux rôles administrateur et enseignant sur les routes testées.
+
+Relevé personnel étudiant consigné le 8 décembre 2026 à 08:41 (heure de Nairobi).
+Le contrôleur identifie l’étudiant par la session, limite les années à ses inscriptions et réutilise le relevé semestriel en lecture seule.
+Vérifications SQLite : deux étudiants isolés malgré des identifiants ajoutés à l’URL, année étrangère et semestre inconnu refusés, affichage sans inscription ni semestre, accès administrateur au relevé personnel refusé et relevé administratif toujours disponible pour ADMIN.
+
+Rang personnel étudiant consigné le 8 décembre 2026 à 08:45 (heure de Nairobi).
+Le contrôleur utilise l’identifiant étudiant de la session et ses inscriptions. Le classement SQL renvoie uniquement son rang annuel ou semestriel et l’effectif de la classe pour l’année, y compris les inscrits sans moyenne.
+Vérifications SQLite : rangs 1 et 2 pour deux inscrits, ex æquo aux rangs 1, 1 et 3, effectif de 4 avec un étudiant non classé, absence d’inscription, période invalide et accès par un autre rôle refusés. Le classement administrateur reste disponible.
+
+Vérification finale de l’espace étudiant consignée le 8 décembre 2026 à 08:48 (heure de Nairobi).
+Les quatre routes (accueil, notes, relevé et rang) ont été testées sur une base SQLite temporaire. Les deux étudiants de démonstration restent isolés malgré des identifiants étrangers dans l’URL. L’administrateur et l’enseignant reçoivent 403, et le visiteur est redirigé vers la connexion.
+Les requêtes POST, PUT, PATCH et DELETE sont rejetées sur les quatre pages. La comparaison de la base avant et après les requêtes ne montre aucune modification. Les dossiers sans inscription et sans note affichent un message. Les tentatives d’accès aux relevés administratifs de l’autre étudiant, aux inscriptions, aux notes et au classement reçoivent 403.
+
+Vérification du rendu d’impression consignée le 8 décembre 2026 à 09:16 (heure de Nairobi).
+Le moteur d’impression de Chrome en mode sans fenêtre a produit un PDF par relevé à partir des vues et des données SQLite de démonstration. Inspection visuelle : une page par relevé, aucune coupure, menus, boutons et liens d’action masqués.
+Semestriel : S1, notes, coefficients, moyenne de 14/20 et décision Admis visibles. Annuel : S1 à 14/20, S2 à 15/20 et moyenne annuelle de 14,50/20 visibles. Les colonnes restent serrées par endroits. Le dialogue d’impression interactif n’a pas été testé.

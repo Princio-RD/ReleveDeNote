@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS inscription (
     id_etudiant INTEGER NOT NULL,
     id_classe INTEGER NOT NULL,
     anne_academique TEXT NOT NULL,
+    statut TEXT NOT NULL DEFAULT 'validee' CHECK (statut IN ('brouillon', 'validee', 'cloturee', 'annulee')),
 
     FOREIGN KEY (id_classe)
         REFERENCES classe(id_classe),
@@ -37,7 +38,8 @@ CREATE TABLE IF NOT EXISTS inscription (
 CREATE TABLE IF NOT EXISTS semestre (
     id_semestre INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT NOT NULL,
-    annee_academique TEXT NOT NULL
+    annee_academique TEXT NOT NULL,
+    UNIQUE (libelle, annee_academique)
 );
 
 CREATE TABLE IF NOT EXISTS matiere_semestre (
@@ -62,6 +64,8 @@ CREATE TABLE IF NOT EXISTS note (
     note DECIMAL(10,2) NOT NULL CHECK (note >= 0 AND note <= 20),
     date_evaluation DATE NOT NULL,
     type_evaluation TEXT NOT NULL,
+    deleted_at TEXT,
+    coefficient_saisi REAL CHECK (coefficient_saisi > 0),
 
     FOREIGN KEY (id_inscription)
         REFERENCES inscription(id_inscription),

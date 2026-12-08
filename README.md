@@ -4,6 +4,24 @@
 **Équipe** — Princio et Iavo  
 **Statut** — Version de travail soumise à validation
 
+### Lancement local
+
+Installer PHP 8.1 ou supérieur avec PDO SQLite et Mbstring, Composer et l’utilitaire `sqlite3`. À la racine du dépôt, exécuter `composer install`. Si `app/config/config.php` est absent, copier `app/config/config_sample.php` vers ce chemin.
+
+Préparer une base de démonstration neuve et lancer le serveur. Exemple PowerShell depuis la racine du dépôt.
+
+```powershell
+sqlite3 -bail data/demo-scolaris.db ".read scripts/sqlit-init.sql" ".read scripts/sqlite-migration-iavo.sql" ".read scripts/seed_iavo.sql"
+$env:DB_PATH = 'data/demo-scolaris.db'
+php -S localhost:8000 -t public
+```
+
+Ouvrir [Scolaris](http://localhost:8000). Les comptes fictifs sont `iavo_admin`, `iavo_enseignant`, `iavo_etudiant1` et `iavo_etudiant2`. Leur mot de passe commun figure dans [le journal de test](suivi-iavo.txt). Pour retrouver la base habituelle après la démonstration, arrêter le serveur et exécuter `Remove-Item Env:DB_PATH`.
+
+Le premier accès à une base déjà en service ajoute les colonnes de statut, d’archivage et de coefficient historique si besoin. Les inscriptions existantes prennent le statut « Validée ». La migration utilise le coefficient en vigueur pour initialiser l’historique des notes existantes.
+
+Documents de rendu. [Rapport d’avancement](Flightphp-Avancement-20261208.md) · [Charte](CHARTE.md) · [Note de recherche](NOTE-RECHERCHE.md)
+
 ## 1. Contexte et objectif
 
 Le service de scolarité d’un établissement souhaite centraliser les dossiers étudiants, les inscriptions et les notes dans une application web. L’administrateur gère les dossiers et les résultats. L’enseignant dispose d’un formulaire lui permettant uniquement d’ajouter des notes. Chaque étudiant consulte ses propres notes, moyennes, relevés et rang depuis un espace personnel.
@@ -47,14 +65,14 @@ Le serveur vérifie le rôle pour chaque action. Une requête sans session vers 
 
 ### Comptes et navigation
 
-- **Authentification.** Connexion (`/login`), déconnexion (`/logout`), création et réinitialisation des comptes par l’administrateur. Pour couvrir l’inscription demandée par le modèle, proposer l’activation d’un compte étudiant à partir d’une invitation à usage unique liée à un dossier existant. L’administrateur crée les comptes du personnel.
+- **Authentification.** Connexion (`/login`), déconnexion (`/logout`), création et réinitialisation des comptes par l’administrateur. La déconnexion est une action POST protégée par CSRF. Les échecs de connexion sont limités à cinq par couple adresse IP/identifiant et vingt par adresse IP sur une fenêtre de quinze minutes. Pour couvrir l’inscription demandée par le modèle, proposer l’activation d’un compte étudiant à partir d’une invitation à usage unique liée à un dossier existant. L’administrateur crée les comptes du personnel.
 - **Autorisation.** Appliquer la matrice de droits à chaque écran, formulaire, export et accès à un dossier. Régénérer l’identifiant de session à la connexion puis orienter chaque utilisateur vers son espace.
 - **Navigation.** Afficher un menu adapté au rôle et une adresse par écran. Prévoir des pages 403 et 404 avec un retour vers un écran accessible.
 - **Profil et paramètres.** Sur `/profil`, l’étudiant et l’administrateur peuvent modifier leur propre identifiant de connexion et leur mot de passe. Le serveur identifie le compte depuis la session, vérifie le mot de passe actuel pour chaque modification, refuse un identifiant déjà utilisé et stocke le nouveau mot de passe sous forme de hachage. Les informations du dossier scolaire se modifient dans les référentiels. La réinitialisation du mot de passe enseignant relève de l’administrateur.
 
 ### Gestion de la scolarité
 
-- **Listes.** Afficher les étudiants, classes, matières, semestres, inscriptions et notes. Prévoir tri et pagination côté serveur pour les listes principales. Rechercher un étudiant par nom, prénom ou matricule. Filtrer les inscriptions par classe et année académique, et les notes par classe, semestre ou matière.
+- **Listes.** Afficher les étudiants, classes, matières, semestres, inscriptions et notes. Prévoir tri et pagination côté serveur pour les listes principales. Rechercher un étudiant par nom, prénom ou matricule. Filtrer les inscriptions par classe et année académique, et les notes par classe, semestre ou matière. Les listes de notes et d’inscriptions sont paginées côté serveur, à raison de 25 éléments par page, et leurs filtres restent dans l’URL.
 - **Détail.** Afficher la fiche étudiant avec ses inscriptions. Afficher la maquette du semestre avec matières, coefficients et somme des coefficients. Afficher le détail d’un relevé avec notes et moyennes.
 - **Formulaires.** Permettre la création et la modification des référentiels, inscriptions et notes selon le rôle. Prévoir la saisie en lot des notes d’une classe pour une matière-semestre et l’import CSV des étudiants avec rapport des lignes rejetées. Valider chaque saisie côté serveur.
 - **Suppression.** Demander confirmation en nommant l’élément concerné. Refuser les suppressions incompatibles avec les relations existantes et indiquer la dépendance qui bloque l’action.
@@ -78,23 +96,25 @@ Une inscription rattache un étudiant à une classe pour une année. Chaque note
 
 ### Schéma relationnel de la base
 
-**Lecture du schéma.** PK désigne la clé primaire, FK une clé étrangère et UK un champ unique. Les tables présentent leurs champs principaux. La table INVITATION_COMPTE correspond à la proposition d’activation sur invitation.
+**Lecture du schéma.** PK désigne la clé primaire, FK une clé étrangère et UK un champ unique. Les tables présentent leurs champs principaux. Une invitation à la fois peut être délivrée à un dossier étudiant.
+
+Les termes entre parenthèses indiquent les équivalents proposés dans le sujet.
 
 ```mermaid
 erDiagram
-    ETUDIANT {
+    ETUDIANT["ETUDIANT (Client)"] {
         INTEGER id_etudiant PK
         TEXT matricule UK
     }
-    CLASSE {
+    CLASSE["CLASSE (Stock)"] {
         INTEGER id_classe PK
         TEXT libelle UK
     }
-    MATIERE {
+    MATIERE["MATIERE (Produit)"] {
         INTEGER id_matiere PK
         TEXT libelle UK
     }
-    SEMESTRE {
+    SEMESTRE["SEMESTRE (Catégorie)"] {
         INTEGER id_semestre PK
         TEXT annee_academique
     }
@@ -103,24 +123,27 @@ erDiagram
         TEXT nom
         TEXT prenom
     }
-    INSCRIPTION {
+    INSCRIPTION["INSCRIPTION (Commande)"] {
         INTEGER id_inscription PK
         INTEGER id_etudiant FK
         INTEGER id_classe FK
         TEXT anne_academique
+        TEXT statut
     }
-    MATIERE_SEMESTRE {
+    MATIERE_SEMESTRE["MATIERE_SEMESTRE (Produit rattaché à une catégorie)"] {
         INTEGER id_matiere_semestre PK
         INTEGER id_matiere FK
         INTEGER id_semestre FK
         INTEGER id_enseignant FK
         DECIMAL coefficient
     }
-    NOTE {
+    NOTE["NOTE (Ligne de commande)"] {
         INTEGER id_note PK
         INTEGER id_inscription FK
         INTEGER id_matiere_semestre FK
         DECIMAL note
+        DECIMAL coefficient_saisi
+        TEXT deleted_at
     }
     UTILISATEUR {
         INTEGER id_utilisateur PK
@@ -129,8 +152,14 @@ erDiagram
         TEXT role
     }
     INVITATION_COMPTE {
-        INTEGER id_invitation PK
-        INTEGER id_etudiant FK
+        INTEGER id_etudiant PK, FK
+        TEXT empreinte UK
+        INTEGER expire_a
+    }
+    PROFIL_UTILISATEUR {
+        INTEGER id_utilisateur PK, FK
+        TEXT nom_affiche
+        TEXT email
     }
     ETUDIANT ||--o{ INSCRIPTION : possède
     CLASSE ||--o{ INSCRIPTION : accueille
@@ -141,10 +170,17 @@ erDiagram
     ENSEIGNANT o|--o{ MATIERE_SEMESTRE : enseigne
     ENSEIGNANT o|--o| UTILISATEUR : compte
     ETUDIANT o|--o| UTILISATEUR : compte
-    ETUDIANT ||--o{ INVITATION_COMPTE : peut_recevoir
+    ETUDIANT ||--o| INVITATION_COMPTE : peut_recevoir
+    UTILISATEUR ||--o| PROFIL_UTILISATEUR : renseigne
 ```
 
-Les moyennes, relevés et rangs sont dérivés des inscriptions, des notes et des coefficients. L’intégration doit achever les migrations SQLite, notamment les contraintes liées aux rôles, et vérifier leur exécution sur une base de démonstration.
+**Moyenne pondérée (calcul du total)** — Les notes et les coefficients servent à calculer les moyennes utilisées dans les relevés et les classements.
+
+**Effectifs par classe (tableau de bord)** — Le graphique compare les inscriptions validées et clôturées pour l’année sélectionnée. Le tableau affiche aussi les évaluations du jour, le volume par mois et les dossiers en attente de note.
+
+**Places disponibles dans une classe (stock)** — Proposition à implémenter. Pour chaque année académique, le nombre de places restantes correspond à la capacité maximale de la classe moins le nombre d’étudiants inscrits.
+
+L’intégration doit achever les migrations SQLite, notamment les contraintes liées aux rôles, et vérifier leur exécution sur une base de démonstration.
 
 ## 6. Design d’interface
 
