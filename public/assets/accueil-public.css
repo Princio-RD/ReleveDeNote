@@ -9,12 +9,16 @@
 }
 
 .visitor-hero {
+    --campus-image: url("/assets/campus-scolaris-panoramique-v3.webp");
+    --campus-lettering: url("/assets/scolaris-lettrage.svg");
     display: flex;
     flex-direction: column;
     min-height: 100vh;
     min-height: 100svh;
     color: var(--visitor-white);
-    background: var(--visitor-navy) url("/assets/campus-scolaris-panoramique-net.webp") center center / cover no-repeat;
+    background: linear-gradient(to bottom, #071b324d, transparent 24%) center / cover no-repeat,
+        var(--campus-lettering) center / cover no-repeat,
+        var(--visitor-navy) var(--campus-image) center / cover no-repeat;
 }
 
 .public-landing *, .public-landing *::before, .public-landing *::after { box-sizing: border-box; }
@@ -99,7 +103,8 @@
 
 @media (max-width: 820px) {
     .visitor-hero {
-        background-image: linear-gradient(to bottom, #071b3266, transparent 25%, transparent 50%, #071b32ed), url("/assets/campus-scolaris-panoramique-net.webp");
+        background-image: linear-gradient(to bottom, #071b3266, transparent 25%, transparent 50%, #071b32ed),
+            var(--campus-lettering), var(--campus-image);
     }
     .visitor-header { align-items: flex-start; flex-direction: column; padding: 1rem; }
     .visitor-nav { justify-content: flex-start; }
