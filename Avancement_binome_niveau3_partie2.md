@@ -40,7 +40,7 @@
 | 2 | Alertes du tableau de bord | À faire | 11/12/2026 |
 | 3 | Préférences de l'utilisateur | Terminé | 11/12/2026 |
 | 4 | Gestion de la perte de connexion | En cours | — |
-| 5 | Contrôle qualité final | À faire | 11/12/2026 |
+| 5 | Contrôle qualité final | En cours | — |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | 11/12/2026 |
 
 ---
@@ -104,11 +104,11 @@ ORDER BY places_restantes, c.libelle;
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 11/12/2026 | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 11/12/2026 | … |
-| Activation et désactivation des notifications | [x] | 11/12/2026 | … |
-| Préférences enregistrées côté serveur | [x] | 11/12/2026 | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 11/12/2026 | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 11/12/2026 | ETU 2 |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 11/12/2026 | ETU 2 |
+| Activation et désactivation des notifications | [x] | 11/12/2026 | ETU 2 |
+| Préférences enregistrées côté serveur | [x] | 11/12/2026 | ETU 2 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 11/12/2026 | ETU 2 |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
@@ -124,7 +124,7 @@ La recette HTTP a simulé deux navigateurs par des sessions et des cookies indé
 |---|---|---|---|
 | Message clair lorsqu'une requête échoue faute de réseau | [ ] | — | ETU 1 |
 | Saisie du formulaire conservée après l'échec | [x] | 11/12/2026 | ETU 1 |
-| Bouton pour réessayer | [ ] | — | … |
+| Bouton pour réessayer | [x] | 11/12/2026 | ETU 1 |
 | Détection de l'état en ligne ou hors ligne | [x] | 11/12/2026 | ETU 1 |
 | Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 11/12/2026 | ETU 1 |
 
@@ -144,14 +144,19 @@ Le formulaire renvoie le même jeton lors du nouvel essai et le serveur reconna�
 
 ## Étape 5 : Contrôle qualité final
 
-- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
+- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
+- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
 - [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
-- [x] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
+- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [x] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** …
+**Faiblesses connues du projet, expliquées honnêtement :**
+
+- **Reprise réseau.** Une coupure pendant la lecture de la réponse HTTP laisse le formulaire en état d’envoi. Il reste à réactiver le formulaire, afficher l’erreur et permettre de reprendre avec le même jeton.
+- **Installation.** La commande du README échoue sur une base vide, car `seed_iavo.sql` utilise la colonne `classe.nbr_etudiant`. En ajoutant `scripts/migrations/sqite-migration-princio.sql` avant le seed, la base se recrée avec quatre comptes et le contrôle des clés étrangères passe.
+- **Droits.** La recette HTTP a vérifié la corbeille, la restauration, le journal, l’historique et les préférences avec un visiteur, un administrateur, un étudiant et un enseignant. La vérification des autres routes reste à terminer.
+- **Remise.** Revoir les fichiers suivis, notamment `.env` et la base SQLite, ainsi que l’historique Git avant de valider l’absence de secrets. Ajouter la liste des limites connues au README et consigner la revue du binôme sur téléphone et ordinateur.
 
 ---
 
@@ -202,7 +207,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 11/12/2026 | Non relevée | Contrôle HTTP des nouvelles routes et recréation de SQLite avec la migration de capacité. | Corriger la reprise réseau et la commande du README. Finir la revue des droits et de l’historique Git, puis consigner la revue sur téléphone et ordinateur. | La commande actuelle du README omet la migration de capacité. |
 
 ---
 
