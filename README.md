@@ -18,7 +18,7 @@ php -S localhost:8000 -t public
 
 Ouvrir [Scolaris](http://localhost:8000). Les comptes fictifs utilisent les adresses `iavo_admin@scolaris.test`, `iavo_enseignant@scolaris.test`, `iavo_etudiant1@scolaris.test` et `iavo_etudiant2@scolaris.test`. Leur mot de passe commun figure dans [le journal de test](suivi-iavo.txt). Pour retrouver la base habituelle après la démonstration, arrêter le serveur et exécuter `Remove-Item Env:DB_PATH`.
 
-Le premier accès à une base déjà en service ajoute les colonnes de statut, d’archivage, de coefficient historique et de vérification d’adresse à la table `utilisateur` si besoin, sans créer de table de vérification. L’adresse e-mail est l’identifiant `utilisateur.nom_utilisateur`; les données scolaires restent dans `etudiant`. Les identifiants existants ne sont pas déclarés vérifiés par la migration.
+Le premier accès à une base déjà en service complète le schéma si nécessaire et crée `historique_inscription` pour conserver les événements futurs, sans reconstituer les changements antérieurs à la migration. Le suivi de vérification d’adresse reste dans `utilisateur`, sans table dédiée. L’adresse e-mail est l’identifiant `utilisateur.nom_utilisateur`; les données scolaires restent dans `etudiant`. Les identifiants existants ne sont pas déclarés vérifiés par la migration.
 
 Les comptes non vérifiés ne peuvent accéder qu’à la page de vérification et à la déconnexion. En développement, l’envoi est simulé dans `app/log/email-verification.log` (ignoré par Git); le lien expire après 24 heures et ne fonctionne qu’une fois. Lors d’un changement d’adresse, l’identifiant actuel reste actif jusqu’à confirmation de la nouvelle adresse.
 
@@ -77,7 +77,7 @@ Le serveur vérifie le rôle pour chaque action. Une requête sans session vers 
 ### Gestion de la scolarité
 
 - **Listes.** Afficher les étudiants, classes, matières, semestres, inscriptions et notes. Prévoir tri et pagination côté serveur pour les listes principales. Rechercher un étudiant par nom, prénom ou matricule. Filtrer les inscriptions par classe et année académique, et les notes par classe, semestre ou matière. Les listes de notes et d’inscriptions sont paginées côté serveur, à raison de 25 éléments par page, et leurs filtres restent dans l’URL.
-- **Détail.** Afficher la fiche étudiant avec ses inscriptions. Afficher la maquette du semestre avec matières, coefficients et somme des coefficients. Afficher le détail d’un relevé avec notes et moyennes.
+- **Détail.** Afficher la fiche étudiant avec ses inscriptions. Le détail administratif d’une inscription présente l’historique chronologique de ses statuts, l’utilisateur responsable et une copie de la moyenne annuelle à chaque événement. Afficher la maquette du semestre avec matières, coefficients et somme des coefficients. Afficher le détail d’un relevé avec notes et moyennes.
 - **Formulaires.** Permettre la création et la modification des référentiels, inscriptions et notes selon le rôle. Prévoir la saisie en lot des notes d’une classe pour une matière-semestre et l’import CSV des étudiants avec rapport des lignes rejetées. Valider chaque saisie côté serveur.
 - **Suppression.** Demander confirmation en nommant l’élément concerné. Refuser les suppressions incompatibles avec les relations existantes et indiquer la dépendance qui bloque l’action.
 
@@ -134,6 +134,15 @@ erDiagram
         TEXT anne_academique
         TEXT statut
     }
+    HISTORIQUE_INSCRIPTION {
+        INTEGER id_historique PK
+        INTEGER id_inscription FK
+        INTEGER id_utilisateur FK
+        TEXT ancien_statut
+        TEXT nouveau_statut
+        REAL moyenne
+        TEXT date_changement
+    }
     MATIERE_SEMESTRE["MATIERE_SEMESTRE (Produit rattaché à une catégorie)"] {
         INTEGER id_matiere_semestre PK
         INTEGER id_matiere FK
@@ -164,6 +173,8 @@ erDiagram
     }
     ETUDIANT ||--o{ INSCRIPTION : possède
     CLASSE ||--o{ INSCRIPTION : accueille
+    INSCRIPTION ||--o{ HISTORIQUE_INSCRIPTION : historise
+    UTILISATEUR o|--o{ HISTORIQUE_INSCRIPTION : effectue
     MATIERE ||--o{ MATIERE_SEMESTRE : figure_dans
     SEMESTRE ||--o{ MATIERE_SEMESTRE : contient
     INSCRIPTION ||--o{ NOTE : reçoit
@@ -175,6 +186,8 @@ erDiagram
 ```
 
 **Moyenne pondérée (calcul du total)** — Les notes et les coefficients servent à calculer les moyennes utilisées dans les relevés et les classements.
+
+La moyenne inscrite dans `historique_inscription` est une copie de la moyenne annuelle calculée à cet instant; elle ne remplace pas le calcul courant fondé sur les notes.
 
 **Effectifs par classe (tableau de bord)** — Le graphique compare les inscriptions validées et clôturées pour l’année sélectionnée. Le tableau affiche aussi les évaluations du jour, le volume par mois et les dossiers en attente de note.
 

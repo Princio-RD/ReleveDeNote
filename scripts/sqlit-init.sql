@@ -92,3 +92,4 @@ CREATE TABLE IF NOT EXISTS utilisateur (
     FOREIGN KEY (id_etudiant)
         REFERENCES etudiant(id_etudiant)
 );
+
