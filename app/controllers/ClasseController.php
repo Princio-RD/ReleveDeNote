@@ -38,6 +38,19 @@ class ClasseController extends Controller
 		Auth::requireRole('ADMIN');
 
 		$model = new ClasseModel();
+		$alerteParametre = $_GET['alerte_places'] ?? '';
+		$alertePlaces = $alerteParametre === '1';
+		$annee = $_GET['annee'] ?? '';
+		$idClasseBrute = $_GET['classe'] ?? '';
+		$idClasseAlerte = $idClasseBrute === ''
+			? null
+			: filter_var($idClasseBrute, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+		if (($alerteParametre !== '' && $alerteParametre !== '1')
+			|| !is_string($annee) || ($alertePlaces && !preg_match('/^\d{4}-\d{4}$/D', $annee))
+			|| ($idClasseAlerte !== null && $idClasseAlerte === false)) {
+			$this->app->halt(400, 'Filtres de classe invalides.');
+			return;
+		}
 
 		$modifie = null;
 		if (isset($_GET['modifier']) === true) {
@@ -49,7 +62,11 @@ class ClasseController extends Controller
 		}
 
 		View::page('classes/index', [
-			'classes' => $model->toutes(),
+			'classes' => $alertePlaces
+				? $model->avecPlacesFaibles($annee, ClasseModel::SEUIL_PLACES_FAIBLES, $idClasseAlerte)
+				: $model->toutes(),
+			'alertePlaces' => $alertePlaces,
+			'anneeAlerte' => $annee,
 			'modifie' => $modifie,
 		], 'Classes');
 	}
@@ -64,12 +81,20 @@ class ClasseController extends Controller
 
 		$id = (int) ($_POST['id'] ?? 0);
 		$libelle = trim((string) ($_POST['libelle'] ?? ''));
+		$capaciteBrute = $_POST['capacite'] ?? '';
+		$capaciteValide = is_string($capaciteBrute);
+		$capaciteBrute = $capaciteValide ? trim($capaciteBrute) : '';
+		$capacite = $capaciteBrute === ''
+			? null
+			: filter_var($capaciteBrute, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 		$model = new ClasseModel();
 
 		$erreur = null;
 
 		if ($libelle === '') {
 			$erreur = 'Le libellé est obligatoire.';
+		} elseif (!$capaciteValide || ($capaciteBrute !== '' && $capacite === false)) {
+			$erreur = 'La capacité doit être un nombre entier supérieur à zéro.';
 		} elseif ($model->libellePris($libelle, $id) === true) {
 			$erreur = 'Cette classe existe déjà.';
 		}
@@ -85,10 +110,10 @@ class ClasseController extends Controller
 		}
 
 		if ($id > 0) {
-			$model->modifier($id, $libelle);
+			$model->modifier($id, $libelle, $capacite === false ? null : $capacite);
 			flash('success', 'Classe modifiée.');
 		} else {
-			$model->creer($libelle);
+			$model->creer($libelle, $capacite === false ? null : $capacite);
 			flash('success', 'Classe ajoutée.');
 		}
 

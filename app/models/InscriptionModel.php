@@ -6,6 +6,8 @@ use PDO;
 
 final class InscriptionModel
 {
+    public const DELAI_BROUILLON_RETARD = 7;
+
     public const TRIS = [
         'recentes' => 'i.anne_academique DESC, c.libelle, e.nom, e.prenom, e.matricule',
         'etudiant' => 'e.nom, e.prenom, e.matricule, i.anne_academique DESC',
@@ -30,10 +32,18 @@ final class InscriptionModel
     {
     }
 
-    public function lister(?int $classe, ?string $annee, int $limite = 25, int $offset = 0, string $tri = 'recentes', ?string $statut = null): array
+    public function lister(
+        ?int $classe,
+        ?string $annee,
+        int $limite = 25,
+        int $offset = 0,
+        string $tri = 'recentes',
+        ?string $statut = null,
+        bool $retard = false
+    ): array
     {
         $ordre = self::TRIS[$tri] ?? self::TRIS['recentes'];
-        $sql = 'SELECT i.id_inscription, i.statut, e.matricule, e.nom, e.prenom, c.libelle,
+        $sql = 'SELECT i.id_inscription, i.statut, i.date_creation, e.matricule, e.nom, e.prenom, c.libelle,
                        i.anne_academique AS annee_academique
                 FROM inscription i
                 JOIN etudiant e ON e.id_etudiant = i.id_etudiant
@@ -41,12 +51,16 @@ final class InscriptionModel
                 WHERE (:classe IS NULL OR i.id_classe = :classe)
                   AND (:annee IS NULL OR i.anne_academique = :annee)
                   AND (:statut IS NULL OR i.statut = :statut)
+                  AND (:retard = 0 OR (i.statut = \'brouillon\'
+                       AND datetime(i.date_creation) <= datetime(\'now\', :age)))
                 ORDER BY ' . $ordre . ', i.id_inscription
                 LIMIT :limite OFFSET :offset';
         $statement = $this->db->prepare($sql);
         $statement->bindValue(':classe', $classe, $classe === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
         $statement->bindValue(':annee', $annee, $annee === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
         $statement->bindValue(':statut', $statut, $statut === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $statement->bindValue(':retard', (int) $retard, PDO::PARAM_INT);
+        $statement->bindValue(':age', '-' . self::DELAI_BROUILLON_RETARD . ' days', PDO::PARAM_STR);
         $statement->bindValue(':limite', $limite, PDO::PARAM_INT);
         $statement->bindValue(':offset', $offset, PDO::PARAM_INT);
         $statement->execute();
@@ -54,18 +68,22 @@ final class InscriptionModel
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function compter(?int $classe, ?string $annee, ?string $statut = null): int
+    public function compter(?int $classe, ?string $annee, ?string $statut = null, bool $retard = false): int
     {
         $statement = $this->db->prepare(
             'SELECT COUNT(*)
              FROM inscription
              WHERE (:classe IS NULL OR id_classe = :classe)
                AND (:annee IS NULL OR anne_academique = :annee)
-               AND (:statut IS NULL OR statut = :statut)'
+               AND (:statut IS NULL OR statut = :statut)
+               AND (:retard = 0 OR (statut = \'brouillon\'
+                    AND datetime(date_creation) <= datetime(\'now\', :age)))'
         );
         $statement->bindValue(':classe', $classe, $classe === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
         $statement->bindValue(':annee', $annee, $annee === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
         $statement->bindValue(':statut', $statut, $statut === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $statement->bindValue(':retard', (int) $retard, PDO::PARAM_INT);
+        $statement->bindValue(':age', '-' . self::DELAI_BROUILLON_RETARD . ' days', PDO::PARAM_STR);
         $statement->execute();
 
         return (int) $statement->fetchColumn();
@@ -93,8 +111,8 @@ final class InscriptionModel
     {
         $statut = $brouillon ? 'brouillon' : 'validee';
         $statement = $this->db->prepare(
-            'INSERT INTO inscription (id_etudiant, id_classe, anne_academique, statut)
-             VALUES (:etudiant, :classe, :annee, :statut)
+            'INSERT INTO inscription (id_etudiant, id_classe, anne_academique, statut, date_creation)
+             VALUES (:etudiant, :classe, :annee, :statut, CURRENT_TIMESTAMP)
              ON CONFLICT (id_etudiant, anne_academique) DO NOTHING'
         );
         $this->db->beginTransaction();
