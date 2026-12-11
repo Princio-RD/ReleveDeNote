@@ -28,6 +28,19 @@ class UtilisateurModel extends Model
 		return $requete->fetch() ?: ['nom_affiche' => '', 'email' => ''];
 	}
 
+	public function compteParEmail(string $email): ?array
+	{
+		$this->assurerTableProfil();
+		$requete = $this->pdo->prepare(
+			'SELECT u.id_utilisateur, u.mdp
+			 FROM utilisateur u JOIN profil_utilisateur p USING (id_utilisateur)
+			 WHERE lower(trim(p.email)) = ? LIMIT 2'
+		);
+		$requete->execute([$email]);
+		$comptes = $requete->fetchAll();
+		return count($comptes) === 1 ? $comptes[0] : null;
+	}
+
 	public function enregistrerProfil(int $id, string $login, ?string $hache, string $nom, string $email): void
 	{
 		$this->assurerTableProfil();

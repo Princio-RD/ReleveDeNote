@@ -7,6 +7,7 @@ namespace app\controllers;
 use app\config\Auth;
 use app\models\LoginAttemptModel;
 use app\models\InvitationModel;
+use app\models\ReinitialisationModel;
 use app\models\UtilisateurModel;
 use app\utils\View;
 use Flight;
@@ -16,6 +17,102 @@ use Flight;
  */
 class AuthController extends Controller
 {
+	public function formulaireOubli(): void
+	{
+		$this->protegerPageReinitialisation();
+		View::page('mot-de-passe-oublie', [], 'Mot de passe oublié');
+	}
+
+	public function demanderReinitialisation(): void
+	{
+		$this->protegerPageReinitialisation();
+		if (!csrf_check()) {
+			Auth::forbidden();
+		}
+
+		$email = $_POST['email'] ?? '';
+		$email = is_string($email) ? strtolower(trim($email)) : '';
+		if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+			flash('error', 'Saisissez une adresse e-mail valide.');
+			redirect_to('/mot-de-passe-oublie');
+		}
+
+		$jeton = (new ReinitialisationModel())->demander($email, (string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+		if ($jeton !== null) {
+			$dossier = dirname((string) Flight::get('scolaris.db_path'));
+			$chemin = '/reinitialiser-mot-de-passe?jeton=' . $jeton;
+			$message = gmdate(DATE_ATOM) . ' ' . $email . ' ' . $chemin . PHP_EOL;
+			if (@file_put_contents($dossier . DIRECTORY_SEPARATOR . 'courriels-reinitialisation.log', $message, FILE_APPEND | LOCK_EX) === false) {
+				error_log('Échec de l’écriture du courriel de réinitialisation simulé.');
+			}
+		}
+
+		flash('success', 'Si un compte correspond à cette adresse, un lien de réinitialisation vous sera envoyé.');
+		redirect_to('/mot-de-passe-oublie');
+	}
+
+	public function formulaireReinitialisation(): void
+	{
+		$this->protegerPageReinitialisation();
+		$jeton = $this->lireJeton($_GET['jeton'] ?? null);
+		if ($jeton === null || !(new ReinitialisationModel())->estValide($jeton)) {
+			$this->afficherReinitialisation(null, 'Ce lien a expiré, a déjà été utilisé ou a été remplacé.');
+			return;
+		}
+		$this->afficherReinitialisation($jeton, null);
+	}
+
+	public function reinitialiserMotDePasse(): void
+	{
+		$this->protegerPageReinitialisation();
+		if (!csrf_check()) {
+			Auth::forbidden();
+		}
+
+		$jeton = $this->lireJeton($_POST['jeton'] ?? null);
+		$motDePasse = $_POST['mot_de_passe'] ?? null;
+		$confirmation = $_POST['confirmation'] ?? null;
+		if ($jeton === null) {
+			$this->afficherReinitialisation(null, 'Le lien est invalide ou a expiré.');
+			return;
+		}
+		if (!is_string($motDePasse) || strlen($motDePasse) < 8 || strlen($motDePasse) > 72
+			|| str_contains($motDePasse, "\0") || $motDePasse !== $confirmation) {
+			$this->afficherReinitialisation($jeton, 'Saisissez deux fois le même mot de passe de 8 à 72 octets.');
+			return;
+		}
+		if (!(new ReinitialisationModel())->utiliser($jeton, password_hash($motDePasse, PASSWORD_DEFAULT))) {
+			$this->afficherReinitialisation(null, 'Ce lien a expiré, a déjà été utilisé ou a été remplacé.');
+			return;
+		}
+
+		flash('success', 'Mot de passe mis à jour. Vous pouvez vous connecter.');
+		redirect_to('/login');
+	}
+
+	private function protegerPageReinitialisation(): void
+	{
+		\Tracy\Debugger::$showBar = false;
+		Flight::response()->header('Cache-Control', 'no-store');
+		Flight::response()->header('Referrer-Policy', 'no-referrer');
+		if (Auth::check()) {
+			Auth::redirect(Auth::home((string) Auth::role()));
+		}
+	}
+
+	private function lireJeton(mixed $jeton): ?string
+	{
+		return is_string($jeton) && preg_match('/\A[a-f0-9]{64}\z/', $jeton) ? $jeton : null;
+	}
+
+	private function afficherReinitialisation(?string $jeton, ?string $erreur): void
+	{
+		if ($erreur !== null) {
+			Flight::response()->status(422);
+		}
+		View::page('reinitialiser-mot-de-passe', compact('jeton', 'erreur'), 'Réinitialiser le mot de passe');
+	}
+
 	public function formulaireActivation(): void
 	{
 		if (Auth::check()) {
