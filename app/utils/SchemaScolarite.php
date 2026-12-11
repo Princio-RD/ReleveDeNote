@@ -28,12 +28,13 @@ final class SchemaScolarite
 		];
 		$ancienProfil = $db->query("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'profil_utilisateur'")->fetchColumn();
 		$historiqueExiste = $db->query("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'historique_inscription'")->fetchColumn();
+		$preferencesExistent = $db->query("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'preference_utilisateur'")->fetchColumn();
 		if (in_array('deleted_at', $colonnes, true) && in_array('coefficient_saisi', $colonnes, true)
 			&& in_array('statut', $colonnesInscription, true)
 			&& in_array('date_creation', $colonnesInscription, true)
 			&& in_array('nbr_etudiant', $colonnesClasse, true)
 			&& array_diff(array_keys($ajoutsUtilisateur), $colonnesUtilisateur) === []
-			&& $ancienProfil === false && $historiqueExiste !== false
+			&& $ancienProfil === false && $historiqueExiste !== false && $preferencesExistent !== false
 			&& $db->query('SELECT 1 FROM inscription WHERE date_creation IS NULL LIMIT 1')->fetchColumn() === false) {
 			return;
 		}
@@ -41,6 +42,7 @@ final class SchemaScolarite
 		$db->exec('PRAGMA busy_timeout = 3000');
 		$db->exec('BEGIN IMMEDIATE');
 		try {
+			$db->exec(file_get_contents(dirname(__DIR__, 2) . '/scripts/migrations/preferences-utilisateur.sql'));
 			$colonnes = $db->query('PRAGMA table_info(note)')->fetchAll(PDO::FETCH_COLUMN, 1);
 			if (!in_array('deleted_at', $colonnes, true)) {
 				$db->exec('ALTER TABLE note ADD COLUMN deleted_at TEXT');

@@ -71,7 +71,7 @@ if ($role === 'ADMIN') {
 }
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= e($preferences['langue']) ?>">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -79,12 +79,12 @@ if ($role === 'ADMIN') {
 	<link rel="stylesheet" href="/assets/app.css">
 </head>
 <body>
-	<a class="skip-link" href="#contenu">Aller au contenu</a>
+	<a class="skip-link" href="#contenu"><?= e($tr('Aller au contenu')) ?></a>
 	<?php if ($role === null): ?>
 		<main id="contenu" class="auth-layout">
 			<?php foreach (\flash_get() as $message): ?>
 				<div class="alert alert--<?= e($message['type']) ?>" role="<?= $message['type'] === 'success' ? 'status' : 'alert' ?>">
-					<?= e($message['message']) ?>
+					<?= e($tr($message['message'])) ?>
 				</div>
 			<?php endforeach; ?>
 			<?= $content ?>
@@ -103,14 +103,14 @@ if ($role === 'ADMIN') {
 						</span>
 					</a>
 
-					<nav class="sidebar-nav" aria-label="Navigation principale">
+					<nav class="sidebar-nav" aria-label="<?= e($tr('Navigation principale')) ?>">
 						<?php foreach ($navGroups as [$groupLabel, $links]): ?>
 							<div class="sidebar-nav__group">
-								<span class="sidebar-nav__label"><?= e($groupLabel) ?></span>
+								<span class="sidebar-nav__label"><?= e($tr($groupLabel)) ?></span>
 								<?php foreach ($links as [$href, $label]): ?>
 									<a class="sidebar-nav__link<?= $isActive($href) ? ' is-active' : '' ?>" href="<?= e($href) ?>"<?= $isActive($href) ? ' aria-current="page"' : '' ?>>
 										<svg class="sidebar-nav__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><?= $iconPaths[$href] ?? '<circle cx="12" cy="12" r="8"/>' ?></svg>
-										<span><?= e($label) ?></span>
+										<span><?= e($tr($label)) ?></span>
 									</a>
 								<?php endforeach; ?>
 							</div>
@@ -136,12 +136,13 @@ if ($role === 'ADMIN') {
 							</span>
 						</div>
 					<?php endif; ?>
-					<a class="sidebar-nav__link" href="/verification">Adresse e-mail</a>
+					<a class="sidebar-nav__link" href="/verification"><?= e($tr('Adresse e-mail')) ?></a>
+					<a class="sidebar-nav__link" href="/preferences"><?= e($tr('Préférences')) ?></a>
 					<form class="sidebar__logout-form" method="post" action="/logout">
 						<?= csrf_field() ?>
 						<button class="sidebar-nav__link sidebar-nav__logout" type="submit">
 							<svg class="sidebar-nav__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>
-							<span>Déconnexion</span>
+							<span><?= e($tr('Déconnexion')) ?></span>
 						</button>
 					</form>
 				</div>
@@ -150,7 +151,7 @@ if ($role === 'ADMIN') {
 			<main id="contenu" class="app-main">
 				<?php foreach (\flash_get() as $message): ?>
 					<div class="alert alert--<?= e($message['type']) ?>" role="<?= $message['type'] === 'success' ? 'status' : 'alert' ?>">
-						<?= e($message['message']) ?>
+						<?= e($tr($message['message'])) ?>
 					</div>
 				<?php endforeach; ?>
 				<?= $content ?>

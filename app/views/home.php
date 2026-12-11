@@ -1,4 +1,4 @@
-<h1>Tableau de bord</h1>
+<h1><?= e($tr('Tableau de bord')) ?></h1>
 
 <p class="lead">
 	Portail de gestion de la scolarité d’IT-University.
@@ -24,10 +24,11 @@
 	</article>
 </section>
 
+<?php if ($preferences['notifications']): ?>
 <section class="card dashboard-section" aria-labelledby="titre-alertes">
-	<h2 id="titre-alertes">Alertes</h2>
+	<h2 id="titre-alertes"><?= e($tr('Alertes')) ?></h2>
 	<?php if ($alertes['classes'] === [] && $alertes['inscriptions'] === 0): ?>
-		<p class="empty">Aucune alerte pour le moment.</p>
+		<p class="empty"><?= e($tr('Aucune alerte pour le moment.')) ?></p>
 	<?php else: ?>
 		<ul>
 			<?php foreach ($alertes['classes'] as $classeAlerte): ?>
@@ -54,12 +55,13 @@
 		</ul>
 	<?php endif; ?>
 </section>
+<?php endif; ?>
 
 <section class="card dashboard-section">
 	<div class="section-heading">
 		<div>
 			<span class="eyebrow">Suivi des inscriptions</span>
-			<h2>Effectifs par classe</h2>
+			<h2><?= e($tr('Effectifs par classe')) ?></h2>
 		</div>
 		<form class="search" method="get" action="/">
 			<label for="annee">Année académique</label>
@@ -126,7 +128,7 @@
 	<div class="section-heading">
 		<div>
 			<span class="eyebrow">Accès rapides</span>
-			<h2>Gestion de la scolarité</h2>
+			<h2><?= e($tr('Gestion de la scolarité')) ?></h2>
 		</div>
 	</div>
 	<div class="module-grid">

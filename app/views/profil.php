@@ -6,7 +6,7 @@
  * @var string|null $adresse_en_attente
  */
 ?>
-<h1>Mon profil</h1>
+<h1><?= e($tr('Mon profil')) ?></h1>
 
 <p class="lead">
 Modifiez vos coordonnées et votre adresse e-mail d’identification. Pour changer de mot de passe,

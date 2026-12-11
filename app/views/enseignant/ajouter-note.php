@@ -1,7 +1,7 @@
 <header class="page-header">
 	<div>
 		<p class="eyebrow">Enseignement</p>
-		<h1>Ajouter une note</h1>
+		<h1><?= e($tr('Ajouter une note')) ?></h1>
 		<p class="muted">Les choix sont limités aux matières-semestres attribués à votre compte.</p>
 	</div>
 </header>

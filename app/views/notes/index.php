@@ -1,4 +1,4 @@
-<h1><?= $archives ? 'Corbeille des notes' : 'Notes' ?></h1>
+<h1><?= e($tr($archives ? 'Corbeille des notes' : 'Notes')) ?></h1>
 
 <p class="lead">Consultez et filtrez les évaluations enregistrées par étudiant, classe, semestre ou matière.</p>
 
