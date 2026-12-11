@@ -11,15 +11,9 @@ class UtilisateurModel extends Model
 {
 	public function coordonnees(int $id): array
 	{
-		$this->assurerTableProfil();
 		$requete = $this->pdo->prepare(
-			'SELECT COALESCE(p.nom_affiche, \'\') AS nom_affiche,
-			        u.nom_utilisateur AS email, u.email_verified_at, u.pending_email
-			 FROM utilisateur u
-			 LEFT JOIN profil_utilisateur p ON p.id_utilisateur = u.id_utilisateur
-			 WHERE u.id_utilisateur = ?'
+			'SELECT nom_affiche, email, email_verified_at, pending_email FROM utilisateur WHERE id_utilisateur = ?'
 		);
-		$requete = $this->pdo->prepare('SELECT nom_affiche, email FROM utilisateur WHERE id_utilisateur = ?');
 		$requete->execute([$id]);
 		return $requete->fetch() ?: [
 			'nom_affiche' => '',
@@ -32,7 +26,7 @@ class UtilisateurModel extends Model
 	public function compteParEmail(string $email): ?array
 	{
 		$requete = $this->pdo->prepare(
-			'SELECT id_utilisateur, nom_utilisateur, mdp, role, id_etudiant, id_enseignant
+			'SELECT id_utilisateur, nom_utilisateur, mdp, role, id_etudiant, id_enseignant, email_verified_at
 			 FROM utilisateur WHERE lower(trim(email)) = ? LIMIT 2'
 		);
 		$requete->execute([$email]);
@@ -40,12 +34,11 @@ class UtilisateurModel extends Model
 		return count($comptes) === 1 ? $comptes[0] : null;
 	}
 
-	public function enregistrerProfil(int $id, string $login, ?string $hache, string $nom, string $email): void
+	public function enregistrerProfil(int $id, ?string $hache, string $nom): void
 	{
 		$this->pdo->prepare(
-			'UPDATE utilisateur SET nom_utilisateur = ?, mdp = COALESCE(?, mdp), nom_affiche = ?, email = ?
-			 WHERE id_utilisateur = ?'
-		)->execute([$login, $hache, $nom, $email, $id]);
+			'UPDATE utilisateur SET mdp = COALESCE(?, mdp), nom_affiche = ? WHERE id_utilisateur = ?'
+		)->execute([$hache, $nom, $id]);
 	}
 
 
@@ -97,7 +90,7 @@ class UtilisateurModel extends Model
 	public function parLogin(string $login): ?array
 	{
 		$requete = $this->pdo->prepare(
-			'SELECT id_utilisateur, nom_utilisateur, mdp, role, id_etudiant, id_enseignant
+			'SELECT id_utilisateur, nom_utilisateur, mdp, role, id_etudiant, id_enseignant, email
 			 FROM utilisateur WHERE nom_utilisateur = ?'
 		);
 		$requete->execute([$login]);
@@ -109,9 +102,9 @@ class UtilisateurModel extends Model
 	{
 		$requete = $this->pdo->prepare(
 			'SELECT id_utilisateur FROM utilisateur
-			 WHERE nom_utilisateur = ? AND id_utilisateur <> ?'
+			 WHERE (nom_utilisateur = :login OR lower(trim(email)) = lower(:login)) AND id_utilisateur <> :id'
 		);
-		$requete->execute([$login, $sauf]);
+		$requete->execute(['login' => $login, 'id' => $sauf]);
 
 		return $requete->fetch() !== false;
 	}

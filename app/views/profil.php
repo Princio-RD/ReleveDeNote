@@ -2,7 +2,7 @@
 /**
  * Profil personnel.
  *
- * @var string $login
+ * @var string $email
  * @var string|null $adresse_en_attente
  */
 ?>
@@ -18,8 +18,8 @@ Modifiez vos coordonnées et votre adresse e-mail d’identification. Pour chang
 		<?= csrf_field() ?>
 
 		<div class="field">
-			<label for="nom_utilisateur">Adresse e-mail (identifiant actuel)</label>
-			<input id="nom_utilisateur" name="nom_utilisateur" type="email" value="<?= e(old_input('nom_utilisateur', $login)) ?>" maxlength="254" autocomplete="email" required>
+			<label for="email">Adresse e-mail</label>
+			<input id="email" name="email" type="email" value="<?= e(old_input('email', $email)) ?>" maxlength="254" autocomplete="email" required>
 		</div>
 
 		<div class="field">

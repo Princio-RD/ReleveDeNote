@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace app\models;
 
 use PDO;
-use PDOException;
 use RuntimeException;
 
 final class EmailVerificationModel extends Model
@@ -13,16 +12,10 @@ final class EmailVerificationModel extends Model
 	private const TOKEN_LIFETIME = 86400;
 	private const RESEND_DELAY = 60;
 
-	public function __construct()
-	{
-		parent::__construct();
-		$this->assurerColonnes();
-	}
-
 	public function profile(int $idUtilisateur): array
 	{
 		$statement = $this->pdo->prepare(
-			'SELECT nom_utilisateur AS email, email_verified_at, pending_email,
+			'SELECT email, email_verified_at, pending_email,
 			        email_verification_last_sent_at
 			 FROM utilisateur WHERE id_utilisateur = ?'
 		);
@@ -55,7 +48,7 @@ final class EmailVerificationModel extends Model
 
 		$now = time();
 		$token = bin2hex(random_bytes(32));
-		$this->pdo->beginTransaction();
+		$this->pdo->exec('BEGIN IMMEDIATE');
 		try {
 			$profile = $this->profile($idUtilisateur);
 			$accountExists = $this->pdo->prepare('SELECT 1 FROM utilisateur WHERE id_utilisateur = ?');
@@ -63,17 +56,13 @@ final class EmailVerificationModel extends Model
 			if ($accountExists->fetchColumn() === false) {
 				throw new RuntimeException('Impossible de vérifier l’adresse : le compte utilisateur est introuvable.');
 			}
-			$account = $this->pdo->prepare(
-				'SELECT id_utilisateur FROM utilisateur WHERE nom_utilisateur = ? AND id_utilisateur <> ?'
-			);
-			$account->execute([$email, $idUtilisateur]);
-			if ($account->fetchColumn() !== false) {
-				$this->pdo->commit();
+			if ($this->adressePrise($email, $idUtilisateur)) {
+				$this->pdo->exec('COMMIT');
 				return ['status' => 'address_taken', 'wait' => 0];
 			}
 			$pending = $profile['pending_email'];
 			if ($profile['email_verified_at'] !== null && $email === $profile['email'] && $pending === null) {
-				$this->pdo->commit();
+				$this->pdo->exec('COMMIT');
 				return ['status' => 'already_verified', 'wait' => 0];
 			}
 			if ($profile['email_verified_at'] !== null && $email === $profile['email'] && $pending !== null) {
@@ -83,7 +72,7 @@ final class EmailVerificationModel extends Model
 					     email_verification_expires_at = NULL
 					 WHERE id_utilisateur = ?'
 				)->execute([$idUtilisateur]);
-				$this->pdo->commit();
+				$this->pdo->exec('COMMIT');
 				return ['status' => 'cancelled', 'wait' => 0];
 			}
 
@@ -98,7 +87,7 @@ final class EmailVerificationModel extends Model
 						 WHERE id_utilisateur = ?'
 					)->execute([$email, $now, $idUtilisateur]);
 				}
-				$this->pdo->commit();
+				$this->pdo->exec('COMMIT');
 				return ['status' => 'wait', 'wait' => self::RESEND_DELAY - ($now - (int) $lastSentAt)];
 			}
 
@@ -116,11 +105,9 @@ final class EmailVerificationModel extends Model
 				$now,
 				$idUtilisateur,
 			]);
-			$this->pdo->commit();
+			$this->pdo->exec('COMMIT');
 		} catch (\Throwable $exception) {
-			if ($this->pdo->inTransaction()) {
-				$this->pdo->rollBack();
-			}
+			$this->pdo->exec('ROLLBACK');
 			throw $exception;
 		}
 
@@ -136,7 +123,7 @@ final class EmailVerificationModel extends Model
 		}
 
 		$statement = $this->pdo->prepare(
-			'SELECT nom_utilisateur AS email, pending_email
+			'SELECT email, pending_email
 			 FROM utilisateur
 			 WHERE email_verification_token_hash = ? AND email_verification_expires_at > ?'
 		);
@@ -155,65 +142,55 @@ final class EmailVerificationModel extends Model
 			return null;
 		}
 
-		$idUtilisateur = 0;
-		$this->pdo->beginTransaction();
+		$this->pdo->exec('BEGIN IMMEDIATE');
 		try {
 			$statement = $this->pdo->prepare(
-				'SELECT id_utilisateur, nom_utilisateur AS email, pending_email
+				'SELECT id_utilisateur, email, pending_email
 				 FROM utilisateur
 				 WHERE email_verification_token_hash = ? AND email_verification_expires_at > ?'
 			);
 			$statement->execute([hash('sha256', $token), time()]);
 			$profile = $statement->fetch(PDO::FETCH_ASSOC);
 			if ($profile === false) {
-				$this->pdo->rollBack();
+				$this->pdo->exec('ROLLBACK');
 				return null;
 			}
 
 			$email = $profile['pending_email'] ?? $profile['email'];
 			if ($email === '') {
-				$this->pdo->rollBack();
+				$this->pdo->exec('ROLLBACK');
 				return null;
 			}
 
 			$idUtilisateur = (int) $profile['id_utilisateur'];
+			if ($this->adressePrise($email, $idUtilisateur)) {
+				$this->pdo->exec('ROLLBACK');
+				return ['status' => 'address_taken', 'id' => $idUtilisateur];
+			}
 			$this->pdo->prepare(
 				'UPDATE utilisateur
-				 SET nom_utilisateur = ?, pending_email = NULL, email_verified_at = CURRENT_TIMESTAMP,
+				 SET email = ?, pending_email = NULL, email_verified_at = CURRENT_TIMESTAMP,
 				     email_verification_token_hash = NULL, email_verification_expires_at = NULL,
 				     email_verification_last_sent_at = NULL
 				 WHERE id_utilisateur = ?'
 			)->execute([$email, $idUtilisateur]);
-			$this->pdo->commit();
+			$this->pdo->exec('COMMIT');
 
 			return ['status' => 'verified', 'id' => $idUtilisateur];
 		} catch (\Throwable $exception) {
-			if ($this->pdo->inTransaction()) {
-				$this->pdo->rollBack();
-			}
-			if ($idUtilisateur > 0 && $exception instanceof PDOException
-				&& str_contains($exception->getMessage(), 'UNIQUE constraint failed: utilisateur.nom_utilisateur')) {
-				return ['status' => 'address_taken', 'id' => $idUtilisateur];
-			}
+			$this->pdo->exec('ROLLBACK');
 			throw $exception;
 		}
 	}
 
-	private function assurerColonnes(): void
+	private function adressePrise(string $email, int $id): bool
 	{
-		$colonnes = $this->pdo->query('PRAGMA table_info(utilisateur)')->fetchAll(PDO::FETCH_COLUMN, 1);
-		$ajouts = [
-			'email_verified_at' => 'TEXT',
-			'pending_email' => 'TEXT',
-			'email_verification_token_hash' => 'TEXT',
-			'email_verification_expires_at' => 'INTEGER',
-			'email_verification_last_sent_at' => 'INTEGER',
-		];
-		foreach ($ajouts as $nom => $definition) {
-			if (!in_array($nom, $colonnes, true)) {
-				$this->pdo->exec('ALTER TABLE utilisateur ADD COLUMN ' . $nom . ' ' . $definition);
-			}
-		}
+		$requete = $this->pdo->prepare(
+			'SELECT 1 FROM utilisateur WHERE id_utilisateur <> :id
+			 AND (lower(trim(email)) = :email OR lower(trim(nom_utilisateur)) = :email)'
+		);
+		$requete->execute(['id' => $id, 'email' => strtolower($email)]);
+		return $requete->fetchColumn() !== false;
 	}
 
 	private function ecrireCourrielSimule(string $email, string $lien): void

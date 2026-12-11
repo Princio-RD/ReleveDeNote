@@ -20,7 +20,7 @@ Ouvrir [Scolaris](http://localhost:8000). Les comptes fictifs utilisent les adre
 
 Le premier accès à une base déjà en service complète le schéma si nécessaire et crée `historique_inscription` pour conserver les événements futurs, sans reconstituer les changements antérieurs à la migration. Le suivi de vérification d’adresse reste dans `utilisateur`, sans table dédiée. L’adresse e-mail est l’identifiant `utilisateur.nom_utilisateur`; les données scolaires restent dans `etudiant`. Les identifiants existants ne sont pas déclarés vérifiés par la migration.
 
-Les comptes non vérifiés ne peuvent accéder qu’à la page de vérification et à la déconnexion. En développement, l’envoi est simulé dans `app/log/email-verification.log` (ignoré par Git); le lien expire après 24 heures et ne fonctionne qu’une fois. Lors d’un changement d’adresse, l’identifiant actuel reste actif jusqu’à confirmation de la nouvelle adresse.
+Après connexion, les comptes non vérifiés accèdent à la vérification et à la déconnexion. En développement, les liens sont écrits dans `app/log/email-verification.log`. Chaque lien expire après 24 heures et ne fonctionne qu’une fois. L’adresse actuelle reste active jusqu’à la confirmation de sa remplaçante. La réinitialisation du mot de passe utilise l’adresse vérifiée.
 
 Documents de rendu. [Rapport d’avancement](Flightphp-Avancement-20261208.md) · [Charte](CHARTE.md) · [Note de recherche](NOTE-RECHERCHE.md)
 

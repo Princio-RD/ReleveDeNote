@@ -41,7 +41,7 @@ $app->before('start', function (): void {
 	$path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 	$path = rtrim($path, '/') ?: '/';
 
-	if (in_array($path, ['/login', '/logout', '/activer', '/verifier-email'], true) === true
+	if (in_array($path, ['/login', '/logout', '/activer', '/verifier-email', '/mot-de-passe-oublie', '/reinitialiser-mot-de-passe'], true) === true
 		|| ($path === '/' && !Auth::check())) {
 		return;
 	}
@@ -58,6 +58,10 @@ $router->group('', function (Router $router) use ($app, $dsn): void {
 	/* Authentification */
 	$router->get('/login', [AuthController::class, 'formulaire']);
 	$router->post('/login', [AuthController::class, 'connexion']);
+	$router->get('/mot-de-passe-oublie', [AuthController::class, 'formulaireOubli']);
+	$router->post('/mot-de-passe-oublie', [AuthController::class, 'demanderReinitialisation']);
+	$router->get('/reinitialiser-mot-de-passe', [AuthController::class, 'formulaireReinitialisation']);
+	$router->post('/reinitialiser-mot-de-passe', [AuthController::class, 'reinitialiserMotDePasse']);
 	$router->post('/logout', [AuthController::class, 'deconnexion']);
 	$router->get('/activer', [AuthController::class, 'formulaireActivation']);
 	$router->post('/activer', [AuthController::class, 'activer']);
