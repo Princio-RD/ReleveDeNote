@@ -96,6 +96,7 @@
 							<?php endif; ?>
 						</td>
 						<td class="actions">
+							<a class="btn btn--ghost btn--small" href="/inscriptions/<?= (int) $inscription['id_inscription'] ?>">Historique</a>
 							<?php if (in_array($inscription['statut'], ['validee', 'cloturee'], true)): ?>
 								<a class="btn btn--ghost btn--small" href="/releves/inscriptions/<?= (int) $inscription['id_inscription'] ?>">Relevé</a>
 							<?php endif; ?>

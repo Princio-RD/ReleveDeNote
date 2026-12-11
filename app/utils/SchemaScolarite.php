@@ -24,13 +24,13 @@ final class SchemaScolarite
 			'email_verification_last_sent_at',
 		];
 		$verificationAJour = count(array_intersect($colonnesVerification, $colonnesUtilisateur)) === count($colonnesVerification);
-		if (in_array('deleted_at', $colonnes, true) && in_array('coefficient_saisi', $colonnes, true)
-			&& in_array('statut', $colonnesInscription, true) && $verificationAJour) {
 		$colonnesUtilisateur = $db->query('PRAGMA table_info(utilisateur)')->fetchAll(PDO::FETCH_COLUMN, 1);
 		$ancienProfil = $db->query("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'profil_utilisateur'")->fetchColumn();
-		if ($colonnes === [] || (in_array('deleted_at', $colonnes, true) && in_array('coefficient_saisi', $colonnes, true)
+		$historiqueExiste = $db->query("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'historique_inscription'")->fetchColumn();
+		if (in_array('deleted_at', $colonnes, true) && in_array('coefficient_saisi', $colonnes, true)
 			&& in_array('statut', $colonnesInscription, true) && in_array('email', $colonnesUtilisateur, true)
-			&& in_array('nom_affiche', $colonnesUtilisateur, true) && $ancienProfil === false)) {
+			&& in_array('nom_affiche', $colonnesUtilisateur, true) && $verificationAJour
+			&& $ancienProfil === false && $historiqueExiste !== false) {
 			return;
 		}
 
@@ -79,6 +79,19 @@ final class SchemaScolarite
 					FROM profil_utilisateur p WHERE p.id_utilisateur = u.id_utilisateur");
 				$db->exec('DROP TABLE profil_utilisateur');
 			}
+			$db->exec("CREATE TABLE IF NOT EXISTS historique_inscription (
+				id_historique INTEGER PRIMARY KEY AUTOINCREMENT,
+				id_inscription INTEGER NOT NULL,
+				ancien_statut TEXT CHECK (ancien_statut IS NULL OR ancien_statut IN ('brouillon', 'validee', 'cloturee', 'annulee')),
+				nouveau_statut TEXT NOT NULL CHECK (nouveau_statut IN ('brouillon', 'validee', 'cloturee', 'annulee')),
+				moyenne REAL CHECK (moyenne IS NULL OR moyenne BETWEEN 0 AND 20),
+				id_utilisateur INTEGER,
+				date_changement TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+				FOREIGN KEY (id_inscription) REFERENCES inscription(id_inscription) ON DELETE CASCADE,
+				FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id_utilisateur) ON DELETE SET NULL
+			)");
+			$db->exec('CREATE INDEX IF NOT EXISTS idx_historique_inscription_date
+				ON historique_inscription (id_inscription, date_changement, id_historique)');
 			$db->exec('COMMIT');
 		} catch (\Throwable $exception) {
 			$db->exec('ROLLBACK');
