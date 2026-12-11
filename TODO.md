@@ -268,7 +268,9 @@ Chaque tâche ne dépend de rien d'autre.
   - Pour la démonstration, renseigner une adresse unique dans le profil du compte, se déconnecter et demander le lien. Ouvrir le chemin indiqué dans `data/courriels-reinitialisation.log` avec l’adresse du serveur local. Le fichier se trouve à côté de la base SQLite utilisée.
   - Recette HTTP sur une base SQLite temporaire. Réinitialisation, connexion avec le nouveau mot de passe, refus de l’ancien, jeton expiré ou réutilisé, confirmation différente, jeton CSRF invalide, message identique et limites de demandes vérifiés.
 - [ ] Vérification de l’e-mail — envoyer et permettre de renvoyer un lien de confirmation, limiter les accès avant vérification et conserver l’ancienne adresse jusqu’à la confirmation de la nouvelle.
-- [ ] Journal des actions sensibles — enregistrer les échecs de connexion, les suppressions et les changements de rôle. Ajouter une liste paginée et filtrable réservée à l’administration.
+- [x] Journal des actions sensibles — enregistrer les échecs de connexion, les suppressions et les changements de rôle. Afficher une liste paginée et filtrable sous `/admin/journal`, réservée à l’administration.
+  - Recette HTTP du 11 décembre 2026 sur SQLite temporaire. Échecs connus et inconnus, archivage, suppressions définitives, refus de suppression avec données liées et changements de rôle validés.
+  - Filtres par action, compte et date, pagination et refus HTTP 403 pour les comptes étudiant et enseignant vérifiés.
 - [ ] Historique des statuts des inscriptions — conserver chaque transition avec les deux statuts, l’auteur et la date, puis afficher cet historique dans le détail de l’inscription. Les transitions sont déjà contrôlées côté serveur.
 - [ ] Tests de sécurité — vérifier l’expiration et l’usage unique du jeton, le traitement identique des adresses, la limitation des demandes et les refus d’accès.
 - [ ] Jalon de la partie 1 — compléter le rapport, les scripts SQLite et le README, puis préparer la démonstration et relever le commit de remise.

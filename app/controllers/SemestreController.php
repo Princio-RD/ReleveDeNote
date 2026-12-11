@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\config\Auth;
+use app\models\JournalModel;
 use app\models\SemestreModel;
 use app\utils\View;
 use PDOException;
@@ -114,7 +115,10 @@ class SemestreController extends Controller
 		}
 
 		try {
-			$model->supprimer($id);
+			if (!(new JournalModel())->supprimer(fn () => $model->supprimer($id), 'semestre', $id, Auth::id())) {
+				(new ErrorController($this->app))->introuvable();
+				return;
+			}
 			flash('success', 'Semestre supprimé.');
 		} catch (PDOException $exception) {
 			flash('error', 'Suppression impossible : ce semestre a des matières associées.');

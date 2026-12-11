@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 11/12/2026 |
 | 2 | Vérification de l'adresse e-mail | À faire | 11/12/2026 |
-| 3 | Journal des actions sensibles | À faire | 11/12/2026 |
+| 3 | Journal des actions sensibles | Terminé | 11/12/2026 |
 | 4 | Historique des changements de statut des commandes | À faire | 11/12/2026 |
 | 5 | Tests de sécurité de la partie 1 | À faire | 11/12/2026 |
 | 6 | Jalon de la partie 1 | À faire | 11/12/2026 |
@@ -77,7 +77,7 @@ Après une réinitialisation réussie, le jeton est consommé et une deuxième u
 |---|---|---|---|
 | Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/2026 | ETU 1 |
 | Lien de vérification envoyé à l'inscription | [x] | 11/12/2026  | ETU 1 |
-| Renvoi possible du lien | [x] | 11/12/2026  | … |
+| Renvoi possible du lien | [x] | 11/12/2026  | ETU 1 |
 | Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/2026  | ETU 1 |
 | Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/2026  | ETU 1 |
 | Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/2026  | ETU 1 |
@@ -92,19 +92,22 @@ Après une réinitialisation réussie, le jeton est consommé et une deuxième u
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 11/12/2026 | ETU 2 |
+| Connexions échouées enregistrées | [x] | 11/12/2026 | ETU 2 |
+| Suppressions (logiques et définitives) enregistrées | [x] | 11/12/2026 | ETU 2 |
+| Changements de rôle enregistrés | [x] | 11/12/2026 | ETU 2 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 11/12/2026 | ETU 2 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 11/12/2026 | ETU 2 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 11/12/2026 | ETU 2 |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| Connexion échouée | Repérer les échecs répétés. L’identifiant numérique du compte ciblé est conservé uniquement si le compte est reconnu. |
+| Archivage d’une note | Retrouver qui a retiré une note des listes actives, des relevés et des moyennes. |
+| Suppression définitive | Retrouver l’auteur et la cible après la suppression de l’enregistrement. |
+| Changement de rôle | Identifier l’administrateur, le compte ciblé et les deux rôles lors d’un changement de droits. |
 
 ---
 
@@ -133,10 +136,12 @@ Après une réinitialisation réussie, le jeton est consommé et une deuxième u
 | Jeton de réinitialisation déjà utilisé | Refusé | HTTP 422 à la seconde utilisation. |
 | Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Même confirmation affichée pour les deux demandes. |
 | Plusieurs demandes rapprochées | Limite appliquée | 3 demandes par adresse et 10 par IP sur 15 minutes. Les demandes supplémentaires ne génèrent pas de lien. |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
+| Accès au journal avec un compte non administrateur | Refus (403) | HTTP 403 pour un étudiant et un enseignant connectés. |
 | Changement de statut non autorisé par un utilisateur | Refus | … |
 
 **Autres tests réalisés** — Recette HTTP sur une base SQLite temporaire le 11 décembre 2026. Connexion réussie avec le nouveau mot de passe, ancien mot de passe refusé, confirmation différente rejetée et jeton CSRF invalide refusé.
+
+Pour le journal, la recette a vérifié l’enregistrement des deux types de suppression, les changements de rôle et la fermeture d’une session dont les droits ont changé. Une suppression bloquée par les relations de la base n’a produit aucun événement. Les filtres et la pagination ont été vérifiés, y compris une date à cheval sur minuit entre UTC et Nairobi. Les événements ne contiennent ni mot de passe, ni hachage de mot de passe, ni jeton.
 
 ---
 
@@ -157,7 +162,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 3 | Codex | Implémenter le journal des actions sensibles. | Recette HTTP sur SQLite temporaire. Vérification des événements, filtres, droits et sessions. | Ajout du journal, de la page administrateur, du formulaire de changement de rôle et des écritures transactionnelles. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

@@ -11,16 +11,18 @@ Installer PHP 8.1 ou supérieur avec PDO SQLite et Mbstring, Composer et l’uti
 Préparer une base de démonstration neuve et lancer le serveur. Exemple PowerShell depuis la racine du dépôt.
 
 ```powershell
-sqlite3 -bail data/demo-scolaris.db ".read scripts/sqlit-init.sql" ".read scripts/sqlite-migration-iavo.sql" ".read scripts/seed_iavo.sql"
+sqlite3 -bail data/demo-scolaris.db ".read scripts/sqlit-init.sql" ".read scripts/migrations/sqlite-migration-iavo.sql" ".read scripts/seeds/seed_iavo.sql" ".read scripts/seeds/emails-demo.sql"
 $env:DB_PATH = 'data/demo-scolaris.db'
 php -S localhost:8000 -t public
 ```
 
-Ouvrir [Scolaris](http://localhost:8000). Les comptes fictifs sont `iavo_admin`, `iavo_enseignant`, `iavo_etudiant1` et `iavo_etudiant2`. Leur mot de passe commun figure dans [le journal de test](suivi-iavo.txt). Pour retrouver la base habituelle après la démonstration, arrêter le serveur et exécuter `Remove-Item Env:DB_PATH`.
+Ouvrir [Scolaris](http://localhost:8000). Les comptes fictifs utilisent les adresses `iavo_admin@scolaris.test`, `iavo_enseignant@scolaris.test`, `iavo_etudiant1@scolaris.test` et `iavo_etudiant2@scolaris.test`. Leur mot de passe commun figure dans [le journal de test](suivi-iavo.txt). Pour retrouver la base habituelle après la démonstration, arrêter le serveur et exécuter `Remove-Item Env:DB_PATH`.
 
 Le premier accès à une base déjà en service ajoute les colonnes de statut, d’archivage et de coefficient historique si besoin. Les inscriptions existantes prennent le statut « Validée ». La migration utilise le coefficient en vigueur pour initialiser l’historique des notes existantes.
 
 Documents de rendu. [Rapport d’avancement](Flightphp-Avancement-20261208.md) · [Charte](CHARTE.md) · [Note de recherche](NOTE-RECHERCHE.md)
+
+L’administration consulte les échecs de connexion, les archivages, les suppressions définitives et les changements de rôle depuis **Journal des actions**. La table `audit_log` est créée à sa première utilisation. Les changements de rôle se font depuis **Comptes et rôles**.
 
 ## 1. Contexte et objectif
 
@@ -150,16 +152,13 @@ erDiagram
         INTEGER id_etudiant FK
         INTEGER id_enseignant FK
         TEXT role
+        TEXT nom_affiche
+        TEXT email
     }
     INVITATION_COMPTE {
         INTEGER id_etudiant PK, FK
         TEXT empreinte UK
         INTEGER expire_a
-    }
-    PROFIL_UTILISATEUR {
-        INTEGER id_utilisateur PK, FK
-        TEXT nom_affiche
-        TEXT email
     }
     ETUDIANT ||--o{ INSCRIPTION : possède
     CLASSE ||--o{ INSCRIPTION : accueille
@@ -171,7 +170,6 @@ erDiagram
     ENSEIGNANT o|--o| UTILISATEUR : compte
     ETUDIANT o|--o| UTILISATEUR : compte
     ETUDIANT ||--o| INVITATION_COMPTE : peut_recevoir
-    UTILISATEUR ||--o| PROFIL_UTILISATEUR : renseigne
 ```
 
 **Moyenne pondérée (calcul du total)** — Les notes et les coefficients servent à calculer les moyennes utilisées dans les relevés et les classements.

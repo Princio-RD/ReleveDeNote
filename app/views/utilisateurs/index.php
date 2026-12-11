@@ -47,6 +47,9 @@
 							</form>
 						</td>
 						<td>
+							<?php if ((int) $utilisateur['id_utilisateur'] !== \app\config\Auth::id()): ?>
+								<a class="btn btn--ghost btn--small" href="/utilisateurs/<?= (int) $utilisateur['id_utilisateur'] ?>/role">Changer le rôle</a>
+							<?php endif; ?>
 							<a class="btn btn--danger btn--small" href="/utilisateurs/<?= (int) $utilisateur['id_utilisateur'] ?>/supprimer">Supprimer</a>
 						</td>
 					</tr>
