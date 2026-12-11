@@ -195,8 +195,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | 50 |
+| Membre 2 (ETU 2) | 50 |
 
 ---
 
