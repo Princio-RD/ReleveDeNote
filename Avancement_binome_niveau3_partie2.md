@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (nom, prénom) | Princio-RD |
+| ETU 1 (numéro étudiant du membre 1) | 4239 |
+| Membre 2 (nom, prénom) | razafindrazakaiavo-pixel |
+| ETU 2 (numéro étudiant du membre 2) | 4384 |
+| Contexte choisi (gargote, papeterie, autre) | relevee de note |
+| Nom du projet | university |
+| Adresse du dépôt Git | https://github.com/Princio-RD/ReleveDeNote.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,11 +22,11 @@
 
 ## Prérequis : niveau 3, partie 1 validée
 
-- [ ] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
-- [ ] Vérification de l'adresse e-mail fonctionnelle
-- [ ] Journal des actions sensibles consultable par l'administrateur
-- [ ] Historique des changements de statut visible dans le détail d'une commande
-- [ ] Les tests de sécurité de la partie 1 sont réussis
+- [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
+- [x] Vérification de l'adresse e-mail fonctionnelle
+- [x] Journal des actions sensibles consultable par l'administrateur
+- [x] Historique des changements de statut visible dans le détail d'une commande
+- [x] Les tests de sécurité de la partie 1 sont réussis
 
 **Points de la partie 1 encore fragiles à corriger avant de continuer :** …
 
@@ -36,12 +36,12 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
-| 2 | Alertes du tableau de bord | À faire | … |
-| 3 | Préférences de l'utilisateur | À faire | … |
-| 4 | Gestion de la perte de connexion | À faire | … |
-| 5 | Contrôle qualité final | À faire | … |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | … |
+| 1 | Corbeille et restauration | Terminé | 11/12/2026 |
+| 2 | Alertes du tableau de bord | À faire | 11/12/2026 |
+| 3 | Préférences de l'utilisateur | À faire | 11/12/2026 |
+| 4 | Gestion de la perte de connexion | À faire | 11/12/2026 |
+| 5 | Contrôle qualité final | À faire | 11/12/2026 |
+| 6 | Jalon final du niveau 3 et démonstration | À faire | 11/12/2026 |
 
 ---
 
@@ -49,19 +49,21 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 11/12/2026 | ETU 2 |
+| Restauration d'un élément | [x] | 11/12/2026 | ETU 2 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 11/12/2026 | ETU 2 |
+| Restauration et suppression définitive écrites dans le journal | [x] | 11/12/2026 | ETU 2 |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 11/12/2026 | ETU 2 |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+La corbeille contient les notes archivées. La restauration réactive la note seule et conserve ses liens existants. Elle exige une inscription validée ou clôturée et une matière-semestre de la même année académique. La note réintègre les listes actives, les relevés et les moyennes. Si l’année a changé, l’administrateur doit d’abord corriger l’inscription.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
+Pour la démonstration, la suppression définitive reste une action manuelle de l’administrateur, avec confirmation. Cela laisse le temps de corriger un archivage et rend le moment de la suppression explicite dans le journal.
+
+La recette HTTP a confirmé le retour de la moyenne de 14,50/20 après restauration, le refus si l’année de l’inscription diffère, la purge et les refus HTTP 403 pour les étudiants et enseignants. L’ancien journal SQLite conserve ses événements et reçoit les restaurations.
 
 ---
 
@@ -165,7 +167,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 1 | Codex | Ajouter la restauration et finaliser la corbeille des notes. | Recette HTTP sur une base SQLite temporaire avec l’ancien schéma du journal. | Restauration sous contrôle des liens, mise à jour du journal et filtre par action. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
