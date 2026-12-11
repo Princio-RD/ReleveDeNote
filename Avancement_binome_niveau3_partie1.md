@@ -163,7 +163,7 @@ Les six tests du tableau ont été rejoués sur une base neuve. Le détail d’u
 
 Le schéma et les données de démonstration ont été testés sur une base neuve avec `scripts/sqlit-init.sql` et `scripts/seeds/seed_iavo.sql`, selon l’ordre de lancement du README.
 
-**Adresse du dernier commit :** 
+**Adresse du dernier commit :**https://github.com/Princio-RD/ReleveDeNote/commit/ab80d8eb9b95b2c772e4eafec3991abaf62ae282
 
 ---
 
