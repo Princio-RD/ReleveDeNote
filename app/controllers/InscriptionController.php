@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\config\Auth;
 use app\models\InscriptionModel;
+use app\models\JournalModel;
 use app\utils\View;
 use flight\Engine;
 use PDO;
@@ -63,6 +64,32 @@ final class InscriptionController
         ], 'Inscriptions');
     }
 
+    public function detail(string $identifiant): void
+    {
+        if (!$this->autoriserAdmin()) {
+            return;
+        }
+
+        $id = filter_var($identifiant, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($id === false) {
+            $this->app->halt(404, 'Inscription introuvable.');
+            return;
+        }
+
+        $model = new InscriptionModel(new PDO($this->dsn));
+        $inscription = $model->trouver($id);
+        if ($inscription === null) {
+            $this->app->halt(404, 'Inscription introuvable.');
+            return;
+        }
+
+        View::page('inscriptions/detail', [
+            'inscription' => $inscription,
+            'historique' => $model->historique($id),
+            'statuts' => InscriptionModel::STATUTS,
+        ], 'Historique de l’inscription');
+    }
+
     public function changerStatut(string $identifiant): void
     {
         if (!$this->autoriserAdmin() || !csrf_check()) {
@@ -71,8 +98,11 @@ final class InscriptionController
 
         $actuel = $_POST['actuel'] ?? '';
         $suivant = $_POST['suivant'] ?? '';
-        $model = new InscriptionModel(new PDO($this->dsn));
-        if (is_string($actuel) && is_string($suivant) && $model->changerStatut((int) $identifiant, $actuel, $suivant)) {
+        $db = new PDO($this->dsn);
+        $db->exec('PRAGMA foreign_keys = ON');
+        $model = new InscriptionModel($db);
+        if (is_string($actuel) && is_string($suivant)
+            && $model->changerStatut((int) $identifiant, $actuel, $suivant, (int) Auth::id())) {
             flash('success', 'Statut de l’inscription mis à jour.');
         } else {
             flash('error', 'Ce changement est impossible. Actualisez la liste. Une inscription avec des notes ne peut pas être annulée.');
@@ -151,7 +181,9 @@ final class InscriptionController
         $db->exec('PRAGMA foreign_keys = ON');
         $model = new InscriptionModel($db);
         try {
-            $supprimee = $model->supprimer($id);
+            $supprimee = (new JournalModel($db))->supprimer(
+                fn () => $model->supprimer($id), 'inscription', $id, Auth::id()
+            );
         } catch (PDOException $exception) {
             if (($exception->errorInfo[2] ?? '') !== 'FOREIGN KEY constraint failed') {
                 throw $exception;
@@ -227,7 +259,13 @@ final class InscriptionController
             $erreur = 'Sélectionnez un étudiant, une classe et deux années consécutives au format AAAA-AAAA.';
         } else {
             try {
-                if ($id === null && !$model->creer($etudiant, $classe, $annee, $data->brouillon === '1')) {
+                if ($id === null && !$model->creer(
+                    $etudiant,
+                    $classe,
+                    $annee,
+                    (int) Auth::id(),
+                    $data->brouillon === '1'
+                )) {
                     $erreur = 'Cet étudiant est déjà inscrit pour cette année académique.';
                 } elseif ($id !== null && !$model->modifier($id, $etudiant, $classe, $annee)) {
                     $this->app->halt(404, 'Inscription introuvable.');

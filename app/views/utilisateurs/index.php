@@ -24,6 +24,7 @@
 					<th>Identifiant</th>
 					<th>Rôle</th>
 					<th>Étudiant</th>
+					<th>Adresse e-mail / vérification</th>
 					<th>Nouveau mot de passe</th>
 					<th>Actions</th>
 				</tr>
@@ -39,6 +40,17 @@
 								: e($utilisateur['etudiant_nom'] . ' ' . $utilisateur['etudiant_prenom']) ?>
 						</td>
 						<td>
+							<?= e($utilisateur['nom_utilisateur']) ?>
+							<?php if (($utilisateur['email_verified_at'] ?? null) !== null): ?>
+								<span class="badge">Vérifiée</span>
+							<?php else: ?>
+								<span class="badge">À vérifier</span>
+							<?php endif; ?>
+							<?php if (($utilisateur['pending_email'] ?? null) !== null): ?>
+								<br><small>Nouvel identifiant en attente : <?= e($utilisateur['pending_email']) ?></small>
+							<?php endif; ?>
+						</td>
+						<td>
 							<form class="actions" method="post" action="/utilisateurs/mot-de-passe">
 								<?= csrf_field() ?>
 								<input type="hidden" name="id" value="<?= (int) $utilisateur['id_utilisateur'] ?>">
@@ -47,6 +59,9 @@
 							</form>
 						</td>
 						<td>
+							<?php if ((int) $utilisateur['id_utilisateur'] !== \app\config\Auth::id()): ?>
+								<a class="btn btn--ghost btn--small" href="/utilisateurs/<?= (int) $utilisateur['id_utilisateur'] ?>/role">Changer le rôle</a>
+							<?php endif; ?>
 							<a class="btn btn--danger btn--small" href="/utilisateurs/<?= (int) $utilisateur['id_utilisateur'] ?>/supprimer">Supprimer</a>
 						</td>
 					</tr>
@@ -89,8 +104,8 @@
 
 		<div class="grid">
 			<div class="field">
-				<label for="nom_utilisateur">Identifiant</label>
-				<input id="nom_utilisateur" name="nom_utilisateur" value="<?= e(old_input('nom_utilisateur')) ?>" autocomplete="off" required>
+				<label for="nom_utilisateur">Adresse e-mail (identifiant)</label>
+				<input id="nom_utilisateur" type="email" name="nom_utilisateur" value="<?= e(old_input('nom_utilisateur')) ?>" maxlength="254" autocomplete="email" required>
 			</div>
 			<div class="field">
 				<label for="role">Rôle</label>

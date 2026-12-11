@@ -40,8 +40,10 @@ class ClasseModel extends Model
 		$this->pdo->prepare('UPDATE classe SET libelle = ? WHERE id_classe = ?')->execute([$libelle, $id]);
 	}
 
-	public function supprimer(int $id): void
+	public function supprimer(int $id): bool
 	{
-		$this->pdo->prepare('DELETE FROM classe WHERE id_classe = ?')->execute([$id]);
+		$requete = $this->pdo->prepare('DELETE FROM classe WHERE id_classe = ?');
+		$requete->execute([$id]);
+		return $requete->rowCount() === 1;
 	}
 }

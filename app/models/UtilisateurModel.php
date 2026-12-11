@@ -9,40 +9,36 @@ namespace app\models;
  */
 class UtilisateurModel extends Model
 {
-	private function assurerTableProfil(): void
-	{
-		$this->pdo->exec(
-			'CREATE TABLE IF NOT EXISTS profil_utilisateur (
-				id_utilisateur INTEGER PRIMARY KEY REFERENCES utilisateur(id_utilisateur) ON DELETE CASCADE,
-				nom_affiche TEXT NOT NULL,
-				email TEXT NOT NULL
-			)'
-		);
-	}
-
 	public function coordonnees(int $id): array
 	{
-		$this->assurerTableProfil();
-		$requete = $this->pdo->prepare('SELECT nom_affiche, email FROM profil_utilisateur WHERE id_utilisateur = ?');
+		$requete = $this->pdo->prepare(
+			'SELECT nom_affiche, email, email_verified_at, pending_email FROM utilisateur WHERE id_utilisateur = ?'
+		);
 		$requete->execute([$id]);
-		return $requete->fetch() ?: ['nom_affiche' => '', 'email' => ''];
+		return $requete->fetch() ?: [
+			'nom_affiche' => '',
+			'email' => '',
+			'email_verified_at' => null,
+			'pending_email' => null,
+		];
 	}
 
-	public function enregistrerProfil(int $id, string $login, ?string $hache, string $nom, string $email): void
+	public function compteParEmail(string $email): ?array
 	{
-		$this->assurerTableProfil();
-		$this->pdo->beginTransaction();
-		try {
-			$this->modifier($id, $login, $hache);
-			$this->pdo->prepare(
-				'INSERT INTO profil_utilisateur (id_utilisateur, nom_affiche, email) VALUES (?, ?, ?)
-				 ON CONFLICT (id_utilisateur) DO UPDATE SET nom_affiche = excluded.nom_affiche, email = excluded.email'
-			)->execute([$id, $nom, $email]);
-			$this->pdo->commit();
-		} catch (\Throwable $exception) {
-			$this->pdo->rollBack();
-			throw $exception;
-		}
+		$requete = $this->pdo->prepare(
+			'SELECT id_utilisateur, nom_utilisateur, mdp, role, id_etudiant, id_enseignant, email_verified_at
+			 FROM utilisateur WHERE lower(trim(email)) = ? LIMIT 2'
+		);
+		$requete->execute([$email]);
+		$comptes = $requete->fetchAll();
+		return count($comptes) === 1 ? $comptes[0] : null;
+	}
+
+	public function enregistrerProfil(int $id, ?string $hache, string $nom): void
+	{
+		$this->pdo->prepare(
+			'UPDATE utilisateur SET mdp = COALESCE(?, mdp), nom_affiche = ? WHERE id_utilisateur = ?'
+		)->execute([$hache, $nom, $id]);
 	}
 
 
@@ -51,7 +47,8 @@ class UtilisateurModel extends Model
 		return $this->pdo->query(
 			'SELECT u.id_utilisateur, u.nom_utilisateur, u.role, u.id_etudiant,
 			        e.nom AS etudiant_nom, e.prenom AS etudiant_prenom,
-			        u.id_enseignant, ens.nom AS enseignant_nom, ens.prenom AS enseignant_prenom
+			        u.id_enseignant, ens.nom AS enseignant_nom, ens.prenom AS enseignant_prenom,
+			        u.email_verified_at, u.pending_email
 			 FROM utilisateur u
 			 LEFT JOIN etudiant e ON e.id_etudiant = u.id_etudiant
 			 LEFT JOIN enseignant ens ON ens.id_enseignant = u.id_enseignant
@@ -82,7 +79,7 @@ class UtilisateurModel extends Model
 	public function parId(int $id): ?array
 	{
 		$requete = $this->pdo->prepare(
-			'SELECT id_utilisateur, nom_utilisateur, mdp, role, id_etudiant
+			'SELECT id_utilisateur, nom_utilisateur, mdp, role, id_etudiant, id_enseignant
 			 FROM utilisateur WHERE id_utilisateur = ?'
 		);
 		$requete->execute([$id]);
@@ -93,7 +90,7 @@ class UtilisateurModel extends Model
 	public function parLogin(string $login): ?array
 	{
 		$requete = $this->pdo->prepare(
-			'SELECT id_utilisateur, nom_utilisateur, mdp, role, id_etudiant, id_enseignant
+			'SELECT id_utilisateur, nom_utilisateur, mdp, role, id_etudiant, id_enseignant, email
 			 FROM utilisateur WHERE nom_utilisateur = ?'
 		);
 		$requete->execute([$login]);
@@ -105,9 +102,9 @@ class UtilisateurModel extends Model
 	{
 		$requete = $this->pdo->prepare(
 			'SELECT id_utilisateur FROM utilisateur
-			 WHERE nom_utilisateur = ? AND id_utilisateur <> ?'
+			 WHERE (nom_utilisateur = :login OR lower(trim(email)) = lower(:login)) AND id_utilisateur <> :id'
 		);
-		$requete->execute([$login, $sauf]);
+		$requete->execute(['login' => $login, 'id' => $sauf]);
 
 		return $requete->fetch() !== false;
 	}
@@ -143,12 +140,20 @@ class UtilisateurModel extends Model
 		return $requete->fetch() !== false;
 	}
 
-	public function creer(string $login, string $hache, string $role, ?int $idEtudiant, ?int $idEnseignant = null): void
+	public function creer(
+		string $login,
+		string $hache,
+		string $role,
+		?int $idEtudiant,
+		?int $idEnseignant = null
+	): int
 	{
 		$this->pdo->prepare(
 			'INSERT INTO utilisateur (nom_utilisateur, mdp, role, id_etudiant, id_enseignant)
 			 VALUES (?, ?, ?, ?, ?)'
 		)->execute([$login, $hache, $role, $idEtudiant, $idEnseignant]);
+
+		return (int) $this->pdo->lastInsertId();
 	}
 
 	/** Met à jour l'identifiant, et le mot de passe seulement si un hachage est fourni. */
@@ -170,9 +175,18 @@ class UtilisateurModel extends Model
 			->execute([$hache, $id]);
 	}
 
-	public function supprimer(int $id): void
+	public function changerRole(int $id, string $role, ?int $etudiant, ?int $enseignant): void
 	{
-		$this->pdo->prepare('DELETE FROM utilisateur WHERE id_utilisateur = ?')->execute([$id]);
+		$this->pdo->prepare(
+			'UPDATE utilisateur SET role = ?, id_etudiant = ?, id_enseignant = ? WHERE id_utilisateur = ?'
+		)->execute([$role, $etudiant, $enseignant, $id]);
+	}
+
+	public function supprimer(int $id): bool
+	{
+		$requete = $this->pdo->prepare('DELETE FROM utilisateur WHERE id_utilisateur = ?');
+		$requete->execute([$id]);
+		return $requete->rowCount() === 1;
 	}
 
 	public function nombreAdmins(): int

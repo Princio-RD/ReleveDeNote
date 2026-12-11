@@ -78,10 +78,18 @@ CREATE TABLE IF NOT EXISTS utilisateur (
     id_utilisateur INTEGER PRIMARY KEY AUTOINCREMENT,
     nom_utilisateur TEXT NOT NULL UNIQUE,
     mdp TEXT NOT NULL,
+    nom_affiche TEXT NOT NULL DEFAULT '',
+    email TEXT NOT NULL DEFAULT '',
     id_etudiant INTEGER UNIQUE,
     role TEXT NOT NULL DEFAULT 'ETUDIANT'
         CHECK (role IN ('ADMIN', 'ETUDIANT','ENSEIGNANT')),
+    email_verified_at TEXT,
+    pending_email TEXT,
+    email_verification_token_hash TEXT,
+    email_verification_expires_at INTEGER,
+    email_verification_last_sent_at INTEGER,
 
     FOREIGN KEY (id_etudiant)
         REFERENCES etudiant(id_etudiant)
 );
+

@@ -11,16 +11,28 @@ Installer PHP 8.1 ou supérieur avec PDO SQLite et Mbstring, Composer et l’uti
 Préparer une base de démonstration neuve et lancer le serveur. Exemple PowerShell depuis la racine du dépôt.
 
 ```powershell
-sqlite3 -bail data/demo-scolaris.db ".read scripts/sqlit-init.sql" ".read scripts/sqlite-migration-iavo.sql" ".read scripts/seed_iavo.sql"
+sqlite3 -bail data/demo-scolaris.db ".read scripts/sqlit-init.sql" ".read scripts/migrations/sqlite-migration-iavo.sql" ".read scripts/seeds/seed_iavo.sql" ".read scripts/seeds/emails-demo.sql"
 $env:DB_PATH = 'data/demo-scolaris.db'
 php -S localhost:8000 -t public
 ```
 
-Ouvrir [Scolaris](http://localhost:8000). Les comptes fictifs sont `iavo_admin`, `iavo_enseignant`, `iavo_etudiant1` et `iavo_etudiant2`. Leur mot de passe commun figure dans [le journal de test](suivi-iavo.txt). Pour retrouver la base habituelle après la démonstration, arrêter le serveur et exécuter `Remove-Item Env:DB_PATH`.
+Ouvrir [Scolaris](http://localhost:8000). Les comptes fictifs utilisent les adresses `iavo_admin@scolaris.test`, `iavo_enseignant@scolaris.test`, `iavo_etudiant1@scolaris.test` et `iavo_etudiant2@scolaris.test`. Leur mot de passe commun figure dans [le journal de test](suivi-iavo.txt). Pour retrouver la base habituelle après la démonstration, arrêter le serveur et exécuter `Remove-Item Env:DB_PATH`.
 
-Le premier accès à une base déjà en service ajoute les colonnes de statut, d’archivage et de coefficient historique si besoin. Les inscriptions existantes prennent le statut « Validée ». La migration utilise le coefficient en vigueur pour initialiser l’historique des notes existantes.
+Au premier accès à une base existante, Scolaris complète le schéma si nécessaire. La table `utilisateur` contient le nom d’utilisateur dans `nom_utilisateur`, l’adresse dans `email` et son état de vérification dans `email_verified_at`. La table `note` conserve la date d’archivage et le coefficient saisi. La table `inscription` conserve le statut courant et `historique_inscription` enregistre les changements à partir de sa création.
 
-Documents de rendu. [Rapport d’avancement](Flightphp-Avancement-20261208.md) · [Charte](CHARTE.md) · [Note de recherche](NOTE-RECHERCHE.md)
+### Démonstration du niveau 3, partie 1
+
+Pour vérifier une adresse de démonstration, se connecter et demander le lien de vérification. Dans `app/log/email-verification.log`, copier la valeur `lien` de la dernière entrée qui correspond à l’adresse et la coller après `http://localhost:8000` dans le navigateur. Cliquer sur **Confirmer l’adresse e-mail**. Le lien expire après 24 heures et ne fonctionne qu’une fois. L’adresse vérifiée reste active jusqu’à la confirmation de sa remplaçante.
+
+Pour tester **Mot de passe oublié**, se déconnecter et demander un lien avec l’adresse vérifiée. Ouvrir le chemin écrit à la fin de la ligne correspondante dans `courriels-reinitialisation.log`, à côté de la base SQLite, en le faisant précéder de `http://localhost:8000`. Le fichier se trouve dans `data/` pour la base de démonstration ci-dessus. Le lien expire après 30 minutes et ne fonctionne qu’une fois. Saisir le nouveau mot de passe puis se reconnecter avec celui-ci. Les demandes sont limitées à 3 par adresse et 10 par IP sur 15 minutes.
+
+Les deux envois sont simulés en local. Les fichiers de courriels simulés contiennent des liens temporaires et restent hors des fichiers à remettre.
+
+Avec un compte administrateur vérifié, ouvrir **Journal des actions** (`/admin/journal`) pour consulter les échecs de connexion, les archivages, les suppressions définitives et les changements de rôle. La liste affiche 25 événements par page et se filtre par action, compte et date. Les changements de rôle se font depuis **Comptes et rôles**.
+
+Dans **Inscriptions**, créer un brouillon et passer son statut à **Validée**. Ouvrir ensuite son détail pour vérifier les événements dans l’ordre, avec la date, l’auteur et les deux statuts. La clôture d’une inscription notée enregistre aussi la moyenne annuelle du moment.
+
+Documents de rendu. [Avancement du niveau 2](Flightphp-Avancement-20261208.md) · [Avancement du niveau 3, partie 1](Avancement_binome_niveau3_partie1.md) · [Charte](CHARTE.md) · [Note de recherche](NOTE-RECHERCHE.md)
 
 ## 1. Contexte et objectif
 
@@ -51,7 +63,7 @@ Le visiteur est une personne sans session. L’étudiant consulte ses résultats
 |---|---|---|---|---|
 | Connexion et activation de compte étudiant | Oui | Après déconnexion | Après déconnexion | Après déconnexion |
 | Déconnexion | — | Oui | Oui | Oui |
-| Profil personnel | — | Modification de son identifiant et de son mot de passe | — | Modification de son identifiant et de son mot de passe |
+| Profil personnel | — | Nom affiché, adresse e-mail et mot de passe | — | Nom affiché, adresse e-mail et mot de passe |
 | Étudiants, classes, matières, semestres, coefficients et inscriptions | — | — | — | Création, lecture, modification, suppression |
 | Ajout d’une note unitaire | — | — | Oui, pour ses matières-semestres | Oui, via la gestion des notes |
 | Liste des notes, modification, suppression et saisie en lot | — | — | — | Oui |
@@ -68,12 +80,12 @@ Le serveur vérifie le rôle pour chaque action. Une requête sans session vers 
 - **Authentification.** Connexion (`/login`), déconnexion (`/logout`), création et réinitialisation des comptes par l’administrateur. La déconnexion est une action POST protégée par CSRF. Les échecs de connexion sont limités à cinq par couple adresse IP/identifiant et vingt par adresse IP sur une fenêtre de quinze minutes. Pour couvrir l’inscription demandée par le modèle, proposer l’activation d’un compte étudiant à partir d’une invitation à usage unique liée à un dossier existant. L’administrateur crée les comptes du personnel.
 - **Autorisation.** Appliquer la matrice de droits à chaque écran, formulaire, export et accès à un dossier. Régénérer l’identifiant de session à la connexion puis orienter chaque utilisateur vers son espace.
 - **Navigation.** Afficher un menu adapté au rôle et une adresse par écran. Prévoir des pages 403 et 404 avec un retour vers un écran accessible.
-- **Profil et paramètres.** Sur `/profil`, l’étudiant et l’administrateur peuvent modifier leur propre identifiant de connexion et leur mot de passe. Le serveur identifie le compte depuis la session, vérifie le mot de passe actuel pour chaque modification, refuse un identifiant déjà utilisé et stocke le nouveau mot de passe sous forme de hachage. Les informations du dossier scolaire se modifient dans les référentiels. La réinitialisation du mot de passe enseignant relève de l’administrateur.
+- **Profil et paramètres.** Sur `/profil`, l’étudiant et l’administrateur peuvent modifier leur nom affiché, leur adresse e-mail et leur mot de passe. Le serveur identifie le compte depuis la session, vérifie le mot de passe actuel et stocke le nouveau mot de passe sous forme de hachage. Le changement d’adresse prend effet après confirmation du lien. Tout rôle disposant d’une adresse vérifiée peut utiliser « Mot de passe oublié ». Les informations du dossier scolaire se modifient dans les référentiels.
 
 ### Gestion de la scolarité
 
 - **Listes.** Afficher les étudiants, classes, matières, semestres, inscriptions et notes. Prévoir tri et pagination côté serveur pour les listes principales. Rechercher un étudiant par nom, prénom ou matricule. Filtrer les inscriptions par classe et année académique, et les notes par classe, semestre ou matière. Les listes de notes et d’inscriptions sont paginées côté serveur, à raison de 25 éléments par page, et leurs filtres restent dans l’URL.
-- **Détail.** Afficher la fiche étudiant avec ses inscriptions. Afficher la maquette du semestre avec matières, coefficients et somme des coefficients. Afficher le détail d’un relevé avec notes et moyennes.
+- **Détail.** Afficher la fiche étudiant avec ses inscriptions. Le détail administratif d’une inscription présente l’historique chronologique de ses statuts, l’utilisateur responsable et une copie de la moyenne annuelle à chaque événement. Afficher la maquette du semestre avec matières, coefficients et somme des coefficients. Afficher le détail d’un relevé avec notes et moyennes.
 - **Formulaires.** Permettre la création et la modification des référentiels, inscriptions et notes selon le rôle. Prévoir la saisie en lot des notes d’une classe pour une matière-semestre et l’import CSV des étudiants avec rapport des lignes rejetées. Valider chaque saisie côté serveur.
 - **Suppression.** Demander confirmation en nommant l’élément concerné. Refuser les suppressions incompatibles avec les relations existantes et indiquer la dépendance qui bloque l’action.
 
@@ -130,6 +142,15 @@ erDiagram
         TEXT anne_academique
         TEXT statut
     }
+    HISTORIQUE_INSCRIPTION {
+        INTEGER id_historique PK
+        INTEGER id_inscription FK
+        INTEGER id_utilisateur FK
+        TEXT ancien_statut
+        TEXT nouveau_statut
+        REAL moyenne
+        TEXT date_changement
+    }
     MATIERE_SEMESTRE["MATIERE_SEMESTRE (Produit rattaché à une catégorie)"] {
         INTEGER id_matiere_semestre PK
         INTEGER id_matiere FK
@@ -150,19 +171,20 @@ erDiagram
         INTEGER id_etudiant FK
         INTEGER id_enseignant FK
         TEXT role
+        TEXT nom_affiche
+        TEXT email
+        TEXT email_verified_at
+        TEXT pending_email
     }
     INVITATION_COMPTE {
         INTEGER id_etudiant PK, FK
         TEXT empreinte UK
         INTEGER expire_a
     }
-    PROFIL_UTILISATEUR {
-        INTEGER id_utilisateur PK, FK
-        TEXT nom_affiche
-        TEXT email
-    }
     ETUDIANT ||--o{ INSCRIPTION : possède
     CLASSE ||--o{ INSCRIPTION : accueille
+    INSCRIPTION ||--o{ HISTORIQUE_INSCRIPTION : historise
+    UTILISATEUR o|--o{ HISTORIQUE_INSCRIPTION : effectue
     MATIERE ||--o{ MATIERE_SEMESTRE : figure_dans
     SEMESTRE ||--o{ MATIERE_SEMESTRE : contient
     INSCRIPTION ||--o{ NOTE : reçoit
@@ -171,10 +193,11 @@ erDiagram
     ENSEIGNANT o|--o| UTILISATEUR : compte
     ETUDIANT o|--o| UTILISATEUR : compte
     ETUDIANT ||--o| INVITATION_COMPTE : peut_recevoir
-    UTILISATEUR ||--o| PROFIL_UTILISATEUR : renseigne
 ```
 
 **Moyenne pondérée (calcul du total)** — Les notes et les coefficients servent à calculer les moyennes utilisées dans les relevés et les classements.
+
+La moyenne inscrite dans `historique_inscription` est une copie de la moyenne annuelle calculée à cet instant; elle ne remplace pas le calcul courant fondé sur les notes.
 
 **Effectifs par classe (tableau de bord)** — Le graphique compare les inscriptions validées et clôturées pour l’année sélectionnée. Le tableau affiche aussi les évaluations du jour, le volume par mois et les dossiers en attente de note.
 
@@ -199,7 +222,7 @@ L’intégration doit achever les migrations SQLite, notamment les contraintes l
 |---|---|
 | 1 — Socle | Activation et connexion, rôles, comptes, gestion des étudiants avec liste, fiche, création, modification et suppression confirmée. |
 | 2 — Complet | Référentiels, inscriptions, notes unitaires et en lot pour l’administration, formulaire d’ajout enseignant, moyennes, décisions, relevés PDF, classements CSV, espace étudiant, import CSV, tri, recherche, filtres, profil et tableau de bord avec graphique. |
-| 3 — Avancé | Mot de passe oublié par e-mail, historique, corbeille et journal des actions. La conservation des données et la possibilité de restauration restent à préciser. |
+| 3 — Avancé, partie 1 | Mot de passe oublié, vérification de l’adresse e-mail, journal des actions sensibles, historique des statuts d’inscription et tests de sécurité. |
 
 ## 8. Recette
 

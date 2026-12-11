@@ -28,6 +28,7 @@ $iconPaths = [
 	'/releves' => '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5m-9 4h5m-5 4h5"/>',
 	'/classement' => '<path d="M8 20h8m-4-4v4"/><path d="M4 4h16v11H4z"/><path d="m7 12 3-3 2 2 4-4"/>',
 	'/utilisateurs' => '<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1m2-12h5m-2.5-2.5v5"/>',
+	'/admin/journal' => '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
 	'/mon-espace' => '<path d="m3 11 9-8 9 8v9h-6v-6H9v6H3z"/>',
 	'/mon-espace/notes' => '<path d="m12 3 2.6 5.3 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9z"/>',
 	'/mon-espace/releve' => '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5m-9 4h5m-5 4h5"/>',
@@ -53,6 +54,7 @@ if ($role === 'ADMIN') {
 		]],
 		['Administration', [
 			['/utilisateurs', 'Comptes et rôles'],
+			['/admin/journal', 'Journal des actions'],
 		]],
 	];
 } elseif ($role === 'ETUDIANT') {
@@ -134,6 +136,7 @@ if ($role === 'ADMIN') {
 							</span>
 						</div>
 					<?php endif; ?>
+					<a class="sidebar-nav__link" href="/verification">Adresse e-mail</a>
 					<form class="sidebar__logout-form" method="post" action="/logout">
 						<?= csrf_field() ?>
 						<button class="sidebar-nav__link sidebar-nav__logout" type="submit">

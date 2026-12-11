@@ -6,5 +6,6 @@ composer.lock
 .runway-creds.json
 commit.md
 dev_login.php
-data/
 teamplate/
+courriels-reinitialisation.log
+email-verification.log

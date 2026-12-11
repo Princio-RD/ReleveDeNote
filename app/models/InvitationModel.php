@@ -41,9 +41,10 @@ final class InvitationModel extends Model
 				 SELECT ?, ?, 'ETUDIANT', i.id_etudiant FROM invitation_compte i
 				 WHERE i.empreinte = ? AND i.expire_a > ?
 				   AND NOT EXISTS (SELECT 1 FROM utilisateur u WHERE u.id_etudiant = i.id_etudiant)
+				   AND NOT EXISTS (SELECT 1 FROM utilisateur u WHERE lower(trim(u.email)) = ?)
 				 ON CONFLICT (nom_utilisateur) DO NOTHING"
 			);
-			$requete->execute([$login, $hache, $empreinte, time()]);
+			$requete->execute([$login, $hache, $empreinte, time(), strtolower($login)]);
 			$active = $requete->rowCount() === 1;
 			if ($active) {
 				$this->pdo->prepare('DELETE FROM invitation_compte WHERE empreinte = ?')->execute([$empreinte]);

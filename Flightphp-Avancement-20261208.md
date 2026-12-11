@@ -61,11 +61,11 @@ Les dates des lignes cochées correspondent à la réalisation consignée ou à 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [x] | 8 déc. 2026 | ETU 1 · Tables semestre, matiere et matiere_semestre. |
-| Liste des produits avec leur catégorie | [x] | 8 déc. 2026 | ETU 1 · Liste des matières par semestre avec coefficients. |
-| Détail d'un produit | [x] | 8 déc. 2026 | Fiche matière accessible depuis la liste avec les semestres, les années et les coefficients. Réponses HTTP 404 et 403 vérifiées. |
-| Création et modification d'un produit (prix, stock, catégorie) | [x] | 8 déc. 2026 | ETU 1 · Création et modification des matières et de leur association au semestre. Le coefficient porte la pondération. La classe correspond au stock dans l’adaptation du sujet. |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 8 déc. 2026 | ETU 1 · Gestion du référentiel par ADMIN. Étudiant en lecture sur ses propres résultats. |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 8 déc. 2026 | ETU 1 |
+| Liste des produits avec leur catégorie | [x] | 8 déc. 2026 | ETU 1 |
+| Détail d'un produit | [x] | 8 déc. 2026 | ETU 1 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 8 déc. 2026 | ETU 1 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 8 déc. 2026 | ETU 1 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -77,14 +77,14 @@ La table `matiere_semestre` relie la matière au semestre par clés étrangères
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 7 déc. 2026 | ETU 2 · Une inscription relie un étudiant à une classe et une année. Une note relie cette inscription à une matière-semestre. |
-| Création d'une commande avec plusieurs lignes | [x] | 7 déc. 2026 | ETU 2 · Saisie en lot de plusieurs notes pour une classe et une matière-semestre. |
-| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 8 déc. 2026 | Chaque note mémorise le coefficient de sa matière-semestre lors de la saisie. Les notes existantes reprennent le coefficient disponible lors de la migration. |
-| Total de la commande recalculé à chaque modification des lignes | [x] | 8 déc. 2026 | ETU 2 · Les moyennes sont recalculées à la consultation depuis les notes et coefficients. |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 8 déc. 2026 | Brouillon, validée, clôturée et annulée. Test des transitions, du filtre par statut et de l’exclusion des brouillons et dossiers clôturés du formulaire de nouvelle note. |
-| Liste et détail d'une commande avec le client et les lignes | [x] | 8 déc. 2026 | ETU 2 · Liste des inscriptions et relevé individuel avec les notes. |
-| Un utilisateur ne modifie que ses propres commandes | [x] | 8 déc. 2026 | Adaptation scolaire. L’étudiant ne modifie aucune inscription et lit seulement son dossier. L’enseignant saisit des notes uniquement dans ses matières-semestres attribuées. |
-| Annulation d'une commande par le gestionnaire | [x] | 8 déc. 2026 | L’administrateur peut annuler un brouillon ou une inscription validée. Le serveur refuse l’annulation dès qu’une note active ou archivée est liée à l’inscription. |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 7 déc. 2026 | ETU 2 |
+| Création d'une commande avec plusieurs lignes | [x] | 7 déc. 2026 | ETU 2 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 8 déc. 2026 | ETU 2 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 8 déc. 2026 | ETU 2 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 8 déc. 2026 | ETU 2 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 8 déc. 2026 | ETU 2 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 8 déc. 2026 | Les deux |
+| Annulation d'une commande par le gestionnaire | [x] | 8 déc. 2026 | ETU 2 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -102,11 +102,11 @@ Sur SQLite, un identifiant ajouté à l’URL ne donne pas accès aux résultats
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 8 déc. 2026 | La liste des inscriptions permet le tri SQL par matricule, étudiant, classe ou année avant pagination. |
-| Recherche textuelle avec délai de déclenchement | [x] | 8 déc. 2026 | Sur la liste des étudiants, la recherche par nom, prénom ou matricule est envoyée après 450 ms sans saisie. Le formulaire reste utilisable avec le bouton de recherche. |
-| Filtres (statut, date, catégorie) | [x] | 8 déc. 2026 | Classe, année académique et statut pour les inscriptions. Classe, semestre, matière et date d’évaluation pour les notes. |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 8 déc. 2026 | La pagination des inscriptions conserve la classe, l’année, le statut et le tri. La pagination des étudiants conserve la recherche. |
-| Message clair quand aucun résultat ne correspond | [x] | 8 déc. 2026 | Messages de liste vide dans les inscriptions, les notes et le classement. |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 8 déc. 2026 | ETU 2 |
+| Recherche textuelle avec délai de déclenchement | [x] | 8 déc. 2026 | ETU 1 |
+| Filtres (statut, date, catégorie) | [x] | 8 déc. 2026 | ETU 2 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 8 déc. 2026 | Les deux |
+| Message clair quand aucun résultat ne correspond | [x] | 8 déc. 2026 | ETU 2 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
@@ -160,12 +160,12 @@ La clé étrangère bloque la suppression d’une inscription qui possède des n
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [x] | 8 déc. 2026 | Évaluations datées du jour pour l’année sélectionnée, selon le fuseau de Nairobi. |
-| Chiffre d'affaires | [x] | 8 déc. 2026 | Équivalent scolaire retenu pour l’activité : volume d’évaluations de l’année. Le tableau de bord conserve les compteurs Étudiants (clients), Classes (stock), Matières (produits) et Semestres (catégories). |
-| Commandes en attente | [x] | 8 déc. 2026 | Nombre d’inscriptions sans note active pour l’année sélectionnée. |
-| Choix de la période | [x] | 8 déc. 2026 | ETU 1 · Sélection de l’année académique. |
-| Graphique d'évolution adapté à la donnée | [x] | 8 déc. 2026 | Évolution mensuelle du nombre d’évaluations, avec le graphique des effectifs par classe. |
-| Totaux identiques à ceux des listes | [x] | 8 déc. 2026 | Contrôle sur SQLite avec le jeu de démonstration. Les compteurs et les lignes des référentiels donnent 3 étudiants, 1 classe, 2 matières et 2 semestres. Le graphique affiche 2 inscrits en L3 Informatique pour 2026–2027, comme les données des inscriptions filtrées. |
+| Commandes du jour | [x] | 8 déc. 2026 | ETU 1 |
+| Chiffre d'affaires | [x] | 8 déc. 2026 | ETU 1 |
+| Commandes en attente | [x] | 8 déc. 2026 | ETU 1 |
+| Choix de la période | [x] | 8 déc. 2026 | ETU 1 |
+| Graphique d'évolution adapté à la donnée | [x] | 8 déc. 2026 | ETU 1 |
+| Totaux identiques à ceux des listes | [x] | 8 déc. 2026 | Les deux |
 
 **Type de graphique choisi et justification :** Barres d’effectifs pour comparer les tailles de classe et barres par mois pour suivre le volume d’évaluations sur l’année choisie.
 

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\config\Auth;
+use app\models\EmailVerificationModel;
+use app\models\JournalModel;
 use app\models\UtilisateurModel;
 use app\models\InvitationModel;
 use app\utils\View;
@@ -14,6 +16,72 @@ use app\utils\View;
  */
 class UtilisateurController extends Controller
 {
+	public function formulaireRole(string $identifiant): void
+	{
+		Auth::requireRole('ADMIN');
+		$id = (int) $identifiant;
+		$model = new UtilisateurModel();
+		$compte = $model->parId($id);
+		if ($compte === null) {
+			(new ErrorController($this->app))->introuvable();
+			return;
+		}
+		if ($id === Auth::id()) {
+			Auth::forbidden();
+		}
+
+		View::page('utilisateurs/role', [
+			'compte' => $compte,
+			'roles' => array_diff(Auth::ROLES, [$compte['role']]),
+			'etudiants' => $model->etudiantsSansCompte(),
+			'enseignants' => $model->enseignants(),
+		], 'Changer le rôle');
+	}
+
+	public function changerRole(string $identifiant): void
+	{
+		Auth::requireRole('ADMIN');
+		$id = (int) $identifiant;
+		$acteur = (int) Auth::id();
+		if ($id === $acteur || !csrf_check()) {
+			Auth::forbidden();
+		}
+		$role = $_POST['role'] ?? '';
+		$options = ['options' => ['min_range' => 1]];
+		$etudiant = filter_var($_POST['id_etudiant'] ?? null, FILTER_VALIDATE_INT, $options);
+		$enseignant = filter_var($_POST['id_enseignant'] ?? null, FILTER_VALIDATE_INT, $options);
+		$model = new UtilisateurModel();
+		$journal = new JournalModel();
+		$erreur = $journal->transaction(function () use ($id, $acteur, $role, $etudiant, $enseignant, $model, $journal): ?string {
+			if (($model->parId($acteur)['role'] ?? null) !== 'ADMIN') {
+				return 'Votre compte ne dispose plus des droits d’administration.';
+			}
+			$compte = $model->parId($id);
+			if ($compte === null || !in_array($role, Auth::ROLES, true) || $role === $compte['role']) {
+				return 'Sélectionnez un nouveau rôle pour un compte existant.';
+			}
+			if ($compte['role'] === 'ADMIN' && $model->nombreAdmins() <= 1) {
+				return 'Il doit rester au moins un administrateur.';
+			}
+			if ($role === 'ETUDIANT' && ($etudiant === false || !$model->etudiantExiste($etudiant) || $model->etudiantLie($etudiant))) {
+				return 'Sélectionnez un dossier étudiant sans compte.';
+			}
+			if ($role === 'ENSEIGNANT' && ($enseignant === false || !$model->enseignantExiste($enseignant) || $model->enseignantLie($enseignant))) {
+				return 'Sélectionnez un dossier enseignant sans compte.';
+			}
+			$model->changerRole($id, $role, $role === 'ETUDIANT' ? $etudiant : null, $role === 'ENSEIGNANT' ? $enseignant : null);
+			$journal->changementRole($acteur, $id, $compte['role'], $role);
+			return null;
+		});
+
+		if ($erreur !== null) {
+			flash('error', $erreur);
+			redirect_to('/utilisateurs/' . $id . '/role');
+		}
+		flash('success', 'Rôle du compte modifié.');
+		redirect_to('/utilisateurs');
+	}
+
 	public function inviter(): void
 	{
 		Auth::requireRole('ADMIN');
@@ -75,6 +143,9 @@ class UtilisateurController extends Controller
 		}
 
 		$login = trim((string) ($_POST['nom_utilisateur'] ?? ''));
+		if (filter_var($login, FILTER_VALIDATE_EMAIL) !== false) {
+			$login = strtolower($login);
+		}
 		$role = (string) ($_POST['role'] ?? '');
 		$motDePasse = (string) ($_POST['mot_de_passe'] ?? '');
 		$idEtudiant = (int) ($_POST['id_etudiant'] ?? 0);
@@ -89,6 +160,8 @@ class UtilisateurController extends Controller
 			$erreur = 'Le rôle choisi est invalide.';
 		} elseif (strlen($motDePasse) < 8) {
 			$erreur = 'Le mot de passe doit contenir au moins 8 caractères.';
+		} elseif (strlen($login) > 254 || filter_var($login, FILTER_VALIDATE_EMAIL) === false) {
+			$erreur = 'L’identifiant du compte doit être une adresse e-mail valide.';
 		} elseif ($role === 'ETUDIANT' && ($idEtudiant < 1 || $model->etudiantExiste($idEtudiant) === false)) {
 			$erreur = 'Un compte étudiant doit être lié à un étudiant.';
 		} elseif ($role === 'ENSEIGNANT' && ($idEnseignant < 1 || $model->enseignantExiste($idEnseignant) === false)) {
@@ -108,15 +181,16 @@ class UtilisateurController extends Controller
 			redirect_to('/utilisateurs');
 		}
 
-		$model->creer(
+		$idUtilisateur = $model->creer(
 			$login,
 			password_hash($motDePasse, PASSWORD_DEFAULT),
 			$role,
 			$role === 'ETUDIANT' ? $idEtudiant : null,
 			$role === 'ENSEIGNANT' ? $idEnseignant : null
 		);
+		(new EmailVerificationModel())->demander($idUtilisateur, $login);
 
-		flash('success', 'Compte créé : ' . $login . '.');
+		flash('success', 'Compte créé : ' . $login . '. Le lien de vérification simulé est dans app/log/email-verification.log.');
 		redirect_to('/utilisateurs');
 	}
 
@@ -169,20 +243,27 @@ class UtilisateurController extends Controller
 			redirect_to('/utilisateurs');
 		}
 
-		$utilisateur = $model->parId($id);
-
-		if ($utilisateur === null) {
-			flash('error', 'Ce compte n\'existe pas.');
+		$acteur = (int) Auth::id();
+		$erreur = "Ce compte n'existe pas.";
+		$supprime = (new JournalModel())->supprimer(function () use ($model, $id, $acteur, &$erreur): bool {
+			if (($model->parId($acteur)['role'] ?? null) !== 'ADMIN') {
+				$erreur = 'Votre compte ne dispose plus des droits d’administration.';
+				return false;
+			}
+			$compte = $model->parId($id);
+			if ($compte === null) {
+				return false;
+			}
+			if ($compte['role'] === 'ADMIN' && $model->nombreAdmins() <= 1) {
+				$erreur = 'Il doit rester au moins un administrateur.';
+				return false;
+			}
+			return $model->supprimer($id);
+		}, 'utilisateur', $id, $acteur);
+		if (!$supprime) {
+			flash('error', $erreur);
 			redirect_to('/utilisateurs');
 		}
-
-		// RG27 : garder au moins un administrateur
-		if ($utilisateur['role'] === 'ADMIN' && $model->nombreAdmins() <= 1) {
-			flash('error', 'Suppression impossible : il doit rester au moins un administrateur.');
-			redirect_to('/utilisateurs');
-		}
-
-		$model->supprimer($id);
 
 		flash('success', 'Compte supprimé.');
 		redirect_to('/utilisateurs');
