@@ -2,6 +2,9 @@
 -- À exécuter après sqlit-init.sql, sqlite-migration-iavo.sql
 -- et migration-01-princio.sql sur une base initialisée.
 --
+
+-- Les données peuvent être rejouées sans dupliquer les enregistrements.
+
 -- Comptes de démonstration :
 --   admin / Admin2026!
 --   etudiant1 / Etudiant2026!
@@ -9,8 +12,6 @@
 --   etudiant3 / Etudiant2026!
 --   enseignant / Enseignant2026!
 --
--- Les données peuvent être rejouées sans dupliquer les enregistrements.
-
 PRAGMA foreign_keys = ON;
 BEGIN IMMEDIATE;
 

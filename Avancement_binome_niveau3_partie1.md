@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | Princio-RD |
+| ETU 1 (numéro étudiant du membre 1) | 4239 |
+| Membre 2 (user git) | razafindrazakaiavo-pixel |
+| ETU 2 (numéro étudiant du membre 2) | 4384 |
+| Contexte choisi (gargote, papeterie, autre) | relevee de note |
+| Nom du projet | university |
+| Adresse du dépôt Git | https://github.com/Princio-RD/ReleveDeNote.git|
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,11 +22,11 @@
 
 ## Prérequis : niveau 2 validé
 
-- [ ] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
-- [ ] Tri, recherche et filtres fonctionnent côté serveur
-- [ ] La suppression logique (`deleted_at`) fonctionne
-- [ ] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
-- [ ] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
+- [x] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
+- [x] Tri, recherche et filtres fonctionnent côté serveur
+- [x] La suppression logique (`deleted_at`) fonctionne
+- [] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
+- [x] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
 
 **Points du niveau 2 encore fragiles à corriger avant de continuer :** …
 
@@ -36,12 +36,12 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | À faire | … |
-| 2 | Vérification de l'adresse e-mail | En cours | … |
-| 3 | Journal des actions sensibles | À faire | … |
-| 4 | Historique des changements de statut des commandes | À faire | … |
-| 5 | Tests de sécurité de la partie 1 | À faire | … |
-| 6 | Jalon de la partie 1 | À faire | … |
+| 1 | Mot de passe oublié | Terminé | 11/12/2026 |
+| 2 | Vérification de l'adresse e-mail | À faire | 11/12/2026 |
+| 3 | Journal des actions sensibles | À faire | 11/12/2026 |
+| 4 | Historique des changements de statut des commandes | À faire | 11/12/2026 |
+| 5 | Tests de sécurité de la partie 1 | À faire | 11/12/2026 |
+| 6 | Jalon de la partie 1 | À faire | 11/12/2026 |
 
 ---
 
@@ -49,23 +49,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Page de demande de réinitialisation | [x] | 11/12/2026 | ETU 2 |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 11/12/2026 | ETU 2 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11/12/2026 | ETU 2 |
+| Page de saisie du nouveau mot de passe | [x] | 11/12/2026 | ETU 2 |
+| Jeton à usage unique, invalidé après emploi | [x] | 11/12/2026 | ETU 2 |
+| Message identique que le compte existe ou non | [x] | 11/12/2026 | ETU 2 |
+| Limite du nombre de demandes par adresse ou par période | [x] | 11/12/2026 | ETU 2 |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Le jeton expire après 30 minutes pour laisser le temps d’ouvrir le lien tout en limitant sa durée d’utilisation.
+- SQLite conserve l’empreinte SHA-256 du jeton. Cette empreinte permet de vérifier le jeton présenté sans exposer le lien utilisable dans la base.
+- L’envoi est simulé dans `courriels-reinitialisation.log`, à côté de la base SQLite. Le fichier contient le chemin du lien pour la démonstration.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+Après 30 minutes, le lien expire.  
+Une nouvelle demande invalide le lien précédent.  
+Après une réinitialisation réussie, le jeton est consommé et une deuxième utilisation est refusée.
 
 ---
 
@@ -73,16 +75,16 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | … | … |
-| Lien de vérification envoyé à l'inscription | [x] | … | … |
-| Renvoi possible du lien | [x] | … | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [x] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [x] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/2026 | ETU 1 |
+| Lien de vérification envoyé à l'inscription | [x] | 11/12/2026  | ETU 1 |
+| Renvoi possible du lien | [x] | 11/12/2026  | … |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/2026  | ETU 1 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/2026  | ETU 1 |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/2026  | ETU 1 |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-Les comptes non vérifiés sont limités à la page de vérification, à la demande/au renvoi du lien, à la confirmation et à la déconnexion. Les autres fonctions restent bloquées jusqu'à confirmation afin de ne pas autoriser l'usage d'un compte lié à une adresse non vérifiée. Le lien est simulé dans `app/log/email-verification.log`.
+…
 
 ---
 
@@ -127,14 +129,14 @@ Les comptes non vérifiés sont limités à la page de vérification, à la dema
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | HTTP 422 et message d’expiration ou d’invalidité. |
+| Jeton de réinitialisation déjà utilisé | Refusé | HTTP 422 à la seconde utilisation. |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Même confirmation affichée pour les deux demandes. |
+| Plusieurs demandes rapprochées | Limite appliquée | 3 demandes par adresse et 10 par IP sur 15 minutes. Les demandes supplémentaires ne génèrent pas de lien. |
 | Accès au journal avec un compte non administrateur | Refus (403) | … |
 | Changement de statut non autorisé par un utilisateur | Refus | … |
 
-**Autres tests réalisés :** Migration d'un ancien schéma en SQLite en mémoire; vérification qu'aucune table ou colonne `email` distincte n'est créée; lien valide, changement d'adresse, ancien identifiant conservé avant confirmation, lien réutilisé/expiré, adresse déjà utilisée et limite de renvoi.
+**Autres tests réalisés** — Recette HTTP sur une base SQLite temporaire le 11 décembre 2026. Connexion réussie avec le nouveau mot de passe, ancien mot de passe refusé, confirmation différente rejetée et jeton CSRF invalide refusé.
 
 ---
 
@@ -155,11 +157,11 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| Étape 2 | Copilot (assistant IA) | Implémenter la vérification d'adresse avec la base existante | `php -l`, `git diff --check` et parcours SQLite en mémoire (migration, confirmation, réutilisation, expiration, unicité, renvoi) | Adaptation après clarification : `utilisateur.nom_utilisateur` est l'e-mail; aucune table ni colonne d'adresse distincte n'est créée |
+| … | … | … | … | … |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-La première proposition séparait l'adresse de l'identifiant. La vérification du schéma existant et la clarification du binôme ont confirmé que `utilisateur.nom_utilisateur` est déjà l'adresse e-mail; l'implémentation a donc été corrigée pour garder l'identifiant actuel jusqu'à confirmation.
+…
 
 ---
 
