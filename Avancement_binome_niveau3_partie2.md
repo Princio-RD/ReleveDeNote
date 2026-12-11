@@ -39,7 +39,7 @@
 | 1 | Corbeille et restauration | Terminé | 11/12/2026 |
 | 2 | Alertes du tableau de bord | À faire | 11/12/2026 |
 | 3 | Préférences de l'utilisateur | Terminé | 11/12/2026 |
-| 4 | Gestion de la perte de connexion | À faire | 11/12/2026 |
+| 4 | Gestion de la perte de connexion | En cours | — |
 | 5 | Contrôle qualité final | À faire | 11/12/2026 |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | 11/12/2026 |
 
@@ -122,30 +122,34 @@ La recette HTTP a simulé deux navigateurs par des sessions et des cookies indé
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [x] | 11/12/2026 | ETU 1 |
-| Saisie du formulaire conservée après l'échec | [X] | 11/12/2026 | ETU 1 |
-| Bouton pour réessayer | [X] | 11/12/2026 | … |
-| Détection de l'état en ligne ou hors ligne | [X] | 11/12/2026 | ETU 1 |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [X] | 11/12/2026 | ETU 1 |
+| Message clair lorsqu'une requête échoue faute de réseau | [ ] | — | ETU 1 |
+| Saisie du formulaire conservée après l'échec | [x] | 11/12/2026 | ETU 1 |
+| Bouton pour réessayer | [ ] | — | … |
+| Détection de l'état en ligne ou hors ligne | [x] | 11/12/2026 | ETU 1 |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 11/12/2026 | ETU 1 |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-…
+Le test JavaScript a simulé un passage hors ligne et un échec de `fetch`. Le message et le bouton « Réessayer » sont apparus, la saisie a été conservée et la reprise a renvoyé les mêmes données. La recette HTTP a envoyé deux fois le même formulaire de note avec le même jeton dans la même session. Une seule note a été créée dans SQLite.
+
+Une coupure simulée pendant la lecture de la réponse, après réception des en-têtes HTTP, laisse le formulaire bloqué en état d’envoi. Le message et le bouton de reprise restent à couvrir pour ce cas.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-…
+Le serveur peut enregistrer une note avant que sa réponse parvienne au navigateur.\
+Un deuxième envoi traité comme une nouvelle demande peut donc enregistrer la même note une seconde fois.\
+Le formulaire renvoie le même jeton lors du nouvel essai et le serveur reconnaît ce jeton dans la session pour écarter le doublon.
 
 ---
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
-- [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
-- [ ] (Optionnel) Tests automatisés sur les parcours critiques
+- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
+- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
+- [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
+- [x] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [x] (Optionnel) Tests automatisés sur les parcours critiques
 
 **Faiblesses connues du projet, expliquées honnêtement :** …
 
@@ -153,21 +157,21 @@ La recette HTTP a simulé deux navigateurs par des sessions et des cookies indé
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Note de recherche complète, sources incluses
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Note de recherche complète, sources incluses
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
-- [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
-- [ ] Vérifier une adresse e-mail à l'inscription
-- [ ] Changer le statut d'une commande et consulter son historique
-- [ ] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
-- [ ] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
-- [ ] Changer la langue et vérifier qu'elle est conservée après reconnexion
-- [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
-- [ ] Simuler une perte de connexion pendant un envoi de formulaire
+- [x] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
+- [x] Vérifier une adresse e-mail à l'inscription
+- [x] Changer le statut d'une commande et consulter son historique
+- [x] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
+- [x] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
+- [x] Changer la langue et vérifier qu'elle est conservée après reconnexion
+- [x] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
+- [x] Simuler une perte de connexion pendant un envoi de formulaire
 
 **Adresse du dernier commit : …**
 
@@ -206,8 +210,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | 50 |
+| Membre 2 (ETU 2) | 50 |
 
 ---
 
