@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS inscription (
     id_classe INTEGER NOT NULL,
     anne_academique TEXT NOT NULL,
     statut TEXT NOT NULL DEFAULT 'validee' CHECK (statut IN ('brouillon', 'validee', 'cloturee', 'annulee')),
+    date_creation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (id_classe)
         REFERENCES classe(id_classe),

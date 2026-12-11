@@ -35,24 +35,40 @@ final class InscriptionController
         $annee = $query->annee === '' ? null : $query->annee;
         $tri = $query->tri;
         $tri = is_string($tri) && isset(InscriptionModel::TRIS[$tri]) ? $tri : 'recentes';
+        $retardParametre = $query->retard;
+        $retard = $retardParametre === '1';
         $statut = $query->statut;
         $statut = is_string($statut) && isset(InscriptionModel::STATUTS[$statut]) ? $statut : null;
-        if ($classe === false || ($annee !== null && (!is_string($annee) || !preg_match('/^\d{4}-\d{4}$/D', $annee)))) {
+        if ($retard) {
+            $statut = 'brouillon';
+        }
+        if ($classe === false
+            || ($retardParametre !== null && $retardParametre !== '' && $retardParametre !== '1')
+            || ($annee !== null && (!is_string($annee) || !preg_match('/^\d{4}-\d{4}$/D', $annee)))) {
             $this->app->halt(400, 'Filtres d’inscription invalides.');
             return;
         }
 
         $model = new InscriptionModel(new PDO($this->dsn));
         $parPage = 25;
-        $total = $model->compter($classe, $annee, $statut);
+        $total = $model->compter($classe, $annee, $statut, $retard);
         $pages = max(1, (int) ceil($total / $parPage));
         $page = max(1, (int) ($query->page ?? 1));
         $page = min($page, $pages);
         View::page('inscriptions/index', [
-            'inscriptions' => $model->lister($classe, $annee, $parPage, ($page - 1) * $parPage, $tri, $statut),
+			'inscriptions' => $model->lister(
+				$classe,
+				$annee,
+				$parPage,
+				($page - 1) * $parPage,
+				$tri,
+				$statut,
+				$retard
+			),
             'statuts' => InscriptionModel::STATUTS,
             'transitions' => InscriptionModel::TRANSITIONS,
             'statutSelectionne' => $statut,
+            'retard' => $retard,
             'tri' => $tri,
             'classes' => $model->classes(),
             'annees' => $model->annees(),
