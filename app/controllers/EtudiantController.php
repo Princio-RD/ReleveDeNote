@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\config\Auth;
+use app\models\JournalModel;
 use app\models\EtudiantModel;
 use app\utils\View;
 use PDOException;
@@ -220,7 +221,10 @@ class EtudiantController extends Controller
 		}
 
 		try {
-			$model->supprimer($id);
+			if (!(new JournalModel())->supprimer(fn () => $model->supprimer($id), 'etudiant', $id, Auth::id())) {
+				(new ErrorController($this->app))->introuvable();
+				return;
+			}
 			flash('success', 'Étudiant supprimé.');
 		} catch (PDOException $exception) {
 			flash('error', 'Suppression impossible : cet étudiant a des inscriptions ou des notes.');

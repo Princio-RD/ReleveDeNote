@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\config\Auth;
 use app\models\InscriptionModel;
+use app\models\JournalModel;
 use app\models\NoteModel;
 use app\utils\NoteValidation;
 use app\utils\View;
@@ -128,7 +129,9 @@ final class NoteController
         $db->exec('PRAGMA foreign_keys = ON');
         $model = new NoteModel($db);
         $definitif = $this->app->request()->query->archives === '1';
-        if ($id === false || !$model->supprimer($id, $definitif)) {
+        if ($id === false || !(new JournalModel($db))->supprimer(
+            fn () => $model->supprimer($id, $definitif), 'note', $id, Auth::id(), !$definitif
+        )) {
             $this->app->halt(404, 'Note introuvable.');
             return;
         }

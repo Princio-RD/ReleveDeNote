@@ -8,6 +8,7 @@ use app\controllers\EmailVerificationController;
 use app\controllers\EnseignantNoteController;
 use app\controllers\ErrorController;
 use app\controllers\EtudiantController;
+use app\controllers\JournalController;
 use app\controllers\EspaceEtudiantController;
 use app\controllers\MatiereController;
 use app\controllers\MatiereSemestreController;
@@ -36,6 +37,7 @@ use flight\net\Router;
  * sans que le contrôleur de la page ne soit appelé.
  */
 $app->before('start', function (): void {
+	Auth::actualiserSession();
 	$path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 	$path = rtrim($path, '/') ?: '/';
 
@@ -87,6 +89,9 @@ $router->group('', function (Router $router) use ($app, $dsn): void {
 
 	/* Comptes utilisateurs */
 	$router->get('/utilisateurs', [UtilisateurController::class, 'index']);
+	$router->get('/admin/journal', [JournalController::class, 'index']);
+	$router->get('/utilisateurs/@id:[1-9][0-9]*/role', [UtilisateurController::class, 'formulaireRole']);
+	$router->post('/utilisateurs/@id:[1-9][0-9]*/role', [UtilisateurController::class, 'changerRole']);
 	$router->get('/utilisateurs/@id:[1-9][0-9]*/supprimer', [UtilisateurController::class, 'confirmerSuppression']);
 	$router->post('/utilisateurs', [UtilisateurController::class, 'creer']);
 	$router->post('/utilisateurs/inviter', [UtilisateurController::class, 'inviter']);

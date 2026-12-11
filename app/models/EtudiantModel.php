@@ -94,9 +94,11 @@ class EtudiantModel extends Model
 		)->execute([$matricule, $nom, $prenom, $naissance, $id]);
 	}
 
-	public function supprimer(int $id): void
+	public function supprimer(int $id): bool
 	{
-		$this->pdo->prepare('DELETE FROM etudiant WHERE id_etudiant = ?')->execute([$id]);
+		$requete = $this->pdo->prepare('DELETE FROM etudiant WHERE id_etudiant = ?');
+		$requete->execute([$id]);
+		return $requete->rowCount() === 1;
 	}
 
 	public function inscriptions(int $id, bool $actives = false): array

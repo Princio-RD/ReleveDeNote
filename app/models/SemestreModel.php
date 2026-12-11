@@ -60,8 +60,10 @@ class SemestreModel extends Model
 			->execute([$libelle, $annee, $id]);
 	}
 
-	public function supprimer(int $id): void
+	public function supprimer(int $id): bool
 	{
-		$this->pdo->prepare('DELETE FROM semestre WHERE id_semestre = ?')->execute([$id]);
+		$requete = $this->pdo->prepare('DELETE FROM semestre WHERE id_semestre = ?');
+		$requete->execute([$id]);
+		return $requete->rowCount() === 1;
 	}
 }

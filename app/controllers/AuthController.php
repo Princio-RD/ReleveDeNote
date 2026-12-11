@@ -8,6 +8,7 @@ use app\config\Auth;
 use app\models\EmailVerificationModel;
 use app\models\LoginAttemptModel;
 use app\models\InvitationModel;
+use app\models\JournalModel;
 use app\models\ReinitialisationModel;
 use app\models\UtilisateurModel;
 use app\utils\View;
@@ -190,20 +191,24 @@ class AuthController extends Controller
 		}
 
 		$ipAddress = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+		$model = new UtilisateurModel();
+		$utilisateur = $model->parLogin($login);
+		if ($utilisateur === null && filter_var($login, FILTER_VALIDATE_EMAIL)) {
+			$utilisateur = $model->compteParEmail(strtolower($login));
+		}
+		$identifiantCompte = $utilisateur['nom_utilisateur'] ?? $login;
 		$tentatives = new LoginAttemptModel();
-		$delai = $tentatives->blockedFor($ipAddress, $login);
+		$delai = $tentatives->blockedFor($ipAddress, $identifiantCompte);
 		if ($delai > 0) {
 			Flight::response()->header('Retry-After', (string) $delai);
 			$this->erreur('Trop de tentatives. Réessayez dans quelques minutes.', $login, 429);
 			return;
 		}
 
-		$model = new UtilisateurModel();
-		$utilisateur = $model->parLogin($login);
-
 		// Message neutre : on n'indique pas si l'identifiant existe (RG19)
 		if ($utilisateur === null || password_verify($motDePasse, (string) $utilisateur['mdp']) === false) {
-			$delai = $tentatives->recordFailure($ipAddress, $login);
+			(new JournalModel())->connexionEchouee($utilisateur === null ? null : (int) $utilisateur['id_utilisateur']);
+			$delai = $tentatives->recordFailure($ipAddress, $identifiantCompte);
 			if ($delai > 0) {
 				Flight::response()->header('Retry-After', (string) $delai);
 				$this->erreur('Trop de tentatives. Réessayez dans quelques minutes.', $login, 429);
@@ -213,7 +218,7 @@ class AuthController extends Controller
 			return;
 		}
 
-		$tentatives->clearPair($ipAddress, $login);
+		$tentatives->clearPair($ipAddress, $identifiantCompte);
 		Auth::login($utilisateur + $model->coordonnees((int) $utilisateur['id_utilisateur']));
 		$verification = new EmailVerificationModel();
 		Auth::redirect($verification->estVerifie((int) $utilisateur['id_utilisateur'])

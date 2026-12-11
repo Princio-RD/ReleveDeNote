@@ -68,8 +68,10 @@ class MatiereSemestreModel extends Model
 		)->execute([$idMatiere, $idSemestre, $coefficient, $idEnseignant, $id]);
 	}
 
-	public function supprimer(int $id): void
+	public function supprimer(int $id): bool
 	{
-		$this->pdo->prepare('DELETE FROM matiere_semestre WHERE id_matiere_semestre = ?')->execute([$id]);
+		$requete = $this->pdo->prepare('DELETE FROM matiere_semestre WHERE id_matiere_semestre = ?');
+		$requete->execute([$id]);
+		return $requete->rowCount() === 1;
 	}
 }

@@ -27,6 +27,7 @@ $login = $login ?? '';
 			<?= csrf_field() ?>
 			<div class="field">
 				<label for="nom_utilisateur">Adresse e-mail / identifiant</label>
+				<label for="nom_utilisateur">Adresse e-mail ou identifiant</label>
 				<input type="text" id="nom_utilisateur" name="nom_utilisateur"
 					value="<?= htmlspecialchars((string) $login, ENT_QUOTES, 'UTF-8') ?>"
 					autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>

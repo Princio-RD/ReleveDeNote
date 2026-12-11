@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\config\Auth;
+use app\models\JournalModel;
 use app\models\ClasseModel;
 use app\utils\View;
 use PDOException;
@@ -109,7 +110,10 @@ class ClasseController extends Controller
 		}
 
 		try {
-			$model->supprimer($id);
+			if (!(new JournalModel())->supprimer(fn () => $model->supprimer($id), 'classe', $id, Auth::id())) {
+				(new ErrorController($this->app))->introuvable();
+				return;
+			}
 			flash('success', 'Classe supprimée.');
 		} catch (PDOException $exception) {
 			flash('error', 'Suppression impossible : cette classe a des inscriptions.');

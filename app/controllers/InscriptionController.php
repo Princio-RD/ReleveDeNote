@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\config\Auth;
 use app\models\InscriptionModel;
+use app\models\JournalModel;
 use app\utils\View;
 use flight\Engine;
 use PDO;
@@ -151,7 +152,9 @@ final class InscriptionController
         $db->exec('PRAGMA foreign_keys = ON');
         $model = new InscriptionModel($db);
         try {
-            $supprimee = $model->supprimer($id);
+            $supprimee = (new JournalModel($db))->supprimer(
+                fn () => $model->supprimer($id), 'inscription', $id, Auth::id()
+            );
         } catch (PDOException $exception) {
             if (($exception->errorInfo[2] ?? '') !== 'FOREIGN KEY constraint failed') {
                 throw $exception;
