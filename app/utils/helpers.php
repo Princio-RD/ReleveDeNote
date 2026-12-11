@@ -106,6 +106,43 @@ function csrf_check(): bool
 	return hash_equals(csrf_token(), (string) ($_POST['_token'] ?? ''));
 }
 
+function dedupliquer_soumission(): void
+{
+	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !isset($_POST['_request_token'])) {
+		return;
+	}
+
+	$jeton = $_POST['_request_token'];
+	if (!is_string($jeton) || !preg_match('/\A[a-f0-9]{32}\z/D', $jeton)) {
+		return;
+	}
+
+	$maintenant = time();
+	$jetons = $_SESSION['request_tokens'] ?? [];
+	$jetons = is_array($jetons)
+		? array_filter($jetons, static fn ($date): bool => is_int($date) && $date >= $maintenant - 604800)
+		: [];
+
+	if (isset($jetons[$jeton])) {
+		flash('info', 'Cette demande a déjà été reçue. Aucune action supplémentaire n’a été effectuée.');
+		$retour = $_POST['_request_return'] ?? '/';
+		$retourValide = is_string($retour) && preg_match('/[\r\n]/', $retour) !== 1;
+		$parties = $retourValide ? parse_url($retour) : false;
+		$chemin = is_array($parties) ? ($parties['path'] ?? '/') : '/';
+		if (!$retourValide || !is_string($chemin) || !str_starts_with($chemin, '/') || str_starts_with($chemin, '//')
+			|| str_contains($chemin, '\\')) {
+			$chemin = '/';
+			$parties = [];
+		}
+		$destination = $chemin . (isset($parties['query']) ? '?' . $parties['query'] : '');
+		header('Location: ' . $destination, true, 303);
+		exit;
+	}
+
+	$jetons[$jeton] = $maintenant;
+	$_SESSION['request_tokens'] = $jetons;
+}
+
 function redirect_to(string $url): void
 {
 	\Flight::redirect($url);
