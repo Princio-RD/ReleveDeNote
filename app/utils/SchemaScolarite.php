@@ -12,6 +12,7 @@ final class SchemaScolarite
 	{
 		$colonnes = $db->query('PRAGMA table_info(note)')->fetchAll(PDO::FETCH_COLUMN, 1);
 		$colonnesInscription = $db->query('PRAGMA table_info(inscription)')->fetchAll(PDO::FETCH_COLUMN, 1);
+		$colonnesClasse = $db->query('PRAGMA table_info(classe)')->fetchAll(PDO::FETCH_COLUMN, 1);
 		if ($colonnes === []) {
 			return;
 		}
@@ -29,8 +30,11 @@ final class SchemaScolarite
 		$historiqueExiste = $db->query("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'historique_inscription'")->fetchColumn();
 		if (in_array('deleted_at', $colonnes, true) && in_array('coefficient_saisi', $colonnes, true)
 			&& in_array('statut', $colonnesInscription, true)
+			&& in_array('date_creation', $colonnesInscription, true)
+			&& in_array('nbr_etudiant', $colonnesClasse, true)
 			&& array_diff(array_keys($ajoutsUtilisateur), $colonnesUtilisateur) === []
-			&& $ancienProfil === false && $historiqueExiste !== false) {
+			&& $ancienProfil === false && $historiqueExiste !== false
+			&& $db->query('SELECT 1 FROM inscription WHERE date_creation IS NULL LIMIT 1')->fetchColumn() === false) {
 			return;
 		}
 
@@ -51,6 +55,15 @@ final class SchemaScolarite
 			if (!in_array('statut', $colonnesInscription, true)) {
 				$db->exec("ALTER TABLE inscription ADD COLUMN statut TEXT NOT NULL DEFAULT 'validee'
 					CHECK (statut IN ('brouillon', 'validee', 'cloturee', 'annulee'))");
+			}
+			$colonnesInscription = $db->query('PRAGMA table_info(inscription)')->fetchAll(PDO::FETCH_COLUMN, 1);
+			if (!in_array('date_creation', $colonnesInscription, true)) {
+				$db->exec('ALTER TABLE inscription ADD COLUMN date_creation TEXT');
+			}
+			$db->exec('UPDATE inscription SET date_creation = CURRENT_TIMESTAMP WHERE date_creation IS NULL');
+			$colonnesClasse = $db->query('PRAGMA table_info(classe)')->fetchAll(PDO::FETCH_COLUMN, 1);
+			if (!in_array('nbr_etudiant', $colonnesClasse, true)) {
+				$db->exec('ALTER TABLE classe ADD COLUMN nbr_etudiant INTEGER CHECK (nbr_etudiant >= 0)');
 			}
 			$colonnesUtilisateur = $db->query('PRAGMA table_info(utilisateur)')->fetchAll(PDO::FETCH_COLUMN, 1);
 			foreach ($ajoutsUtilisateur as $nom => $definition) {

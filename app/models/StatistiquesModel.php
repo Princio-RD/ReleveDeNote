@@ -83,4 +83,25 @@ class StatistiquesModel extends Model
 		$requete->execute(['annee' => $annee]);
 		return $requete->fetchAll();
 	}
+
+	public function alertes(string $annee): array
+	{
+		$classes = $annee === ''
+			? []
+			: (new ClasseModel())->avecPlacesFaibles($annee, ClasseModel::SEUIL_PLACES_FAIBLES);
+
+		$inscriptionsEnRetard = $this->pdo->prepare(
+			'SELECT COUNT(*) FROM inscription
+			 WHERE statut = \'brouillon\'
+			   AND datetime(date_creation) <= datetime(\'now\', :age)'
+		);
+		$inscriptionsEnRetard->execute([
+			'age' => '-' . InscriptionModel::DELAI_BROUILLON_RETARD . ' days',
+		]);
+
+		return [
+			'classes' => $classes,
+			'inscriptions' => (int) $inscriptionsEnRetard->fetchColumn(),
+		];
+	}
 }

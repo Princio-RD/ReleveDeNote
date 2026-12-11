@@ -24,6 +24,37 @@
 	</article>
 </section>
 
+<section class="card dashboard-section" aria-labelledby="titre-alertes">
+	<h2 id="titre-alertes">Alertes</h2>
+	<?php if ($alertes['classes'] === [] && $alertes['inscriptions'] === 0): ?>
+		<p class="empty">Aucune alerte pour le moment.</p>
+	<?php else: ?>
+		<ul>
+			<?php foreach ($alertes['classes'] as $classeAlerte): ?>
+				<li>
+					<span aria-hidden="true">⚠</span>
+					<strong>Places presque complètes — <?= e($classeAlerte['libelle']) ?> :</strong>
+					<?= (int) $classeAlerte['places_restantes'] ?> place(s) restante(s) pour <?= e($anneeSelectionnee) ?>.
+					<a href="/classes?<?= e(http_build_query([
+						'alerte_places' => 1,
+						'annee' => $anneeSelectionnee,
+						'classe' => (int) $classeAlerte['id_classe'],
+					])) ?>">Voir la classe filtrée</a>
+				</li>
+			<?php endforeach; ?>
+			<?php if ($alertes['inscriptions'] > 0): ?>
+				<li>
+					<span aria-hidden="true">⚠</span>
+					<strong>Inscriptions en attente :</strong>
+					<?= (int) $alertes['inscriptions'] ?> brouillon(s) depuis au moins
+					<?= \app\models\InscriptionModel::DELAI_BROUILLON_RETARD ?> jours.
+					<a href="/inscriptions?retard=1">Voir les inscriptions en retard</a>
+				</li>
+			<?php endif; ?>
+		</ul>
+	<?php endif; ?>
+</section>
+
 <section class="card dashboard-section">
 	<div class="section-heading">
 		<div>
