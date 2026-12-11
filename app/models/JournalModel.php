@@ -14,6 +14,7 @@ final class JournalModel
 	public const ACTIONS = [
 		'connexion_echouee' => 'Connexion échouée',
 		'archivage' => 'Archivage',
+		'restauration' => 'Restauration',
 		'suppression' => 'Suppression définitive',
 		'changement_role' => 'Changement de rôle',
 	];
@@ -23,9 +24,39 @@ final class JournalModel
 	public function __construct(?PDO $db = null)
 	{
 		$this->db = $db ?? db();
-		if ($this->db->query("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'audit_log'")->fetchColumn() === false) {
-			$this->db->exec(file_get_contents(dirname(__DIR__, 2) . '/scripts/migrations/audit-log.sql'));
+		$this->actualiserSchema();
+	}
+
+	private function schema(): string|false
+	{
+		return $this->db->query("SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = 'audit_log'")->fetchColumn();
+	}
+
+	private function actualiserSchema(): void
+	{
+		$schema = $this->schema();
+		if ($schema !== false && str_contains($schema, "'restauration'")) {
+			return;
 		}
+		$this->transaction(function (): void {
+			$schema = $this->schema();
+			if ($schema !== false && str_contains($schema, "'restauration'")) {
+				return;
+			}
+			if ($schema !== false) {
+				$this->db->exec('ALTER TABLE audit_log RENAME TO audit_log_ancien');
+				$this->db->exec('DROP INDEX IF EXISTS audit_log_date');
+			}
+			$this->db->exec(file_get_contents(dirname(__DIR__, 2) . '/scripts/migrations/audit-log.sql'));
+			if ($schema !== false) {
+				$this->db->exec(
+					'INSERT INTO audit_log (id_evenement, date_utc, action, id_acteur, type_cible, id_cible, ancien_role, nouveau_role)
+					 SELECT id_evenement, date_utc, action, id_acteur, type_cible, id_cible, ancien_role, nouveau_role
+					 FROM audit_log_ancien'
+				);
+				$this->db->exec('DROP TABLE audit_log_ancien');
+			}
+		});
 	}
 
 	public function connexionEchouee(?int $compte): void
@@ -35,11 +66,21 @@ final class JournalModel
 
 	public function supprimer(callable $operation, string $cible, int $id, ?int $acteur, bool $archiver = false): bool
 	{
-		return $this->transaction(function () use ($operation, $cible, $id, $acteur, $archiver): bool {
+		return $this->journaliserOperation($operation, $archiver ? 'archivage' : 'suppression', $cible, $id, $acteur);
+	}
+
+	public function restaurerNote(NoteModel $notes, int $id, int $acteur): bool
+	{
+		return $this->journaliserOperation(fn () => $notes->restaurer($id), 'restauration', 'note', $id, $acteur);
+	}
+
+	private function journaliserOperation(callable $operation, string $action, string $cible, int $id, ?int $acteur): bool
+	{
+		return $this->transaction(function () use ($operation, $action, $cible, $id, $acteur): bool {
 			if (!$operation()) {
 				return false;
 			}
-			$this->enregistrer($archiver ? 'archivage' : 'suppression', $acteur, $cible, $id);
+			$this->enregistrer($action, $acteur, $cible, $id);
 			return true;
 		});
 	}

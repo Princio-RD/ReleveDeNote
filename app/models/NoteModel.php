@@ -293,6 +293,24 @@ final class NoteModel
         return $statement->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
+    public function restaurer(int $id): bool
+    {
+        $requete = $this->db->prepare(
+            "UPDATE note SET deleted_at = NULL
+             WHERE id_note = :id AND deleted_at IS NOT NULL
+               AND EXISTS (
+                   SELECT 1 FROM inscription i
+                   JOIN matiere_semestre ms ON ms.id_matiere_semestre = note.id_matiere_semestre
+                   JOIN semestre s ON s.id_semestre = ms.id_semestre
+                   WHERE i.id_inscription = note.id_inscription
+                     AND i.statut IN ('validee', 'cloturee')
+                     AND i.anne_academique = s.annee_academique
+               )"
+        );
+        $requete->execute(['id' => $id]);
+        return $requete->rowCount() === 1;
+    }
+
     public function supprimer(int $id, bool $definitif = false): bool
     {
         $statement = $this->db->prepare($definitif

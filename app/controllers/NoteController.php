@@ -59,7 +59,7 @@ final class NoteController
             'page' => $page,
             'pages' => $pages,
             'total' => $total,
-        ], 'Notes');
+        ], $archives ? 'Corbeille des notes' : 'Notes');
     }
 
     public function formulaire(): void
@@ -138,6 +138,33 @@ final class NoteController
 
         flash('success', $definitif ? 'Note supprimée définitivement.' : 'Note archivée.');
         $this->app->redirect($definitif ? '/notes?archives=1' : '/notes', 303);
+    }
+
+    public function restaurer(string $identifiant): void
+    {
+        if (!$this->autoriserAdmin() || !csrf_check()) {
+            Auth::forbidden();
+        }
+
+        $id = filter_var($identifiant, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($id === false) {
+            $this->app->halt(404, 'Note introuvable.');
+            return;
+        }
+
+        $db = new PDO($this->dsn);
+        $db->exec('PRAGMA foreign_keys = ON');
+        $model = new NoteModel($db);
+        if ((new JournalModel($db))->restaurerNote($model, $id, (int) Auth::id())) {
+            flash('success', 'Note restaurée.');
+        } elseif ($model->trouver($id, true) === null) {
+            $this->app->halt(404, 'Note introuvable dans la corbeille.');
+            return;
+        } else {
+            flash('error', 'Restauration impossible. Vérifiez le statut de l’inscription et son année académique.');
+        }
+
+        $this->app->redirect('/notes?archives=1', 303);
     }
 
     private function verifierJeton(mixed $jetonRecu): bool
