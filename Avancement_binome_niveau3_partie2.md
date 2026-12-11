@@ -122,11 +122,11 @@ La recette HTTP a simulé deux navigateurs par des sessions et des cookies indé
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 11/12/2026 | ETU 1 |
+| Saisie du formulaire conservée après l'échec | [X] | 11/12/2026 | ETU 1 |
+| Bouton pour réessayer | [X] | 11/12/2026 | … |
+| Détection de l'état en ligne ou hors ligne | [X] | 11/12/2026 | ETU 1 |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [X] | 11/12/2026 | ETU 1 |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
