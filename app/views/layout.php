@@ -82,6 +82,7 @@ if ($role === 'ADMIN') {
 	<a class="skip-link" href="#contenu">Aller au contenu</a>
 	<?php if ($role === null): ?>
 		<main id="contenu" class="auth-layout">
+			<div class="alert alert--info" data-etat-reseau role="status" aria-live="polite" hidden></div>
 			<?php foreach (\flash_get() as $message): ?>
 				<div class="alert alert--<?= e($message['type']) ?>" role="<?= $message['type'] === 'success' ? 'status' : 'alert' ?>">
 					<?= e($message['message']) ?>
@@ -148,6 +149,7 @@ if ($role === 'ADMIN') {
 			</aside>
 
 			<main id="contenu" class="app-main">
+				<div class="alert alert--info" data-etat-reseau role="status" aria-live="polite" hidden></div>
 				<?php foreach (\flash_get() as $message): ?>
 					<div class="alert alert--<?= e($message['type']) ?>" role="<?= $message['type'] === 'success' ? 'status' : 'alert' ?>">
 						<?= e($message['message']) ?>
