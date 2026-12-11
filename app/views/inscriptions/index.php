@@ -1,4 +1,4 @@
-<h1>Inscriptions</h1>
+<h1><?= e($tr('Inscriptions')) ?></h1>
 
 <p class="lead">Filtrez les inscriptions par classe et année académique.</p>
 <?php if ($retard): ?>

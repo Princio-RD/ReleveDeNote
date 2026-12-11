@@ -1,4 +1,4 @@
-<h1>Journal des actions sensibles</h1>
+<h1><?= e($tr('Journal des actions sensibles')) ?></h1>
 
 <form class="search list-filters" method="get" action="/admin/journal">
 	<div class="field">

@@ -1,7 +1,7 @@
 <header class="page-header">
 	<div>
 		<p class="eyebrow">Espace étudiant</p>
-		<h1>Bonjour <?= e($etudiant['prenom']) ?> <?= e($etudiant['nom']) ?></h1>
+		<h1><?= e($tr('Bonjour')) ?> <?= e($etudiant['prenom']) ?> <?= e($etudiant['nom']) ?></h1>
 		<p class="muted">Matricule <?= e($etudiant['matricule']) ?></p>
 	</div>
 	<a class="btn" href="/mon-espace/notes">Consulter mes notes</a>

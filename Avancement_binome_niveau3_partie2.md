@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 11/12/2026 |
 | 2 | Alertes du tableau de bord | À faire | 11/12/2026 |
-| 3 | Préférences de l'utilisateur | À faire | 11/12/2026 |
+| 3 | Préférences de l'utilisateur | Terminé | 11/12/2026 |
 | 4 | Gestion de la perte de connexion | À faire | 11/12/2026 |
 | 5 | Contrôle qualité final | À faire | 11/12/2026 |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | 11/12/2026 |
@@ -104,15 +104,17 @@ ORDER BY places_restantes, c.libelle;
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 11/12/2026 | … |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 11/12/2026 | … |
+| Activation et désactivation des notifications | [x] | 11/12/2026 | … |
+| Préférences enregistrées côté serveur | [x] | 11/12/2026 | … |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 11/12/2026 | … |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+Les libellés français servent de texte de référence. Le fichier `app/lang/en.php` regroupe les traductions anglaises du menu, des principaux titres et du formulaire de préférences. Ce regroupement permet de corriger les libellés sans modifier les contrôleurs. SQLite conserve la langue et le choix d’affichage des alertes du tableau de bord dans `preference_utilisateur`, avec un enregistrement par compte.
+
+La recette HTTP a simulé deux navigateurs par des sessions et des cookies indépendants. Après la reconnexion du même compte, l’anglais et les alertes désactivées étaient conservés. La réactivation des alertes et l’isolation entre comptes ont aussi été vérifiées.
 
 ---
 
@@ -178,6 +180,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | 1 | Codex | Ajouter la restauration et finaliser la corbeille des notes. | Recette HTTP sur une base SQLite temporaire avec l’ancien schéma du journal. | Restauration sous contrôle des liens, mise à jour du journal et filtre par action. |
+| 3 | Codex | Ajouter les préférences de langue et de notifications. | Recette HTTP avec sessions indépendantes, validation du formulaire et contrôle SQLite par compte. | Ajout de la table des préférences, du formulaire et des traductions des libellés principaux. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

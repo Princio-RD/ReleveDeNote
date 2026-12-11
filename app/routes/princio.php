@@ -13,6 +13,7 @@ use app\controllers\EspaceEtudiantController;
 use app\controllers\MatiereController;
 use app\controllers\MatiereSemestreController;
 use app\controllers\ProfilController;
+use app\controllers\PreferenceController;
 use app\controllers\ResultatsController;
 use app\controllers\SemestreController;
 use app\controllers\UtilisateurController;
@@ -75,6 +76,8 @@ $router->group('', function (Router $router) use ($app, $dsn): void {
 	$router->get('/', [DashboardController::class, 'index']);
 	$router->get('/profil', [ProfilController::class, 'afficher']);
 	$router->post('/profil', [ProfilController::class, 'enregistrer']);
+	$router->get('/preferences', [PreferenceController::class, 'formulaire']);
+	$router->post('/preferences', [PreferenceController::class, 'enregistrer']);
 
 	/* Espace étudiant : les données proviennent toujours du compte connecté */
 	$espaceEtudiant = new EspaceEtudiantController($app, $dsn);

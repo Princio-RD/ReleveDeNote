@@ -1,7 +1,7 @@
 <header class="page-header">
 	<div>
 		<p class="eyebrow">Espace étudiant</p>
-		<h1>Mes notes</h1>
+		<h1><?= e($tr('Mes notes')) ?></h1>
 		<p class="muted">Seules les notes liées à votre compte sont affichées.</p>
 	</div>
 </header>
