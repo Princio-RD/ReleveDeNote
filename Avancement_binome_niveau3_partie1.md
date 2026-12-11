@@ -25,10 +25,10 @@
 - [x] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
 - [x] Tri, recherche et filtres fonctionnent côté serveur
 - [x] La suppression logique (`deleted_at`) fonctionne
-- [] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
+- [ ] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
 - [x] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
 
-**Points du niveau 2 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 2 encore fragiles à corriger avant de continuer :** Vérifier le retour et le rafraîchissement dans le navigateur, les messages après chaque action et le masquage de Tracy pendant la démonstration.
 
 ---
 
@@ -59,9 +59,9 @@
 
 **Choix à justifier :**
 
-- Le jeton expire après 30 minutes pour laisser le temps d’ouvrir le lien tout en limitant sa durée d’utilisation.
-- SQLite conserve l’empreinte SHA-256 du jeton. Cette empreinte permet de vérifier le jeton présenté sans exposer le lien utilisable dans la base.
-- L’envoi est simulé dans `courriels-reinitialisation.log`, à côté de la base SQLite. Le fichier contient le chemin du lien pour la démonstration.
+- Durée de validité du jeton et raison de ce choix : 30 minutes pour laisser le temps d’ouvrir le lien tout en limitant sa durée d’utilisation.
+- Jeton stocké en clair ou haché, avec la raison : SQLite conserve son empreinte SHA-256. Cette empreinte permet de vérifier le jeton présenté sans exposer le lien utilisable dans la base.
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : envoi simulé dans `courriels-reinitialisation.log`, à côté de la base SQLite.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
@@ -146,7 +146,7 @@ La moyenne enregistrée est une copie de la moyenne annuelle calculée depuis le
 | Accès au journal avec un compte non administrateur | Refus (403) | HTTP 403 pour un étudiant et un enseignant connectés. |
 | Changement de statut non autorisé par un utilisateur | Refus | HTTP 403 pour les comptes étudiant et enseignant. Les transitions interdites sont refusées et l’historique reste sans événement pour ces demandes. |
 
-**Autres tests réalisés** — Recette HTTP sur une base SQLite temporaire le 11 décembre 2026. Connexion réussie avec le nouveau mot de passe, ancien mot de passe refusé, confirmation différente rejetée et jeton CSRF invalide refusé. Test SQLite en mémoire de la migration de la table d’historique, de l’enregistrement de création et de changement de statut, de la moyenne annuelle instantanée, de l’utilisateur responsable et du refus d’une transition invalide.
+**Autres tests réalisés :** Recette HTTP sur une base SQLite temporaire le 11 décembre 2026. Connexion réussie avec le nouveau mot de passe, ancien mot de passe refusé, confirmation différente rejetée et jeton CSRF invalide refusé. Test SQLite en mémoire de la migration de la table d’historique, de l’enregistrement de création et de changement de statut, de la moyenne annuelle instantanée, de l’utilisateur responsable et du refus d’une transition invalide.
 
 Pour le journal, la recette a vérifié l’enregistrement des deux types de suppression, les changements de rôle et la fermeture d’une session dont les droits ont changé. Une suppression bloquée par les relations de la base n’a produit aucun événement. Les filtres et la pagination ont été vérifiés, y compris une date à cheval sur minuit entre UTC et Nairobi. Les événements ne contiennent ni mot de passe, ni hachage de mot de passe, ni jeton.
 
@@ -158,10 +158,12 @@ Les six tests du tableau ont été rejoués sur une base neuve. Le détail d’u
 
 - [x] Dépôt Git propre, avec un historique de commits lisible
 - [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [x] Schéma, migrations et données SQLite de démonstration vérifiés sur une base neuve
+- [x] `schema.sql` et `seed.sql` à jour
 - [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Référence du commit de remise** — Depuis la racine du dépôt, `git log -1 --format=%H -- Avancement_binome_niveau3_partie1.md` donne l’identifiant du commit qui contient cette version du rapport.
+Le schéma et les données de démonstration ont été testés sur une base neuve avec `scripts/sqlit-init.sql` et `scripts/seeds/seed_iavo.sql`, selon l’ordre de lancement du README.
+
+**Adresse du dernier commit :** 
 
 ---
 
@@ -175,7 +177,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Codex avait d’abord placé l’adresse e-mail dans une table de profil séparée. La comparaison du modèle de données et du schéma SQLite a montré l’écart avec la consigne. Les adresses existantes ont été transférées dans `utilisateur.email`, puis la connexion et la réinitialisation ont été retestées.
 
 ---
 
@@ -202,10 +204,10 @@ Une ligne par séance de travail.
 
 ## Bilan de la partie 1
 
-**Points réussis :** …
+**Points réussis :** La réinitialisation et la vérification de l’e-mail fonctionnent avec des liens à usage unique. Le journal et le détail d’une inscription permettent de retrouver l’auteur et la date des actions contrôlées.
 
-**Difficultés principales :** …
+**Difficultés principales :** Intégrer les modifications des deux branches, migrer les adresses des comptes existants et conserver l’ancienne adresse active pendant la confirmation de la nouvelle.
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** Le lien contient un jeton aléatoire et la base conserve son empreinte. Le serveur vérifie cette empreinte, la date d’expiration et l’usage du jeton avant d’autoriser l’action.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Présenter l’envoi simulé et les refus d’accès pendant la démonstration. Discuter de la durée de conservation du journal des actions.
