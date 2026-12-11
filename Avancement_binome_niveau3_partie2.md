@@ -79,16 +79,26 @@ La recette HTTP a confirmé le retour de la moyenne de 14,50/20 après restaurat
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : seuil fixe de 5 places restantes ou moins pour l’année académique sélectionnée. Le calcul soustrait les inscriptions validées ou clôturées de la capacité de la classe. Les classes sans capacité renseignée sont exclues.
+- Critère d'une commande en retard : une inscription encore au statut Brouillon, créée depuis au moins 7 jours.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
-```sql
-…
-```
-
----
+SELECT c.id_classe,
+       c.libelle,
+       c.nbr_etudiant AS capacite,
+       COUNT(i.id_inscription) AS effectif,
+       c.nbr_etudiant - COUNT(i.id_inscription) AS places_restantes
+FROM classe c
+LEFT JOIN inscription i
+       ON i.id_classe = c.id_classe
+      AND i.anne_academique = :annee
+      AND i.statut IN ('validee', 'cloturee')
+WHERE c.nbr_etudiant IS NOT NULL
+  AND (:classe IS NULL OR c.id_classe = :classe)
+GROUP BY c.id_classe, c.libelle, c.nbr_etudiant
+HAVING c.nbr_etudiant - COUNT(i.id_inscription) <= :seuil
+ORDER BY places_restantes, c.libelle;
 
 ## Étape 3 : Préférences de l'utilisateur
 
