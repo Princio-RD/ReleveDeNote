@@ -71,11 +71,11 @@ La recette HTTP a confirmé le retour de la moyenne de 14,50/20 après restaurat
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 11/12/2026 | ETU 1 |
+| Alerte de commandes en retard | [x] | 11/12/2026 | ETU 1 |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 11/12/2026 | ETU 1 |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 11/12/2026 | ETU 1 |
+| Calcul des alertes réalisé côté base de données | [x] | 11/12/2026 | ETU 1 |
 
 **Définitions retenues :**
 
