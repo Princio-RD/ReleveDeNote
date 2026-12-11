@@ -23,9 +23,20 @@ class UtilisateurModel extends Model
 	public function coordonnees(int $id): array
 	{
 		$this->assurerTableProfil();
-		$requete = $this->pdo->prepare('SELECT nom_affiche, email FROM profil_utilisateur WHERE id_utilisateur = ?');
+		$requete = $this->pdo->prepare(
+			'SELECT COALESCE(p.nom_affiche, \'\') AS nom_affiche,
+			        u.nom_utilisateur AS email, u.email_verified_at, u.pending_email
+			 FROM utilisateur u
+			 LEFT JOIN profil_utilisateur p ON p.id_utilisateur = u.id_utilisateur
+			 WHERE u.id_utilisateur = ?'
+		);
 		$requete->execute([$id]);
-		return $requete->fetch() ?: ['nom_affiche' => '', 'email' => ''];
+		return $requete->fetch() ?: [
+			'nom_affiche' => '',
+			'email' => '',
+			'email_verified_at' => null,
+			'pending_email' => null,
+		];
 	}
 
 	public function enregistrerProfil(int $id, string $login, ?string $hache, string $nom, string $email): void
@@ -51,7 +62,8 @@ class UtilisateurModel extends Model
 		return $this->pdo->query(
 			'SELECT u.id_utilisateur, u.nom_utilisateur, u.role, u.id_etudiant,
 			        e.nom AS etudiant_nom, e.prenom AS etudiant_prenom,
-			        u.id_enseignant, ens.nom AS enseignant_nom, ens.prenom AS enseignant_prenom
+			        u.id_enseignant, ens.nom AS enseignant_nom, ens.prenom AS enseignant_prenom,
+			        u.email_verified_at, u.pending_email
 			 FROM utilisateur u
 			 LEFT JOIN etudiant e ON e.id_etudiant = u.id_etudiant
 			 LEFT JOIN enseignant ens ON ens.id_enseignant = u.id_enseignant
@@ -143,12 +155,20 @@ class UtilisateurModel extends Model
 		return $requete->fetch() !== false;
 	}
 
-	public function creer(string $login, string $hache, string $role, ?int $idEtudiant, ?int $idEnseignant = null): void
+	public function creer(
+		string $login,
+		string $hache,
+		string $role,
+		?int $idEtudiant,
+		?int $idEnseignant = null
+	): int
 	{
 		$this->pdo->prepare(
 			'INSERT INTO utilisateur (nom_utilisateur, mdp, role, id_etudiant, id_enseignant)
 			 VALUES (?, ?, ?, ?, ?)'
 		)->execute([$login, $hache, $role, $idEtudiant, $idEnseignant]);
+
+		return (int) $this->pdo->lastInsertId();
 	}
 
 	/** Met à jour l'identifiant, et le mot de passe seulement si un hachage est fourni. */

@@ -134,6 +134,7 @@ if ($role === 'ADMIN') {
 							</span>
 						</div>
 					<?php endif; ?>
+					<a class="sidebar-nav__link" href="/verification">Adresse e-mail</a>
 					<form class="sidebar__logout-form" method="post" action="/logout">
 						<?= csrf_field() ?>
 						<button class="sidebar-nav__link sidebar-nav__logout" type="submit">

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\config\Auth;
+use app\models\EmailVerificationModel;
 use app\models\LoginAttemptModel;
 use app\models\InvitationModel;
 use app\models\UtilisateurModel;
@@ -19,7 +20,7 @@ class AuthController extends Controller
 	public function formulaireActivation(): void
 	{
 		if (Auth::check()) {
-			Auth::redirect(Auth::home((string) Auth::role()));
+			Auth::redirect('/verification');
 		}
 		Flight::response()->header('Cache-Control', 'no-store');
 		View::page('activation', [], 'Activer un compte étudiant');
@@ -36,17 +37,28 @@ class AuthController extends Controller
 
 		$code = trim((string) ($_POST['code'] ?? ''));
 		$login = trim((string) ($_POST['nom_utilisateur'] ?? ''));
+		if (filter_var($login, FILTER_VALIDATE_EMAIL) !== false) {
+			$login = strtolower($login);
+		}
 		$motDePasse = (string) ($_POST['mot_de_passe'] ?? '');
-		if (!preg_match('/\A[a-f0-9]{48}\z/', $code) || $login === '' || strlen($login) > 120
+		if (!preg_match('/\A[a-f0-9]{48}\z/', $code) || $login === '' || strlen($login) > 254
 			|| strlen($motDePasse) < 8 || strlen($motDePasse) > 72
+			|| filter_var($login, FILTER_VALIDATE_EMAIL) === false
 			|| !(new InvitationModel())->activer($code, $login, password_hash($motDePasse, PASSWORD_DEFAULT))) {
 			flash_input(['nom_utilisateur' => $login]);
-			flash('error', 'Vérifiez le code, choisissez un identifiant disponible et un mot de passe de 8 à 72 octets.');
+			flash('error', 'Vérifiez le code, saisissez une adresse e-mail disponible et un mot de passe de 8 à 72 octets.');
 			redirect_to('/activer');
 		}
 
-		flash('success', 'Compte activé. Vous pouvez vous connecter.');
-		redirect_to('/login');
+		$model = new UtilisateurModel();
+		$utilisateur = $model->parLogin($login);
+		if ($utilisateur === null) {
+			throw new \RuntimeException('Le compte vient d’être activé mais reste introuvable.');
+		}
+		(new EmailVerificationModel())->demander((int) $utilisateur['id_utilisateur'], $login);
+		Auth::login($utilisateur + $model->coordonnees((int) $utilisateur['id_utilisateur']));
+		flash('success', 'Compte activé. Confirmez votre adresse avec le lien simulé dans app/log/email-verification.log.');
+		redirect_to('/verification');
 	}
 
 	public function formulaire(): void
@@ -65,6 +77,9 @@ class AuthController extends Controller
 		}
 
 		$login = trim((string) ($_POST['nom_utilisateur'] ?? ''));
+		if (filter_var($login, FILTER_VALIDATE_EMAIL) !== false) {
+			$login = strtolower($login);
+		}
 		$motDePasse = (string) ($_POST['mot_de_passe'] ?? '');
 
 		if (csrf_check() === false) {
@@ -103,7 +118,10 @@ class AuthController extends Controller
 
 		$tentatives->clearPair($ipAddress, $login);
 		Auth::login($utilisateur + $model->coordonnees((int) $utilisateur['id_utilisateur']));
-		Auth::redirect(Auth::home((string) Auth::role()));
+		$verification = new EmailVerificationModel();
+		Auth::redirect($verification->estVerifie((int) $utilisateur['id_utilisateur'])
+			? Auth::home((string) Auth::role())
+			: '/verification');
 	}
 
 	public function deconnexion(): void
