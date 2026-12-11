@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Scolaris — ITUniversity</title>
-    <link rel="stylesheet" href="/assets/accueil-public.css">
+    <link rel="stylesheet" href="/assets/accueil-public.css?v=4">
 </head>
 <body class="public-landing">
     <main>

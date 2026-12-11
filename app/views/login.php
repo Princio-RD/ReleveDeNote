@@ -42,6 +42,7 @@ $login = $login ?? '';
 				<button class="btn btn--block" type="submit">Se connecter</button>
 			</div>
 		</form>
+		<p><a href="/mot-de-passe-oublie">Mot de passe oublié ?</a></p>
 	</section>
 
 	<p class="auth__help">
