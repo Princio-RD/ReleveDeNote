@@ -272,6 +272,6 @@ Chaque tâche ne dépend de rien d'autre.
 - [x] Journal des actions sensibles — enregistrer les échecs de connexion, les suppressions et les changements de rôle. Afficher une liste paginée et filtrable sous `/admin/journal`, réservée à l’administration.
   - Recette HTTP du 11 décembre 2026 sur SQLite temporaire. Échecs connus et inconnus, archivage, suppressions définitives, refus de suppression avec données liées et changements de rôle validés.
   - Filtres par action, compte et date, pagination et refus HTTP 403 pour les comptes étudiant et enseignant vérifiés.
-- [ ] Historique des statuts des inscriptions — conserver chaque transition avec les deux statuts, l’auteur et la date, puis afficher cet historique dans le détail de l’inscription. Les transitions sont déjà contrôlées côté serveur.
-- [ ] Tests de sécurité — vérifier l’expiration et l’usage unique du jeton, le traitement identique des adresses, la limitation des demandes et les refus d’accès.
-- [ ] Jalon de la partie 1 — compléter le rapport, les scripts SQLite et le README, puis préparer la démonstration et relever le commit de remise.
+- [x] Historique des statuts des inscriptions — conserver chaque transition avec les deux statuts, l’auteur et la date, puis afficher cet historique dans le détail de l’inscription.
+- [x] Tests de sécurité — vérifier l’expiration et l’usage unique du jeton, le traitement identique des adresses, la limitation des demandes et les refus d’accès.
+- [x] Jalon de la partie 1 — rapport, scripts SQLite et README vérifiés. Journal de séance complété et log de vérification retiré du suivi dans le commit de remise.

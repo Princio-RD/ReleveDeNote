@@ -25,21 +25,12 @@ final class SchemaScolarite
 			'email_verification_expires_at' => 'INTEGER',
 			'email_verification_last_sent_at' => 'INTEGER',
 		];
-<<<<<<< Updated upstream
-		$verificationAJour = count(array_intersect($colonnesVerification, $colonnesUtilisateur)) === count($colonnesVerification);
-		$colonnesUtilisateur = $db->query('PRAGMA table_info(utilisateur)')->fetchAll(PDO::FETCH_COLUMN, 1);
 		$ancienProfil = $db->query("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'profil_utilisateur'")->fetchColumn();
 		$historiqueExiste = $db->query("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'historique_inscription'")->fetchColumn();
 		if (in_array('deleted_at', $colonnes, true) && in_array('coefficient_saisi', $colonnes, true)
-			&& in_array('statut', $colonnesInscription, true) && in_array('email', $colonnesUtilisateur, true)
-			&& in_array('nom_affiche', $colonnesUtilisateur, true) && $verificationAJour
-			&& $ancienProfil === false && $historiqueExiste !== false) {
-=======
-		$ancienProfil = $db->query("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'profil_utilisateur'")->fetchColumn();
-		if (in_array('deleted_at', $colonnes, true) && in_array('coefficient_saisi', $colonnes, true)
 			&& in_array('statut', $colonnesInscription, true)
-			&& array_diff(array_keys($ajoutsUtilisateur), $colonnesUtilisateur) === [] && $ancienProfil === false) {
->>>>>>> Stashed changes
+			&& array_diff(array_keys($ajoutsUtilisateur), $colonnesUtilisateur) === []
+			&& $ancienProfil === false && $historiqueExiste !== false) {
 			return;
 		}
 
@@ -75,7 +66,6 @@ final class SchemaScolarite
 					FROM profil_utilisateur p WHERE p.id_utilisateur = u.id_utilisateur");
 				$db->exec('DROP TABLE profil_utilisateur');
 			}
-<<<<<<< Updated upstream
 			$db->exec("CREATE TABLE IF NOT EXISTS historique_inscription (
 				id_historique INTEGER PRIMARY KEY AUTOINCREMENT,
 				id_inscription INTEGER NOT NULL,
@@ -89,10 +79,8 @@ final class SchemaScolarite
 			)");
 			$db->exec('CREATE INDEX IF NOT EXISTS idx_historique_inscription_date
 				ON historique_inscription (id_inscription, date_changement, id_historique)');
-=======
 			$db->exec("UPDATE utilisateur SET email = lower(nom_utilisateur)
 				WHERE email = '' AND email_verified_at IS NOT NULL AND instr(nom_utilisateur, '@') > 1");
->>>>>>> Stashed changes
 			$db->exec('COMMIT');
 		} catch (\Throwable $exception) {
 			$db->exec('ROLLBACK');

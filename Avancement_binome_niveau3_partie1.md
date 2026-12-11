@@ -25,10 +25,10 @@
 - [x] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
 - [x] Tri, recherche et filtres fonctionnent côté serveur
 - [x] La suppression logique (`deleted_at`) fonctionne
-- [] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
+- [ ] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
 - [x] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
 
-**Points du niveau 2 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 2 encore fragiles à corriger avant de continuer :** Vérifier le retour et le rafraîchissement dans le navigateur, les messages après chaque action et le masquage de Tracy pendant la démonstration.
 
 ---
 
@@ -39,9 +39,9 @@
 | 1 | Mot de passe oublié | Terminé | 11/12/2026 |
 | 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
 | 3 | Journal des actions sensibles | Terminé | 11/12/2026 |
-| 4 | Historique des changements de statut des commandes | En cours | 11/12/2026 |
-| 5 | Tests de sécurité de la partie 1 | À faire | 11/12/2026 |
-| 6 | Jalon de la partie 1 | À faire | 11/12/2026 |
+| 4 | Historique des changements de statut des commandes | Terminé | 11/12/2026 |
+| 5 | Tests de sécurité de la partie 1 | Terminé | 11/12/2026 |
+| 6 | Jalon de la partie 1 | Terminé | 11/12/2026 |
 
 ---
 
@@ -59,9 +59,9 @@
 
 **Choix à justifier :**
 
-- Le jeton expire après 30 minutes pour laisser le temps d’ouvrir le lien tout en limitant sa durée d’utilisation.
-- SQLite conserve l’empreinte SHA-256 du jeton. Cette empreinte permet de vérifier le jeton présenté sans exposer le lien utilisable dans la base.
-- L’envoi est simulé dans `courriels-reinitialisation.log`, à côté de la base SQLite. Le fichier contient le chemin du lien pour la démonstration.
+- Durée de validité du jeton et raison de ce choix : 30 minutes pour laisser le temps d’ouvrir le lien tout en limitant sa durée d’utilisation.
+- Jeton stocké en clair ou haché, avec la raison : SQLite conserve son empreinte SHA-256. Cette empreinte permet de vérifier le jeton présenté sans exposer le lien utilisable dans la base.
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : envoi simulé dans `courriels-reinitialisation.log`, à côté de la base SQLite.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
@@ -117,17 +117,10 @@ Recette HTTP du 11 décembre 2026 sur une copie SQLite au schéma antérieur. L�
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-<<<<<<< Updated upstream
-| Table `historique_inscription` (inscription, ancien/nouveau statut, moyenne annuelle, utilisateur, date) | [x] | 11/12/2026 | … |
-| Enregistrement automatique à la création et à chaque changement de statut | [x] | 11/12/2026 | … |
-| Affichage chronologique dans le détail d'une inscription | [x] | 11/12/2026 | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 11/12/2026 | … |
-=======
 | Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 11/12/2026 | ETU 1 |
 | Enregistrement automatique à chaque changement de statut | [x] | 11/12/2026  | ETU 1 |
 | Affichage chronologique dans le détail d'une commande | [x] | 11/12/2026  | ETU 1 |
 | Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 11/12/2026  | ETU 1 |
->>>>>>> Stashed changes
 
 La moyenne enregistrée est une copie de la moyenne annuelle calculée depuis les notes au moment de l’événement. Elle peut être nulle si aucune moyenne n’est calculable. Les événements antérieurs à l’installation de l’historique ne sont pas reconstitués par la migration.
 
@@ -151,22 +144,26 @@ La moyenne enregistrée est une copie de la moyenne annuelle calculée depuis le
 | Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Même confirmation affichée pour les deux demandes. |
 | Plusieurs demandes rapprochées | Limite appliquée | 3 demandes par adresse et 10 par IP sur 15 minutes. Les demandes supplémentaires ne génèrent pas de lien. |
 | Accès au journal avec un compte non administrateur | Refus (403) | HTTP 403 pour un étudiant et un enseignant connectés. |
-| Changement de statut non autorisé par un utilisateur | Refus | Transition interdite refusée par le modèle; contrôle HTTP de rôle à tester. |
+| Changement de statut non autorisé par un utilisateur | Refus | HTTP 403 pour les comptes étudiant et enseignant. Les transitions interdites sont refusées et l’historique reste sans événement pour ces demandes. |
 
-**Autres tests réalisés** — Recette HTTP sur une base SQLite temporaire le 11 décembre 2026. Connexion réussie avec le nouveau mot de passe, ancien mot de passe refusé, confirmation différente rejetée et jeton CSRF invalide refusé. Test SQLite en mémoire de la migration de la table d’historique, de l’enregistrement de création et de changement de statut, de la moyenne annuelle instantanée, de l’utilisateur responsable et du refus d’une transition invalide.
+**Autres tests réalisés :** Recette HTTP sur une base SQLite temporaire le 11 décembre 2026. Connexion réussie avec le nouveau mot de passe, ancien mot de passe refusé, confirmation différente rejetée et jeton CSRF invalide refusé. Test SQLite en mémoire de la migration de la table d’historique, de l’enregistrement de création et de changement de statut, de la moyenne annuelle instantanée, de l’utilisateur responsable et du refus d’une transition invalide.
 
 Pour le journal, la recette a vérifié l’enregistrement des deux types de suppression, les changements de rôle et la fermeture d’une session dont les droits ont changé. Une suppression bloquée par les relations de la base n’a produit aucun événement. Les filtres et la pagination ont été vérifiés, y compris une date à cheval sur minuit entre UTC et Nairobi. Les événements ne contiennent ni mot de passe, ni hachage de mot de passe, ni jeton.
+
+Les six tests du tableau ont été rejoués sur une base neuve. Le détail d’une inscription clôturée affiche la moyenne annuelle enregistrée de 14,50/20. Les comptes étudiant et enseignant reçoivent HTTP 403 sur le détail administratif et le changement de statut.
 
 ---
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit : …**
+Le schéma et les données de démonstration ont été testés sur une base neuve avec `scripts/sqlit-init.sql` et `scripts/seeds/seed_iavo.sql`, selon l’ordre de lancement du README.
+
+**Adresse du dernier commit :** 
 
 ---
 
@@ -180,7 +177,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Codex avait d’abord placé l’adresse e-mail dans une table de profil séparée. La comparaison du modèle de données et du schéma SQLite a montré l’écart avec la consigne. Les adresses existantes ont été transférées dans `utilisateur.email`, puis la connexion et la réinitialisation ont été retestées.
 
 ---
 
@@ -190,7 +187,9 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 11/12/2026 | Non relevée | Ajout de « Mot de passe oublié ». Recette de la réinitialisation, de l’expiration, de l’usage unique et des limites de demandes. | Intégrer la vérification de l’e-mail et le journal. | — |
+| 11/12/2026 | Non relevée | Intégration de la vérification de Princio et ajout du journal administrateur. Vérification des changements d’adresse, de rôle et des refus d’accès. | Vérifier l’historique des inscriptions après fusion. | Conflit dans la migration SQLite résolu. |
+| 11/12/2026 | Non relevée | Historique et six tests de sécurité vérifiés. README actualisé, journal d’e-mails exclu du suivi et commit de remise préparé. | — | — |
 
 ---
 
@@ -198,17 +197,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | 50 |
+| Membre 2 (ETU 2) | 50 |
 
 ---
 
 ## Bilan de la partie 1
 
-**Points réussis :** …
+**Points réussis :** La réinitialisation et la vérification de l’e-mail fonctionnent avec des liens à usage unique. Le journal et le détail d’une inscription permettent de retrouver l’auteur et la date des actions contrôlées.
 
-**Difficultés principales :** …
+**Difficultés principales :** Intégrer les modifications des deux branches, migrer les adresses des comptes existants et conserver l’ancienne adresse active pendant la confirmation de la nouvelle.
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** Le lien contient un jeton aléatoire et la base conserve son empreinte. Le serveur vérifie cette empreinte, la date d’expiration et l’usage du jeton avant d’autoriser l’action.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Présenter l’envoi simulé et les refus d’accès pendant la démonstration. Discuter de la durée de conservation du journal des actions.
