@@ -55,8 +55,10 @@ class MatiereModel extends Model
 		$this->pdo->prepare('UPDATE matiere SET libelle = ? WHERE id_matiere = ?')->execute([$libelle, $id]);
 	}
 
-	public function supprimer(int $id): void
+	public function supprimer(int $id): bool
 	{
-		$this->pdo->prepare('DELETE FROM matiere WHERE id_matiere = ?')->execute([$id]);
+		$requete = $this->pdo->prepare('DELETE FROM matiere WHERE id_matiere = ?');
+		$requete->execute([$id]);
+		return $requete->rowCount() === 1;
 	}
 }

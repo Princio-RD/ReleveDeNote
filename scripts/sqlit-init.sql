@@ -78,6 +78,8 @@ CREATE TABLE IF NOT EXISTS utilisateur (
     id_utilisateur INTEGER PRIMARY KEY AUTOINCREMENT,
     nom_utilisateur TEXT NOT NULL UNIQUE,
     mdp TEXT NOT NULL,
+    nom_affiche TEXT NOT NULL DEFAULT '',
+    email TEXT NOT NULL DEFAULT '',
     id_etudiant INTEGER UNIQUE,
     role TEXT NOT NULL DEFAULT 'ETUDIANT'
         CHECK (role IN ('ADMIN', 'ETUDIANT','ENSEIGNANT')),

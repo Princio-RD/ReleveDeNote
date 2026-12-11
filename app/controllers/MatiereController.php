@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\config\Auth;
+use app\models\JournalModel;
 use app\models\MatiereModel;
 use app\utils\View;
 use PDOException;
@@ -125,7 +126,10 @@ class MatiereController extends Controller
 		}
 
 		try {
-			$model->supprimer($id);
+			if (!(new JournalModel())->supprimer(fn () => $model->supprimer($id), 'matiere', $id, Auth::id())) {
+				(new ErrorController($this->app))->introuvable();
+				return;
+			}
 			flash('success', 'Matière supprimée.');
 		} catch (PDOException $exception) {
 			flash('error', 'Suppression impossible : cette matière est utilisée dans un semestre ou une note.');

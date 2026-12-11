@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\config;
 
+use app\models\UtilisateurModel;
 use app\utils\View;
 use Flight;
 
@@ -66,6 +67,22 @@ class Auth
 		$user = self::user();
 
 		return ($user === null || ($user['id_etudiant'] ?? null) === null) ? null : (int) $user['id_etudiant'];
+	}
+
+	public static function actualiserSession(): void
+	{
+		$session = self::user();
+		if ($session === null) {
+			return;
+		}
+
+		$compte = (new UtilisateurModel())->parId((int) $session['id']);
+		if ($compte === null || $compte['role'] !== $session['role']
+			|| (int) $compte['id_etudiant'] !== (int) ($session['id_etudiant'] ?? 0)
+			|| (int) $compte['id_enseignant'] !== (int) ($session['id_enseignant'] ?? 0)) {
+			self::logout();
+			self::redirect('/login');
+		}
 	}
 
 	/**

@@ -6,6 +6,7 @@ namespace app\controllers;
 
 use app\config\Auth;
 use app\models\MatiereModel;
+use app\models\JournalModel;
 use app\models\MatiereSemestreModel;
 use app\models\SemestreModel;
 use app\models\UtilisateurModel;
@@ -140,7 +141,10 @@ class MatiereSemestreController extends Controller
 		}
 
 		try {
-			$model->supprimer($id);
+			if (!(new JournalModel())->supprimer(fn () => $model->supprimer($id), 'matiere_semestre', $id, Auth::id())) {
+				(new ErrorController($this->app))->introuvable();
+				return;
+			}
 			flash('success', 'Matière retirée du semestre.');
 		} catch (PDOException $exception) {
 			flash('error', 'Suppression impossible : des notes existent pour cette matière.');
