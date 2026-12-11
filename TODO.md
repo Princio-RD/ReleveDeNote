@@ -267,7 +267,8 @@ Chaque tâche ne dépend de rien d'autre.
   - Le lien expire après 30 minutes. Un nouveau lien remplace le précédent. La limite est de 3 demandes par adresse e-mail et 10 par adresse IP sur 15 minutes.
   - Pour la démonstration, renseigner une adresse unique dans le profil du compte, se déconnecter et demander le lien. Ouvrir le chemin indiqué dans `data/courriels-reinitialisation.log` avec l’adresse du serveur local. Le fichier se trouve à côté de la base SQLite utilisée.
   - Recette HTTP sur une base SQLite temporaire. Réinitialisation, connexion avec le nouveau mot de passe, refus de l’ancien, jeton expiré ou réutilisé, confirmation différente, jeton CSRF invalide, message identique et limites de demandes vérifiés.
-- [ ] Vérification de l’e-mail — envoyer et permettre de renvoyer un lien de confirmation, limiter les accès avant vérification et conserver l’ancienne adresse jusqu’à la confirmation de la nouvelle.
+- [x] Vérification de l’e-mail — envoyer et permettre de renvoyer un lien de confirmation, limiter les accès avant vérification et conserver l’ancienne adresse jusqu’à la confirmation de la nouvelle.
+  - Recette HTTP du 11 décembre 2026 après intégration. Invitation, blocage avant confirmation, renvoi, usage unique, changement d’adresse et réinitialisation sur la nouvelle adresse vérifiée.
 - [x] Journal des actions sensibles — enregistrer les échecs de connexion, les suppressions et les changements de rôle. Afficher une liste paginée et filtrable sous `/admin/journal`, réservée à l’administration.
   - Recette HTTP du 11 décembre 2026 sur SQLite temporaire. Échecs connus et inconnus, archivage, suppressions définitives, refus de suppression avec données liées et changements de rôle validés.
   - Filtres par action, compte et date, pagination et refus HTTP 403 pour les comptes étudiant et enseignant vérifiés.

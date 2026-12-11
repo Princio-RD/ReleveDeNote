@@ -24,7 +24,7 @@ if ($adresse === '' && !$estVerifie && filter_var($profile['email'], FILTER_VALI
 <?php endif; ?>
 
 <?php if ($estVerifie && $profile['pending_email'] !== null): ?>
-	<p>Nouvelle adresse en attente : <?= e($profile['pending_email']) ?>. L’identifiant actuel reste actif jusqu’à confirmation.</p>
+	<p>Nouvelle adresse en attente : <?= e($profile['pending_email']) ?>. L’adresse actuelle reste active jusqu’à confirmation.</p>
 <?php endif; ?>
 
 <section class="card">

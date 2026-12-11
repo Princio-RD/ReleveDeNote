@@ -37,9 +37,9 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 11/12/2026 |
-| 2 | Vérification de l'adresse e-mail | À faire | 11/12/2026 |
+| 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
 | 3 | Journal des actions sensibles | Terminé | 11/12/2026 |
-| 4 | Historique des changements de statut des commandes | À faire | 11/12/2026 |
+| 4 | Historique des changements de statut des commandes | En cours | 11/12/2026 |
 | 5 | Tests de sécurité de la partie 1 | À faire | 11/12/2026 |
 | 6 | Jalon de la partie 1 | À faire | 11/12/2026 |
 
@@ -84,7 +84,9 @@ Après une réinitialisation réussie, le jeton est consommé et une deuxième u
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+Après connexion, un compte non vérifié peut demander ou renvoyer le lien, confirmer son adresse et se déconnecter. Les autres fonctions exigent la confirmation de l’adresse. Lors d’un changement, l’adresse vérifiée reste valable pour la connexion et la réinitialisation jusqu’à la confirmation de sa remplaçante.
+
+Recette HTTP du 11 décembre 2026 sur une copie SQLite au schéma antérieur. L’activation sur invitation, le renvoi, le refus du lien précédent, la conservation de l’ancienne adresse jusqu’à confirmation et la réinitialisation sur la nouvelle adresse ont été vérifiés.
 
 ---
 
@@ -115,16 +117,28 @@ Après une réinitialisation réussie, le jeton est consommé et une deuxième u
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+<<<<<<< Updated upstream
+| Table `historique_inscription` (inscription, ancien/nouveau statut, moyenne annuelle, utilisateur, date) | [x] | 11/12/2026 | … |
+| Enregistrement automatique à la création et à chaque changement de statut | [x] | 11/12/2026 | … |
+| Affichage chronologique dans le détail d'une inscription | [x] | 11/12/2026 | … |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 11/12/2026 | … |
+=======
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 11/12/2026 | ETU 1 |
+| Enregistrement automatique à chaque changement de statut | [x] | 11/12/2026  | ETU 1 |
+| Affichage chronologique dans le détail d'une commande | [x] | 11/12/2026  | ETU 1 |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 11/12/2026  | ETU 1 |
+>>>>>>> Stashed changes
 
-**Transitions autorisées (à compléter) :**
+La moyenne enregistrée est une copie de la moyenne annuelle calculée depuis les notes au moment de l’événement. Elle peut être nulle si aucune moyenne n’est calculable. Les événements antérieurs à l’installation de l’historique ne sont pas reconstitués par la migration.
+
+**Transitions autorisées :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| Brouillon | Validée, Annulée | Administrateur |
+| Validée | Clôturée, Annulée | Administrateur |
+| Clôturée | Aucune | Administrateur |
+| Annulée | Brouillon | Administrateur |
 
 ---
 
@@ -137,9 +151,9 @@ Après une réinitialisation réussie, le jeton est consommé et une deuxième u
 | Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Même confirmation affichée pour les deux demandes. |
 | Plusieurs demandes rapprochées | Limite appliquée | 3 demandes par adresse et 10 par IP sur 15 minutes. Les demandes supplémentaires ne génèrent pas de lien. |
 | Accès au journal avec un compte non administrateur | Refus (403) | HTTP 403 pour un étudiant et un enseignant connectés. |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Changement de statut non autorisé par un utilisateur | Refus | Transition interdite refusée par le modèle; contrôle HTTP de rôle à tester. |
 
-**Autres tests réalisés** — Recette HTTP sur une base SQLite temporaire le 11 décembre 2026. Connexion réussie avec le nouveau mot de passe, ancien mot de passe refusé, confirmation différente rejetée et jeton CSRF invalide refusé.
+**Autres tests réalisés** — Recette HTTP sur une base SQLite temporaire le 11 décembre 2026. Connexion réussie avec le nouveau mot de passe, ancien mot de passe refusé, confirmation différente rejetée et jeton CSRF invalide refusé. Test SQLite en mémoire de la migration de la table d’historique, de l’enregistrement de création et de changement de statut, de la moyenne annuelle instantanée, de l’utilisateur responsable et du refus d’une transition invalide.
 
 Pour le journal, la recette a vérifié l’enregistrement des deux types de suppression, les changements de rôle et la fermeture d’une session dont les droits ont changé. Une suppression bloquée par les relations de la base n’a produit aucun événement. Les filtres et la pagination ont été vérifiés, y compris une date à cheval sur minuit entre UTC et Nairobi. Les événements ne contiennent ni mot de passe, ni hachage de mot de passe, ni jeton.
 

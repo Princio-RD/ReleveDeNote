@@ -192,9 +192,14 @@ class AuthController extends Controller
 
 		$ipAddress = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
 		$model = new UtilisateurModel();
-		$utilisateur = $model->parLogin($login);
-		if ($utilisateur === null && filter_var($login, FILTER_VALIDATE_EMAIL)) {
-			$utilisateur = $model->compteParEmail(strtolower($login));
+		if (filter_var($login, FILTER_VALIDATE_EMAIL)) {
+			$utilisateur = $model->compteParEmail($login);
+			if ($utilisateur === null) {
+				$nouveauCompte = $model->parLogin($login);
+				$utilisateur = ($nouveauCompte['email'] ?? null) === '' ? $nouveauCompte : null;
+			}
+		} else {
+			$utilisateur = $model->parLogin($login);
 		}
 		$identifiantCompte = $utilisateur['nom_utilisateur'] ?? $login;
 		$tentatives = new LoginAttemptModel();

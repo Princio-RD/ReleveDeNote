@@ -89,37 +89,81 @@ final class InscriptionModel
             ->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function creer(int $etudiant, int $classe, string $annee, bool $brouillon = false): bool
+    public function creer(int $etudiant, int $classe, string $annee, int $idUtilisateur, bool $brouillon = false): bool
     {
+        $statut = $brouillon ? 'brouillon' : 'validee';
         $statement = $this->db->prepare(
             'INSERT INTO inscription (id_etudiant, id_classe, anne_academique, statut)
              VALUES (:etudiant, :classe, :annee, :statut)
              ON CONFLICT (id_etudiant, anne_academique) DO NOTHING'
         );
-        $statement->execute(['etudiant' => $etudiant, 'classe' => $classe, 'annee' => $annee,
-            'statut' => $brouillon ? 'brouillon' : 'validee']);
+        $this->db->beginTransaction();
+        try {
+            $statement->execute([
+                'etudiant' => $etudiant,
+                'classe' => $classe,
+                'annee' => $annee,
+                'statut' => $statut,
+            ]);
+            if ($statement->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
 
-        return $statement->rowCount() === 1;
+            $this->enregistrerHistorique((int) $this->db->lastInsertId(), null, $statut, null, $idUtilisateur);
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $exception) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $exception;
+        }
     }
 
-    public function changerStatut(int $id, string $actuel, string $suivant): bool
+    public function changerStatut(int $id, string $actuel, string $suivant, int $idUtilisateur): bool
     {
-        if (!in_array($suivant, self::TRANSITIONS[$actuel] ?? [], true)) {
+        if ($idUtilisateur < 1 || !in_array($suivant, self::TRANSITIONS[$actuel] ?? [], true)) {
             return false;
         }
-        $requete = $this->db->prepare(
-            "UPDATE inscription SET statut = :suivant
-             WHERE id_inscription = :id AND statut = :actuel
-               AND (:suivant <> 'annulee' OR NOT EXISTS (SELECT 1 FROM note WHERE id_inscription = :id))"
-        );
-        $requete->execute(['suivant' => $suivant, 'id' => $id, 'actuel' => $actuel]);
-        return $requete->rowCount() === 1;
+
+        $this->db->beginTransaction();
+        try {
+            $moyenne = null;
+            if (in_array($actuel, ['validee', 'cloturee'], true)) {
+                $moyenne = (new MoyenneModel($this->db))->annuelle($id);
+            }
+
+            $requete = $this->db->prepare(
+                "UPDATE inscription SET statut = :suivant
+                 WHERE id_inscription = :id AND statut = :actuel
+                   AND (:suivant <> 'annulee' OR NOT EXISTS (SELECT 1 FROM note WHERE id_inscription = :id))"
+            );
+            $requete->execute(['suivant' => $suivant, 'id' => $id, 'actuel' => $actuel]);
+            if ($requete->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            if (in_array($suivant, ['validee', 'cloturee'], true)) {
+                $moyenne = (new MoyenneModel($this->db))->annuelle($id);
+            }
+            $this->enregistrerHistorique($id, $actuel, $suivant, $moyenne, $idUtilisateur);
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $exception) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $exception;
+        }
     }
 
     public function trouver(int $id): ?array
     {
         $statement = $this->db->prepare(
-            'SELECT i.id_etudiant, i.id_classe, i.anne_academique, i.statut, e.nom, e.prenom, c.libelle
+            'SELECT i.id_inscription, i.id_etudiant, i.id_classe, i.anne_academique, i.statut,
+                    e.matricule, e.nom, e.prenom, c.libelle
              FROM inscription i
              JOIN etudiant e ON e.id_etudiant = i.id_etudiant
              JOIN classe c ON c.id_classe = i.id_classe
@@ -128,6 +172,21 @@ final class InscriptionModel
         $statement->execute(['id' => $id]);
 
         return $statement->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    public function historique(int $id): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT h.id_historique, h.id_utilisateur, h.ancien_statut, h.nouveau_statut, h.moyenne,
+                    h.date_changement, u.nom_utilisateur AS utilisateur
+             FROM historique_inscription h
+             LEFT JOIN utilisateur u ON u.id_utilisateur = h.id_utilisateur
+             WHERE h.id_inscription = :id
+             ORDER BY h.date_changement, h.id_historique'
+        );
+        $statement->execute(['id' => $id]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function modifier(int $id, int $etudiant, int $classe, string $annee): bool
@@ -148,5 +207,26 @@ final class InscriptionModel
         $statement->execute(['id' => $id]);
 
         return $statement->rowCount() === 1;
+    }
+
+    private function enregistrerHistorique(
+        int $idInscription,
+        ?string $ancienStatut,
+        string $nouveauStatut,
+        ?float $moyenne,
+        int $idUtilisateur
+    ): void {
+        $statement = $this->db->prepare(
+            'INSERT INTO historique_inscription
+                (id_inscription, ancien_statut, nouveau_statut, moyenne, id_utilisateur)
+             VALUES (:inscription, :ancien, :nouveau, :moyenne, :utilisateur)'
+        );
+        $statement->execute([
+            'inscription' => $idInscription,
+            'ancien' => $ancienStatut,
+            'nouveau' => $nouveauStatut,
+            'moyenne' => $moyenne,
+            'utilisateur' => $idUtilisateur,
+        ]);
     }
 }

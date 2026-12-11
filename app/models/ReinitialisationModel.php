@@ -49,7 +49,7 @@ final class ReinitialisationModel extends Model
 
 			$compte = (new UtilisateurModel())->compteParEmail($email);
 			$jeton = null;
-			if ($compte !== null) {
+			if ($compte !== null && $compte['email_verified_at'] !== null) {
 				$jeton = bin2hex(random_bytes(32));
 				$this->pdo->prepare(
 					'INSERT INTO reinitialisation_mdp (id_utilisateur, empreinte, email, version_mdp, expire_a)
@@ -81,7 +81,8 @@ final class ReinitialisationModel extends Model
 			if ($preuve !== false) {
 				$model = new UtilisateurModel();
 				$compte = $model->compteParEmail($preuve['email']);
-				if ($compte !== null && (int) $compte['id_utilisateur'] === (int) $preuve['id_utilisateur']
+				if ($compte !== null && $compte['email_verified_at'] !== null
+					&& (int) $compte['id_utilisateur'] === (int) $preuve['id_utilisateur']
 					&& hash_equals($preuve['version_mdp'], hash('sha256', $compte['mdp']))) {
 					$model->changerMotDePasse((int) $compte['id_utilisateur'], $hache);
 					$modifie = true;

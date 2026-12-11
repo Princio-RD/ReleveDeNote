@@ -54,6 +54,7 @@ final class EmailVerificationController
 
 	public function formulaireLien(): void
 	{
+		$this->protegerLien();
 		$token = $_GET['token'] ?? '';
 		$token = is_string($token) ? $token : '';
 		$profile = (new EmailVerificationModel())->utilisateurDuJeton($token);
@@ -69,6 +70,7 @@ final class EmailVerificationController
 
 	public function confirmer(): void
 	{
+		$this->protegerLien();
 		if (!csrf_check()) {
 			Auth::forbidden();
 		}
@@ -90,10 +92,14 @@ final class EmailVerificationController
 			Auth::redirect(Auth::check() ? '/verification' : '/login');
 		}
 
-		if (Auth::id() === $resultat['id']) {
-			$_SESSION['user']['login'] = (new EmailVerificationModel())->profile($resultat['id'])['email'];
-		}
 		flash('success', 'Adresse e-mail vérifiée.');
 		Auth::redirect(Auth::check() ? Auth::home((string) Auth::role()) : '/login');
+	}
+
+	private function protegerLien(): void
+	{
+		\Tracy\Debugger::$showBar = false;
+		Flight::response()->header('Cache-Control', 'no-store');
+		Flight::response()->header('Referrer-Policy', 'no-referrer');
 	}
 }
