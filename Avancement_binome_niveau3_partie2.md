@@ -207,7 +207,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 11/12/2026 | Non relevée | Contrôle HTTP des nouvelles routes et recréation de SQLite avec la migration de capacité. | Corriger la reprise réseau et la commande du README. Finir la revue des droits et de l’historique Git, puis consigner la revue sur téléphone et ordinateur. | La commande actuelle du README omet la migration de capacité. |
+| 11/12/2026 | 1h | Contrôle HTTP des nouvelles routes et recréation de SQLite avec la migration de capacité. | Corriger la reprise réseau et la commande du README. Finir la revue des droits et de l’historique Git, puis consigner la revue sur téléphone et ordinateur. | La commande actuelle du README omet la migration de capacité. |
 
 ---
 
