@@ -1,18 +1,18 @@
--- Base de test neuve, après sqlit-init.sql puis sqlite-migration-iavo.sql.
+-- Base de test neuve, après sqlit-init.sql et les migrations Iavo et Princio.
 -- Mot de passe commun aux comptes fictifs : Iavo-Test-2026!
 PRAGMA foreign_keys = ON;
 BEGIN IMMEDIATE;
 
-INSERT INTO classe (id_classe, libelle) VALUES (1, 'L3 Informatique');
+INSERT INTO classe (id_classe, libelle, nbr_etudiant) VALUES (1, 'L3 Informatique', 7);
 
 INSERT INTO etudiant (id_etudiant, matricule, nom, prenom, date_naissance) VALUES
     (1, 'IAVO001', 'Rakoto', 'Mia', '2003-05-12'),
     (2, 'IAVO002', 'Rabe', 'Tiana', '2004-02-18'),
     (3, 'IAVO00', 'Rangita', 'Tiana', '2005-03-11');
 
-INSERT INTO inscription (id_inscription, id_etudiant, id_classe, anne_academique) VALUES
-    (1, 1, 1, '2026-2027'),
-    (2, 2, 1, '2026-2027');
+INSERT INTO inscription (id_inscription, id_etudiant, id_classe, anne_academique, date_creation) VALUES
+    (1, 1, 1, '2026-2027', CURRENT_TIMESTAMP),
+    (2, 2, 1, '2026-2027', CURRENT_TIMESTAMP);
 
 INSERT INTO matiere (id_matiere, libelle) VALUES
     (1, 'Développement web'),

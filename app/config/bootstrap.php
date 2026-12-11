@@ -49,6 +49,12 @@ if (php_sapi_name() !== 'cli' && session_status() === PHP_SESSION_NONE) {
 	session_start();
 }
 
+if (php_sapi_name() !== 'cli') {
+	$app->before('start', static function (): void {
+		dedupliquer_soumission();
+	});
+}
+
 /*
  * Load the services file.
  * A "service" is basically something special that you want to use in your app.

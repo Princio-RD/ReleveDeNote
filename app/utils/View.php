@@ -2,6 +2,8 @@
 
 namespace app\utils;
 
+use app\config\Auth;
+use app\models\PreferenceModel;
 use Flight;
 
 /**
@@ -24,6 +26,12 @@ class View
 	public static function page(string $view, array $data = [], string $title = 'Relevé de notes'): void
 	{
 		$app = Flight::app();
+		$id = Auth::id();
+		$preferences = $id === null ? PreferenceModel::DEFAUT : (new PreferenceModel())->pourUtilisateur($id);
+		$traductions = $preferences['langue'] === 'en' ? require dirname(__DIR__) . '/lang/en.php' : [];
+		$tr = static fn (string $texte): string => $traductions[$texte] ?? $texte;
+		$data['preferences'] = $preferences;
+		$data['tr'] = $tr;
 
 		ob_start();
 		$app->render($view, $data);
@@ -31,7 +39,7 @@ class View
 		unset($_SESSION['old_input']);
 
 		$app->render('layout', array_merge($data, [
-			'title'   => $title,
+			'title'   => $tr($title),
 			'content' => $content,
 		]));
 	}

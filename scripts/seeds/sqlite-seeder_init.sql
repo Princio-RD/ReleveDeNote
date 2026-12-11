@@ -1,6 +1,5 @@
 -- Jeu de démonstration SQLite.
--- À exécuter après sqlit-init.sql, sqlite-migration-iavo.sql
--- et migration-01-princio.sql sur une base initialisée.
+-- À exécuter après sqlit-init.sql et les migrations Iavo et Princio.
 --
 
 -- Les données peuvent être rejouées sans dupliquer les enregistrements.
@@ -15,9 +14,12 @@
 PRAGMA foreign_keys = ON;
 BEGIN IMMEDIATE;
 
-INSERT OR IGNORE INTO classe (libelle) VALUES
-    ('L3 Informatique'),
-    ('L2 Informatique');
+INSERT OR IGNORE INTO classe (libelle, nbr_etudiant) VALUES
+    ('L3 Informatique', 8),
+    ('L2 Informatique', 6);
+
+UPDATE classe SET nbr_etudiant = 8 WHERE libelle = 'L3 Informatique' AND nbr_etudiant IS NULL;
+UPDATE classe SET nbr_etudiant = 6 WHERE libelle = 'L2 Informatique' AND nbr_etudiant IS NULL;
 
 INSERT OR IGNORE INTO matiere (libelle) VALUES
     ('Algorithmique'),
@@ -97,8 +99,8 @@ WHERE m.libelle = 'Réseaux'
       WHERE ms.id_matiere = m.id_matiere AND ms.id_semestre = s.id_semestre
   );
 
-INSERT INTO inscription (id_etudiant, id_classe, anne_academique)
-SELECT e.id_etudiant, c.id_classe, '2026-2027'
+INSERT INTO inscription (id_etudiant, id_classe, anne_academique, date_creation)
+SELECT e.id_etudiant, c.id_classe, '2026-2027', CURRENT_TIMESTAMP
 FROM etudiant e
 JOIN classe c ON c.libelle = 'L3 Informatique'
 WHERE e.matricule IN ('TEST001', 'TEST002', 'TEST003')
@@ -107,8 +109,8 @@ WHERE e.matricule IN ('TEST001', 'TEST002', 'TEST003')
       WHERE i.id_etudiant = e.id_etudiant AND i.anne_academique = '2026-2027'
   );
 
-INSERT INTO inscription (id_etudiant, id_classe, anne_academique)
-SELECT e.id_etudiant, c.id_classe, '2026-2027'
+INSERT INTO inscription (id_etudiant, id_classe, anne_academique, date_creation)
+SELECT e.id_etudiant, c.id_classe, '2026-2027', CURRENT_TIMESTAMP
 FROM etudiant e
 JOIN classe c ON c.libelle = 'L2 Informatique'
 WHERE e.matricule IN ('TEST004', 'TEST005')

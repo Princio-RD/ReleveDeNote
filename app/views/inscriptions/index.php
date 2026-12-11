@@ -1,6 +1,10 @@
-<h1>Inscriptions</h1>
+<h1><?= e($tr('Inscriptions')) ?></h1>
 
 <p class="lead">Filtrez les inscriptions par classe et année académique.</p>
+<?php if ($retard): ?>
+	<p class="lead">Inscriptions brouillon créées depuis au moins <?= \app\models\InscriptionModel::DELAI_BROUILLON_RETARD ?> jours.</p>
+	<p><a class="btn btn--ghost" href="/inscriptions">Afficher toutes les inscriptions</a></p>
+<?php endif; ?>
 
 <div class="page-head">
 	<a class="btn" href="/inscriptions/creer">Nouvelle inscription</a>
@@ -58,6 +62,7 @@
 		'annee' => $anneeSelectionnee,
 		'tri' => $tri,
 		'statut' => $statutSelectionne,
+		'retard' => $retard ? 1 : null,
 	], static fn ($value): bool => $value !== null);
 	?>
 	<div class="table-wrap">
@@ -68,6 +73,7 @@
 					<th scope="col">Étudiant</th>
 					<th scope="col">Classe</th>
 					<th scope="col">Année académique</th>
+					<th scope="col">Créée le (UTC)</th>
 					<th scope="col">Statut</th>
 					<th scope="col">Actions</th>
 				</tr>
@@ -79,6 +85,7 @@
 						<td><?= e($inscription['nom'] . ' ' . $inscription['prenom']) ?></td>
 						<td><?= e($inscription['libelle']) ?></td>
 						<td><?= e($inscription['annee_academique']) ?></td>
+						<td><?= e($inscription['date_creation']) ?></td>
 						<td>
 							<span class="badge"><?= e($statuts[$inscription['statut']]) ?></span>
 							<?php if ($transitions[$inscription['statut']] !== []): ?>

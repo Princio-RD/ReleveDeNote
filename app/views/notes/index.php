@@ -1,4 +1,4 @@
-<h1><?= $archives ? 'Notes archivées' : 'Notes' ?></h1>
+<h1><?= e($tr($archives ? 'Corbeille des notes' : 'Notes')) ?></h1>
 
 <p class="lead">Consultez et filtrez les évaluations enregistrées par étudiant, classe, semestre ou matière.</p>
 
@@ -9,7 +9,7 @@
 		<?php else: ?>
 			<a class="btn" href="/notes/creer">Ajouter une note</a>
 			<a class="btn btn--ghost" href="/notes/lot">Saisie en lot</a>
-			<a class="btn btn--ghost" href="/notes?archives=1">Voir les archives</a>
+			<a class="btn btn--ghost" href="/notes?archives=1">Ouvrir la corbeille</a>
 		<?php endif; ?>
 	</div>
 	<span class="muted"><?= (int) $total ?> résultat(s)</span>
@@ -57,7 +57,7 @@
 </form>
 
 <?php if ($notes === []): ?>
-	<p class="empty">Aucune note ne correspond aux filtres sélectionnés.</p>
+	<p class="empty"><?= $archives ? 'Aucune note dans la corbeille pour ces filtres.' : 'Aucune note ne correspond aux filtres sélectionnés.' ?></p>
 <?php else: ?>
 	<div class="table-wrap">
 		<table class="table">
@@ -89,6 +89,10 @@
 						<td><?= e($note['note']) ?></td>
 						<td class="actions">
 							<?php if ($archives): ?>
+								<form method="post" action="/notes/<?= (int) $note['id_note'] ?>/restaurer">
+									<?= csrf_field() ?>
+									<button class="btn btn--ghost btn--small" type="submit">Restaurer</button>
+								</form>
 								<a class="btn btn--danger btn--small" href="/notes/<?= (int) $note['id_note'] ?>/supprimer?archives=1">Supprimer définitivement</a>
 							<?php else: ?>
 								<a class="btn btn--ghost btn--small" href="/notes/<?= (int) $note['id_note'] ?>/modifier">Modifier</a>
