@@ -18,7 +18,9 @@ php -S localhost:8000 -t public
 
 Ouvrir [Scolaris](http://localhost:8000). Les comptes fictifs utilisent les adresses `iavo_admin@scolaris.test`, `iavo_enseignant@scolaris.test`, `iavo_etudiant1@scolaris.test` et `iavo_etudiant2@scolaris.test`. Leur mot de passe commun figure dans [le journal de test](suivi-iavo.txt). Pour retrouver la base habituelle après la démonstration, arrêter le serveur et exécuter `Remove-Item Env:DB_PATH`.
 
-Le premier accès à une base déjà en service ajoute les colonnes de statut, d’archivage et de coefficient historique si besoin. Les inscriptions existantes prennent le statut « Validée ». La migration utilise le coefficient en vigueur pour initialiser l’historique des notes existantes.
+Le premier accès à une base déjà en service ajoute les colonnes de statut, d’archivage, de coefficient historique et de vérification d’adresse à la table `utilisateur` si besoin, sans créer de table de vérification. L’adresse e-mail est l’identifiant `utilisateur.nom_utilisateur`; les données scolaires restent dans `etudiant`. Les identifiants existants ne sont pas déclarés vérifiés par la migration.
+
+Les comptes non vérifiés ne peuvent accéder qu’à la page de vérification et à la déconnexion. En développement, l’envoi est simulé dans `app/log/email-verification.log` (ignoré par Git); le lien expire après 24 heures et ne fonctionne qu’une fois. Lors d’un changement d’adresse, l’identifiant actuel reste actif jusqu’à confirmation de la nouvelle adresse.
 
 Documents de rendu. [Rapport d’avancement](Flightphp-Avancement-20261208.md) · [Charte](CHARTE.md) · [Note de recherche](NOTE-RECHERCHE.md)
 

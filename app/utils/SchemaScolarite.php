@@ -12,6 +12,20 @@ final class SchemaScolarite
 	{
 		$colonnes = $db->query('PRAGMA table_info(note)')->fetchAll(PDO::FETCH_COLUMN, 1);
 		$colonnesInscription = $db->query('PRAGMA table_info(inscription)')->fetchAll(PDO::FETCH_COLUMN, 1);
+		if ($colonnes === []) {
+			return;
+		}
+		$colonnesUtilisateur = $db->query('PRAGMA table_info(utilisateur)')->fetchAll(PDO::FETCH_COLUMN, 1);
+		$colonnesVerification = [
+			'email_verified_at',
+			'pending_email',
+			'email_verification_token_hash',
+			'email_verification_expires_at',
+			'email_verification_last_sent_at',
+		];
+		$verificationAJour = count(array_intersect($colonnesVerification, $colonnesUtilisateur)) === count($colonnesVerification);
+		if (in_array('deleted_at', $colonnes, true) && in_array('coefficient_saisi', $colonnes, true)
+			&& in_array('statut', $colonnesInscription, true) && $verificationAJour) {
 		$colonnesUtilisateur = $db->query('PRAGMA table_info(utilisateur)')->fetchAll(PDO::FETCH_COLUMN, 1);
 		$ancienProfil = $db->query("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'profil_utilisateur'")->fetchColumn();
 		if ($colonnes === [] || (in_array('deleted_at', $colonnes, true) && in_array('coefficient_saisi', $colonnes, true)
@@ -39,6 +53,19 @@ final class SchemaScolarite
 					CHECK (statut IN ('brouillon', 'validee', 'cloturee', 'annulee'))");
 			}
 			$colonnesUtilisateur = $db->query('PRAGMA table_info(utilisateur)')->fetchAll(PDO::FETCH_COLUMN, 1);
+			$ajoutsUtilisateur = [
+				'email_verified_at' => 'TEXT',
+				'pending_email' => 'TEXT',
+				'email_verification_token_hash' => 'TEXT',
+				'email_verification_expires_at' => 'INTEGER',
+				'email_verification_last_sent_at' => 'INTEGER',
+			];
+			foreach ($ajoutsUtilisateur as $nom => $definition) {
+				if (!in_array($nom, $colonnesUtilisateur, true)) {
+					$db->exec('ALTER TABLE utilisateur ADD COLUMN ' . $nom . ' ' . $definition);
+				}
+			}
+
 			if (!in_array('email', $colonnesUtilisateur, true)) {
 				$db->exec("ALTER TABLE utilisateur ADD COLUMN email TEXT NOT NULL DEFAULT ''");
 			}

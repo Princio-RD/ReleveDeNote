@@ -4,6 +4,7 @@ use app\config\Auth;
 use app\controllers\AuthController;
 use app\controllers\ClasseController;
 use app\controllers\DashboardController;
+use app\controllers\EmailVerificationController;
 use app\controllers\EnseignantNoteController;
 use app\controllers\ErrorController;
 use app\controllers\EtudiantController;
@@ -16,6 +17,7 @@ use app\controllers\ResultatsController;
 use app\controllers\SemestreController;
 use app\controllers\UtilisateurController;
 use app\middlewares\SecurityHeadersMiddleware;
+use app\models\EmailVerificationModel;
 use flight\Engine;
 use flight\net\Router;
 
@@ -39,11 +41,16 @@ $app->before('start', function (): void {
 	$path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 	$path = rtrim($path, '/') ?: '/';
 
-	if (in_array($path, ['/', '/login', '/logout', '/activer', '/mot-de-passe-oublie', '/reinitialiser-mot-de-passe'], true) === true) {
+	if (in_array($path, ['/login', '/logout', '/activer', '/verifier-email'], true) === true
+		|| ($path === '/' && !Auth::check())) {
 		return;
 	}
 
 	Auth::requireLogin();
+	if (!(new EmailVerificationModel())->estVerifie((int) Auth::id())
+		&& !in_array($path, ['/verification', '/verification/demander'], true)) {
+		Auth::redirect('/verification');
+	}
 });
 
 $router->group('', function (Router $router) use ($app, $dsn): void {
@@ -51,13 +58,14 @@ $router->group('', function (Router $router) use ($app, $dsn): void {
 	/* Authentification */
 	$router->get('/login', [AuthController::class, 'formulaire']);
 	$router->post('/login', [AuthController::class, 'connexion']);
-	$router->get('/mot-de-passe-oublie', [AuthController::class, 'formulaireOubli']);
-	$router->post('/mot-de-passe-oublie', [AuthController::class, 'demanderReinitialisation']);
-	$router->get('/reinitialiser-mot-de-passe', [AuthController::class, 'formulaireReinitialisation']);
-	$router->post('/reinitialiser-mot-de-passe', [AuthController::class, 'reinitialiserMotDePasse']);
 	$router->post('/logout', [AuthController::class, 'deconnexion']);
 	$router->get('/activer', [AuthController::class, 'formulaireActivation']);
 	$router->post('/activer', [AuthController::class, 'activer']);
+	$emailVerification = new EmailVerificationController();
+	$router->get('/verification', [$emailVerification, 'attente']);
+	$router->post('/verification/demander', [$emailVerification, 'demander']);
+	$router->get('/verifier-email', [$emailVerification, 'formulaireLien']);
+	$router->post('/verifier-email', [$emailVerification, 'confirmer']);
 
 	/* Tableau de bord et profil */
 	$router->get('/', [DashboardController::class, 'index']);

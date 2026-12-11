@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\config\Auth;
+use app\models\EmailVerificationModel;
 use app\models\JournalModel;
 use app\models\UtilisateurModel;
 use app\models\InvitationModel;
@@ -142,6 +143,9 @@ class UtilisateurController extends Controller
 		}
 
 		$login = trim((string) ($_POST['nom_utilisateur'] ?? ''));
+		if (filter_var($login, FILTER_VALIDATE_EMAIL) !== false) {
+			$login = strtolower($login);
+		}
 		$role = (string) ($_POST['role'] ?? '');
 		$motDePasse = (string) ($_POST['mot_de_passe'] ?? '');
 		$idEtudiant = (int) ($_POST['id_etudiant'] ?? 0);
@@ -156,6 +160,8 @@ class UtilisateurController extends Controller
 			$erreur = 'Le rôle choisi est invalide.';
 		} elseif (strlen($motDePasse) < 8) {
 			$erreur = 'Le mot de passe doit contenir au moins 8 caractères.';
+		} elseif (strlen($login) > 254 || filter_var($login, FILTER_VALIDATE_EMAIL) === false) {
+			$erreur = 'L’identifiant du compte doit être une adresse e-mail valide.';
 		} elseif ($role === 'ETUDIANT' && ($idEtudiant < 1 || $model->etudiantExiste($idEtudiant) === false)) {
 			$erreur = 'Un compte étudiant doit être lié à un étudiant.';
 		} elseif ($role === 'ENSEIGNANT' && ($idEnseignant < 1 || $model->enseignantExiste($idEnseignant) === false)) {
@@ -175,15 +181,16 @@ class UtilisateurController extends Controller
 			redirect_to('/utilisateurs');
 		}
 
-		$model->creer(
+		$idUtilisateur = $model->creer(
 			$login,
 			password_hash($motDePasse, PASSWORD_DEFAULT),
 			$role,
 			$role === 'ETUDIANT' ? $idEtudiant : null,
 			$role === 'ENSEIGNANT' ? $idEnseignant : null
 		);
+		(new EmailVerificationModel())->demander($idUtilisateur, $login);
 
-		flash('success', 'Compte créé : ' . $login . '.');
+		flash('success', 'Compte créé : ' . $login . '. Le lien de vérification simulé est dans app/log/email-verification.log.');
 		redirect_to('/utilisateurs');
 	}
 

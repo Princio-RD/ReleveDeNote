@@ -3,12 +3,13 @@
  * Profil personnel.
  *
  * @var string $login
+ * @var string|null $adresse_en_attente
  */
 ?>
 <h1>Mon profil</h1>
 
 <p class="lead">
-	Modifiez vos coordonnées et votre identifiant de connexion. Pour changer de mot de passe,
+Modifiez vos coordonnées et votre adresse e-mail d’identification. Pour changer de mot de passe,
 	saisissez-en un nouveau : le mot de passe actuel est toujours demandé.
 </p>
 
@@ -17,20 +18,18 @@
 		<?= csrf_field() ?>
 
 		<div class="field">
-			<label for="nom_utilisateur">Identifiant</label>
-			<input id="nom_utilisateur" name="nom_utilisateur" value="<?= e(old_input('nom_utilisateur', $login)) ?>" autocomplete="username" required>
+			<label for="nom_utilisateur">Adresse e-mail (identifiant actuel)</label>
+			<input id="nom_utilisateur" name="nom_utilisateur" type="email" value="<?= e(old_input('nom_utilisateur', $login)) ?>" maxlength="254" autocomplete="email" required>
 		</div>
 
-		<div class="grid">
-			<div class="field">
-				<label for="nom_affiche">Nom affiché</label>
-				<input id="nom_affiche" name="nom_affiche" value="<?= e(old_input('nom_affiche', $nom_affiche)) ?>" maxlength="120" autocomplete="name">
-			</div>
-			<div class="field">
-				<label for="email">Adresse e-mail</label>
-				<input id="email" name="email" type="email" value="<?= e(old_input('email', $email)) ?>" maxlength="254" autocomplete="email">
-			</div>
+		<div class="field">
+			<label for="nom_affiche">Nom affiché</label>
+			<input id="nom_affiche" name="nom_affiche" value="<?= e(old_input('nom_affiche', $nom_affiche)) ?>" maxlength="120" autocomplete="name">
 		</div>
+		<?php if ($adresse_en_attente !== null): ?>
+			<p role="status">Nouvelle adresse en attente de confirmation : <?= e($adresse_en_attente) ?>. L’adresse actuelle reste active.</p>
+		<?php endif; ?>
+		<p class="muted">Un changement d’adresse est appliqué après confirmation. Pour demander ou renvoyer un lien, utilisez la page <a href="/verification">Vérification de l’adresse e-mail</a>.</p>
 
 		<div class="field">
 			<label for="mot_de_passe_actuel">Mot de passe actuel</label>
