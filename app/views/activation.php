@@ -8,8 +8,8 @@
 			<input id="code" name="code" maxlength="48" autocomplete="one-time-code" required>
 		</div>
 		<div class="field">
-			<label for="nom_utilisateur">Identifiant</label>
-			<input id="nom_utilisateur" name="nom_utilisateur" value="<?= e(old_input('nom_utilisateur')) ?>" maxlength="120" autocomplete="username" required>
+			<label for="nom_utilisateur">Adresse e-mail (identifiant)</label>
+			<input id="nom_utilisateur" name="nom_utilisateur" type="email" value="<?= e(old_input('nom_utilisateur')) ?>" maxlength="254" autocomplete="email" required>
 		</div>
 		<div class="field">
 			<label for="mot_de_passe">Mot de passe</label>
@@ -18,4 +18,5 @@
 		<button class="btn" type="submit">Activer le compte</button>
 		<a class="btn btn--ghost" href="/login">Retour à la connexion</a>
 	</form>
+	<p class="muted">Après l’activation, confirmez l’adresse avec le lien simulé consigné localement.</p>
 </section>
