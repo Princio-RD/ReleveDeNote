@@ -17,4 +17,21 @@ final class Reponse
     {
         Flight::json(['erreur' => $message], $code);
     }
+
+    public static function erreurV2(string $message, int $statut, array $champs = []): void
+    {
+        $code = match ($statut) {
+            400 => 'VALIDATION',
+            403 => 'ACCES_INTERDIT',
+            404 => 'INTROUVABLE',
+            409 => 'CONFLIT',
+            default => 'ERREUR_INTERNE',
+        };
+
+        Flight::json(['erreur' => [
+            'code' => $code,
+            'message' => $message,
+            'champs' => (object) $champs,
+        ]], $statut);
+    }
 }

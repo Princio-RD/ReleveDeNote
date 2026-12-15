@@ -171,6 +171,10 @@ $router->group('', function (Router $router) use ($app, $dsn): void {
 
 $app->map('notFound', function () use ($app): void {
 	$chemin = explode('?', $app->request()->url, 2)[0];
+	if ($chemin === '/api/v2' || str_starts_with($chemin, '/api/v2/')) {
+		Reponse::erreurV2('Route introuvable', 404);
+		return;
+	}
 	if ($chemin === '/api' || str_starts_with($chemin, '/api/')) {
 		Reponse::erreur('Route introuvable', 404);
 		return;
