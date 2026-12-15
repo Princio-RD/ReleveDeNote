@@ -4,38 +4,38 @@ declare(strict_types=1);
 
 namespace app\api\v1;
 
+use app\api\Reponse;
 use app\config\Auth;
 use app\models\InscriptionModel;
-use Flight;
 
 final class InscriptionControllerV1
 {
     public function lister(): void
     {
         if (Auth::role() !== 'ADMIN') {
-            Flight::json(['erreur' => 'Accès interdit'], 403);
+            Reponse::erreur('Accès interdit', 403);
             return;
         }
 
         $inscriptions = InscriptionModel::lister(null, null, PHP_INT_MAX);
-        Flight::json(array_map([$this, 'presenter'], $inscriptions));
+        Reponse::ok(array_map([$this, 'presenter'], $inscriptions));
     }
 
     public function lire(string $id): void
     {
         if (Auth::role() !== 'ADMIN') {
-            Flight::json(['erreur' => 'Accès interdit'], 403);
+            Reponse::erreur('Accès interdit', 403);
             return;
         }
 
         $inscription = InscriptionModel::trouver((int) $id);
 
         if ($inscription === null) {
-            Flight::json(['erreur' => 'Inscription introuvable'], 404);
+            Reponse::erreur('Inscription introuvable', 404);
             return;
         }
 
-        Flight::json($this->presenter($inscription));
+        Reponse::ok($this->presenter($inscription));
     }
 
     private function presenter(array $inscription): array
