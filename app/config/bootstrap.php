@@ -82,18 +82,7 @@ $router = $app->router();
  * When someone hits that URL, you point them to a function or method 
  * that will handle the request.
  */
-require('routes.php');
-
-/*
- * Routes Princio (toujours chargées).
- * Les routes Iavo sont chargées dès que app/routes/iavo.php existe, sans
- * dépendre de son avancement.
- */
-require(__DIR__ . $ds . '..' . $ds . 'routes' . $ds . 'princio.php');
-$iavoRoutes = __DIR__ . $ds . '..' . $ds . 'routes' . $ds . 'iavo.php';
-if (file_exists($iavoRoutes) === true) {
-	require($iavoRoutes);
-}
+require __DIR__ . '/routes.php';
 
 // At this point, your app should have all the instructions it needs and it'll
 // "start" processing everything. This is where the magic happens.
