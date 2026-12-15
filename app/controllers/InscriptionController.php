@@ -7,12 +7,11 @@ use app\models\InscriptionModel;
 use app\models\JournalModel;
 use app\utils\View;
 use flight\Engine;
-use PDO;
 use PDOException;
 
 final class InscriptionController
 {
-    public function __construct(private Engine $app, private string $dsn)
+    public function __construct(private Engine $app)
     {
     }
 
@@ -49,14 +48,13 @@ final class InscriptionController
             return;
         }
 
-        $model = new InscriptionModel(new PDO($this->dsn));
         $parPage = 25;
-        $total = $model->compter($classe, $annee, $statut, $retard);
+        $total = InscriptionModel::compter($classe, $annee, $statut, $retard);
         $pages = max(1, (int) ceil($total / $parPage));
         $page = max(1, (int) ($query->page ?? 1));
         $page = min($page, $pages);
         View::page('inscriptions/index', [
-			'inscriptions' => $model->lister(
+			'inscriptions' => InscriptionModel::lister(
 				$classe,
 				$annee,
 				$parPage,
@@ -70,8 +68,8 @@ final class InscriptionController
             'statutSelectionne' => $statut,
             'retard' => $retard,
             'tri' => $tri,
-            'classes' => $model->classes(),
-            'annees' => $model->annees(),
+            'classes' => InscriptionModel::classes(),
+            'annees' => InscriptionModel::annees(),
             'classeSelectionnee' => $classe,
             'anneeSelectionnee' => $annee,
             'page' => $page,
@@ -92,8 +90,7 @@ final class InscriptionController
             return;
         }
 
-        $model = new InscriptionModel(new PDO($this->dsn));
-        $inscription = $model->trouver($id);
+        $inscription = InscriptionModel::trouver($id);
         if ($inscription === null) {
             $this->app->halt(404, 'Inscription introuvable.');
             return;
@@ -101,7 +98,7 @@ final class InscriptionController
 
         View::page('inscriptions/detail', [
             'inscription' => $inscription,
-            'historique' => $model->historique($id),
+            'historique' => InscriptionModel::historique($id),
             'statuts' => InscriptionModel::STATUTS,
         ], 'Historique de l’inscription');
     }
@@ -114,11 +111,8 @@ final class InscriptionController
 
         $actuel = $_POST['actuel'] ?? '';
         $suivant = $_POST['suivant'] ?? '';
-        $db = new PDO($this->dsn);
-        $db->exec('PRAGMA foreign_keys = ON');
-        $model = new InscriptionModel($db);
         if (is_string($actuel) && is_string($suivant)
-            && $model->changerStatut((int) $identifiant, $actuel, $suivant, (int) Auth::id())) {
+            && InscriptionModel::changerStatut((int) $identifiant, $actuel, $suivant, (int) Auth::id())) {
             flash('success', 'Statut de l’inscription mis à jour.');
         } else {
             flash('error', 'Ce changement est impossible. Actualisez la liste. Une inscription avec des notes ne peut pas être annulée.');
@@ -131,7 +125,7 @@ final class InscriptionController
     public function formulaire(): void
     {
         if ($this->autoriserAdmin()) {
-            $this->afficherFormulaire(new InscriptionModel(new PDO($this->dsn)));
+            $this->afficherFormulaire();
         }
     }
 
@@ -151,15 +145,14 @@ final class InscriptionController
             $this->app->halt(404, 'Inscription introuvable.');
             return;
         }
-        $model = new InscriptionModel(new PDO($this->dsn));
-        $inscription = $model->trouver($id);
+        $inscription = InscriptionModel::trouver($id);
         if ($inscription === null) {
             $this->app->halt(404, 'Inscription introuvable.');
             return;
         }
 
         $this->afficherFormulaire(
-            $model, null, (int) $inscription['id_etudiant'], (int) $inscription['id_classe'],
+            null, (int) $inscription['id_etudiant'], (int) $inscription['id_classe'],
             $inscription['anne_academique'], $id
         );
     }
@@ -193,12 +186,11 @@ final class InscriptionController
             return;
         }
 
-        $db = new PDO($this->dsn);
+        $db = \db();
         $db->exec('PRAGMA foreign_keys = ON');
-        $model = new InscriptionModel($db);
         try {
             $supprimee = (new JournalModel($db))->supprimer(
-                fn () => $model->supprimer($id), 'inscription', $id, Auth::id()
+                fn () => InscriptionModel::supprimer($id), 'inscription', $id, Auth::id()
             );
         } catch (PDOException $exception) {
             if (($exception->errorInfo[2] ?? '') !== 'FOREIGN KEY constraint failed') {
@@ -220,8 +212,7 @@ final class InscriptionController
     private function afficherConfirmationSuppression(string $identifiant, ?string $erreur = null): void
     {
         $id = filter_var($identifiant, FILTER_VALIDATE_INT);
-        $model = new InscriptionModel(new PDO($this->dsn));
-        $inscription = $id === false ? null : $model->trouver($id);
+        $inscription = $id === false ? null : InscriptionModel::trouver($id);
         if ($inscription === null) {
             $this->app->halt(404, 'Inscription introuvable.');
             return;
@@ -261,10 +252,7 @@ final class InscriptionController
         $classe = filter_var($data->classe, FILTER_VALIDATE_INT, $options);
         $annee = is_string($data->annee) ? trim($data->annee) : '';
 
-        $db = new PDO($this->dsn);
-        $db->exec('PRAGMA foreign_keys = ON');
-        $model = new InscriptionModel($db);
-        if ($id !== null && $model->trouver($id) === null) {
+        if ($id !== null && InscriptionModel::trouver($id) === null) {
             $this->app->halt(404, 'Inscription introuvable.');
             return;
         }
@@ -275,7 +263,7 @@ final class InscriptionController
             $erreur = 'Sélectionnez un étudiant, une classe et deux années consécutives au format AAAA-AAAA.';
         } else {
             try {
-                if ($id === null && !$model->creer(
+                if ($id === null && !InscriptionModel::creer(
                     $etudiant,
                     $classe,
                     $annee,
@@ -283,7 +271,7 @@ final class InscriptionController
                     $data->brouillon === '1'
                 )) {
                     $erreur = 'Cet étudiant est déjà inscrit pour cette année académique.';
-                } elseif ($id !== null && !$model->modifier($id, $etudiant, $classe, $annee)) {
+                } elseif ($id !== null && !InscriptionModel::modifier($id, $etudiant, $classe, $annee)) {
                     $this->app->halt(404, 'Inscription introuvable.');
                     return;
                 }
@@ -299,7 +287,7 @@ final class InscriptionController
 
         if ($erreur !== null) {
             $this->app->response()->status(422);
-            $this->afficherFormulaire($model, $erreur, $etudiant ?: null, $classe ?: null, $annee, $id);
+            $this->afficherFormulaire($erreur, $etudiant ?: null, $classe ?: null, $annee, $id);
             return;
         }
 
@@ -308,7 +296,6 @@ final class InscriptionController
     }
 
     private function afficherFormulaire(
-        InscriptionModel $model,
         ?string $erreur = null,
         ?int $etudiantSelectionne = null,
         ?int $classeSelectionnee = null,
@@ -317,8 +304,8 @@ final class InscriptionController
     ): void {
         $_SESSION['csrf_inscription'] ??= bin2hex(random_bytes(32));
         View::page('inscriptions/creer', [
-            'etudiants' => $model->etudiants(),
-            'classes' => $model->classes(),
+            'etudiants' => InscriptionModel::etudiants(),
+            'classes' => InscriptionModel::classes(),
             'csrf' => $_SESSION['csrf_inscription'],
             'erreur' => $erreur,
             'etudiantSelectionne' => $etudiantSelectionne,

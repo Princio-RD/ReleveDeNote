@@ -41,7 +41,7 @@ $router->group('', function(Router $router) {
 
 }, [ SecurityHeadersMiddleware::class ]);
 
-$inscriptions = new InscriptionController($app, $dsn);
+$inscriptions = new InscriptionController($app);
 $router->get('/inscriptions', [$inscriptions, 'index']);
 $router->get('/inscriptions/@id:[1-9][0-9]*', [$inscriptions, 'detail']);
 $router->get('/inscriptions/creer', [$inscriptions, 'formulaire']);
