@@ -171,3 +171,5 @@ $router->group('', function (Router $router) use ($app, $dsn): void {
 $app->map('notFound', function () use ($app): void {
 	(new ErrorController($app))->introuvable();
 });
+
+require __DIR__ . '/../api/routes.php';
