@@ -193,7 +193,7 @@ final class NoteController
         $db = new PDO($this->dsn);
         $db->exec('PRAGMA foreign_keys = ON');
         $model = new NoteModel($db);
-        $classes = array_column((new InscriptionModel($db))->classes(), null, 'id_classe');
+        $classes = array_column(InscriptionModel::classes(), null, 'id_classe');
         $matieres = array_column($model->matieresSemestres(), null, 'id_matiere_semestre');
         $classe = filter_var($source->classe, FILTER_VALIDATE_INT);
         $matiere = filter_var($source->matiere_semestre, FILTER_VALIDATE_INT);

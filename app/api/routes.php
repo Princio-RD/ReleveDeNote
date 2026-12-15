@@ -1,0 +1,11 @@
+<?php
+
+use app\api\v1\InscriptionControllerV1;
+use flight\net\Router;
+
+$router->group('/api/v1', function (Router $router): void {
+    $api = new InscriptionControllerV1();
+
+    $router->get('/inscriptions', [$api, 'lister']);
+    $router->get('/inscriptions/@id:[1-9][0-9]*', [$api, 'lire']);
+});

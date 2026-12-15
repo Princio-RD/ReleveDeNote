@@ -20,10 +20,9 @@ final class ClassementController
     {
         Auth::requireRole('ADMIN');
         $db = new PDO($this->dsn);
-        $inscriptions = new InscriptionModel($db);
-        $classes = array_column($inscriptions->classes(), 'libelle', 'id_classe');
+        $classes = array_column(InscriptionModel::classes(), 'libelle', 'id_classe');
         $periodes = [];
-        foreach ($inscriptions->annees() as $annee) {
+        foreach (InscriptionModel::annees() as $annee) {
             $periodes[$annee] = ['annee' => $annee, 'semestre' => null, 'libelle' => 'Année ' . $annee];
         }
         foreach ((new NoteModel($db))->semestres() as $semestre) {

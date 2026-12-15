@@ -28,7 +28,7 @@ final class ReleveController
         Auth::requireRole('ADMIN');
         $id = filter_var($identifiant, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $db = new PDO($this->dsn);
-        $inscription = $id === false ? null : (new InscriptionModel($db))->trouver($id);
+        $inscription = $id === false ? null : InscriptionModel::trouver($id);
         if ($inscription === null || !in_array($inscription['statut'], ['validee', 'cloturee'], true)) {
             $this->app->notFound();
             return;
@@ -60,7 +60,7 @@ final class ReleveController
 
         $id = (int) $inscriptions[$annee]['id_inscription'];
         $db = new PDO($this->dsn);
-        $inscription = (new InscriptionModel($db))->trouver($id);
+        $inscription = InscriptionModel::trouver($id);
         if ($inscription === null || (int) $inscription['id_etudiant'] !== $idEtudiant) {
             $this->app->notFound();
             return;
@@ -111,7 +111,7 @@ final class ReleveController
         Auth::requireRole('ADMIN');
         $id = filter_var($identifiant, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $db = new PDO($this->dsn);
-        $inscription = $id === false ? null : (new InscriptionModel($db))->trouver($id);
+        $inscription = $id === false ? null : InscriptionModel::trouver($id);
         if ($inscription === null || !in_array($inscription['statut'], ['validee', 'cloturee'], true)) {
             $this->app->notFound();
             return;
