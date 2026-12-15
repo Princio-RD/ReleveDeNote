@@ -257,9 +257,15 @@ final class InscriptionController
             return;
         }
 
+        $brouillon = $data->brouillon === '1';
+        $erreurs = InscriptionModel::valider([
+            'id_etudiant' => $etudiant,
+            'id_classe' => $classe,
+            'annee_academique' => $annee,
+            'brouillon' => $brouillon,
+        ]);
         $erreur = null;
-        if ($etudiant === false || $classe === false || !preg_match('/^\d{4}-\d{4}$/D', $annee)
-            || (int) substr($annee, 5) !== (int) substr($annee, 0, 4) + 1) {
+        if ($erreurs !== []) {
             $erreur = 'Sélectionnez un étudiant, une classe et deux années consécutives au format AAAA-AAAA.';
         } else {
             try {
@@ -268,7 +274,7 @@ final class InscriptionController
                     $classe,
                     $annee,
                     (int) Auth::id(),
-                    $data->brouillon === '1'
+                    $brouillon
                 )) {
                     $erreur = 'Cet étudiant est déjà inscrit pour cette année académique.';
                 } elseif ($id !== null && !InscriptionModel::modifier($id, $etudiant, $classe, $annee)) {

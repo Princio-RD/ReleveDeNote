@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\api\v1;
 
+use app\api\Reponse;
 use app\config\Auth;
 use app\models\InscriptionModel;
 use app\models\JournalModel;
@@ -208,25 +209,14 @@ final class InscriptionControllerV1
             return null;
         }
 
-        $etudiant = $donnees['id_etudiant'] ?? null;
-        $classe = $donnees['id_classe'] ?? null;
-        $annee = $donnees['annee_academique'] ?? null;
-        $brouillon = $donnees['brouillon'] ?? false;
-        if (!is_int($etudiant) || $etudiant < 1
-            || !is_int($classe) || $classe < 1
-            || !is_string($annee) || !preg_match('/^\d{4}-\d{4}$/D', $annee)
-            || (int) substr($annee, 5) !== (int) substr($annee, 0, 4) + 1
-            || !is_bool($brouillon)) {
-            Flight::json(['erreur' => 'Les identifiants, l’année académique ou le statut de brouillon sont invalides.'], 400);
+        $erreurs = InscriptionModel::valider($donnees);
+        if ($erreurs !== []) {
+            $champ = array_key_first($erreurs);
+            Reponse::erreur($champ . ' : ' . $erreurs[$champ], 400);
             return null;
         }
 
-        return [
-            'id_etudiant' => $etudiant,
-            'id_classe' => $classe,
-            'annee_academique' => $annee,
-            'brouillon' => $brouillon,
-        ];
+        return $donnees + ['brouillon' => false];
     }
 
     private function erreurContrainte(PDOException $exception): ?string
