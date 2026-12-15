@@ -28,6 +28,30 @@ final class InscriptionModel
         'annulee' => ['brouillon'],
     ];
 
+    /** @return array<string, string> */
+    public static function valider(array $donnees): array
+    {
+        $erreurs = [];
+        foreach (['id_etudiant', 'id_classe'] as $champ) {
+            $identifiant = $donnees[$champ] ?? null;
+            if (!is_int($identifiant) || $identifiant < 1) {
+                $erreurs[$champ] = 'entier positif attendu';
+            }
+        }
+
+        $annee = $donnees['annee_academique'] ?? null;
+        if (!is_string($annee) || !preg_match('/^\d{4}-\d{4}$/D', $annee)
+            || (int) substr($annee, 5) !== (int) substr($annee, 0, 4) + 1) {
+            $erreurs['annee_academique'] = 'deux années consécutives attendues au format AAAA-AAAA';
+        }
+
+        if (array_key_exists('brouillon', $donnees) && !is_bool($donnees['brouillon'])) {
+            $erreurs['brouillon'] = 'booléen attendu';
+        }
+
+        return $erreurs;
+    }
+
     public static function lister(
         ?int $classe,
         ?string $annee,
