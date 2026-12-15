@@ -10,10 +10,6 @@ use Flight;
 
 final class InscriptionControllerV1
 {
-    public function __construct(private InscriptionModel $model)
-    {
-    }
-
     public function lister(): void
     {
         if (Auth::role() !== 'ADMIN') {
@@ -21,7 +17,7 @@ final class InscriptionControllerV1
             return;
         }
 
-        $inscriptions = $this->model->lister(null, null, PHP_INT_MAX);
+        $inscriptions = InscriptionModel::lister(null, null, PHP_INT_MAX);
         Flight::json(array_map([$this, 'presenter'], $inscriptions));
     }
 
@@ -32,7 +28,7 @@ final class InscriptionControllerV1
             return;
         }
 
-        $inscription = $this->model->trouver((int) $id);
+        $inscription = InscriptionModel::trouver((int) $id);
 
         if ($inscription === null) {
             Flight::json(['erreur' => 'Inscription introuvable'], 404);
