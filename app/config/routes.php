@@ -1,5 +1,6 @@
 <?php
 
+use app\api\Reponse;
 use app\config\Auth;
 use app\controllers\ApiExampleController;
 use app\controllers\AuthController;
@@ -169,6 +170,12 @@ $router->group('', function (Router $router) use ($app, $dsn): void {
 }, [ SecurityHeadersMiddleware::class ]);
 
 $app->map('notFound', function () use ($app): void {
+	$chemin = explode('?', $app->request()->url, 2)[0];
+	if ($chemin === '/api' || str_starts_with($chemin, '/api/')) {
+		Reponse::erreur('Route introuvable', 404);
+		return;
+	}
+
 	(new ErrorController($app))->introuvable();
 });
 
