@@ -53,8 +53,8 @@ final class InscriptionModel
     }
 
     public static function lister(
-        ?int $classe,
-        ?string $annee,
+        ?int $classe = null,
+        ?string $annee = null,
         int $limite = 25,
         int $offset = 0,
         string $tri = 'recentes',
@@ -63,7 +63,7 @@ final class InscriptionModel
     ): array
     {
         $ordre = self::TRIS[$tri] ?? self::TRIS['recentes'];
-        $sql = 'SELECT i.id_inscription, i.statut, i.date_creation, e.matricule, e.nom, e.prenom, c.libelle,
+        $sql = 'SELECT i.id_inscription, i.id_classe, i.statut, i.date_creation, e.matricule, e.nom, e.prenom, c.libelle,
                        i.anne_academique AS annee_academique
                 FROM inscription i
                 JOIN etudiant e ON e.id_etudiant = i.id_etudiant
@@ -88,7 +88,7 @@ final class InscriptionModel
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public static function compter(?int $classe, ?string $annee, ?string $statut = null, bool $retard = false): int
+    public static function compter(?int $classe = null, ?string $annee = null, ?string $statut = null, bool $retard = false): int
     {
         $statement = \db()->prepare(
             'SELECT COUNT(*)
@@ -203,7 +203,7 @@ final class InscriptionModel
     public static function trouver(int $id): ?array
     {
         $statement = \db()->prepare(
-            'SELECT i.id_inscription, i.id_etudiant, i.id_classe, i.anne_academique, i.statut,
+            'SELECT i.id_inscription, i.id_etudiant, i.id_classe, i.anne_academique, i.statut, i.date_creation,
                     e.matricule, e.nom, e.prenom, c.libelle
              FROM inscription i
              JOIN etudiant e ON e.id_etudiant = i.id_etudiant

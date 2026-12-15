@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace app\api\v1;
 
+use app\api\InscriptionController;
 use app\api\Reponse;
 use app\config\Auth;
 use app\models\InscriptionModel;
-use app\models\JournalModel;
 use Flight;
-use PDOException;
 
-final class InscriptionControllerV1
+final class InscriptionControllerV1 extends InscriptionController
 {
     public function lister(): void
     {
         if (Auth::role() !== 'ADMIN') {
-            Flight::json(['erreur' => 'Accès interdit'], 403);
+            $this->erreur('Accès interdit', 403);
             return;
         }
 
@@ -24,218 +23,24 @@ final class InscriptionControllerV1
         Flight::json(array_map([$this, 'presenter'], $inscriptions));
     }
 
-    public function lire(string $id): void
+    protected function presenter(array $inscription): array
     {
-        if (!$this->autoriserAdmin()) {
-            return;
-        }
-
-        $inscription = InscriptionModel::trouver((int) $id);
-
-        if ($inscription === null) {
-            Flight::json(['erreur' => 'Inscription introuvable'], 404);
-            return;
-        }
-
-        Flight::json($this->presenter($inscription));
+        return InscriptionPresenterV1::presenter($inscription);
     }
 
-    public function creer(): void
+    protected function chemin(): string
     {
-        if (!$this->autoriserEcriture()) {
-            return;
-        }
-
-        $donnees = $this->lireDonneesInscription(true);
-        if ($donnees === null) {
-            return;
-        }
-
-        try {
-            $id = InscriptionModel::creer(
-                $donnees['id_etudiant'],
-                $donnees['id_classe'],
-                $donnees['annee_academique'],
-                (int) Auth::id(),
-                $donnees['brouillon']
-            );
-        } catch (PDOException $exception) {
-            $erreur = $this->erreurContrainte($exception);
-            if ($erreur === null) {
-                throw $exception;
-            }
-            Flight::json(['erreur' => $erreur], 400);
-            return;
-        }
-
-        if ($id === null) {
-            Flight::json(['erreur' => 'Cet étudiant est déjà inscrit pour cette année académique.'], 400);
-            return;
-        }
-
-        $inscription = InscriptionModel::trouver($id);
-        if ($inscription === null) {
-            Flight::json(['erreur' => 'Inscription créée, mais impossible de la relire.'], 500);
-            return;
-        }
-
-        Flight::response()->header('Location', '/api/v1/inscriptions/' . $id);
-        Flight::json($this->presenter($inscription), 201);
+        return '/api/v1/inscriptions';
     }
 
-    public function modifier(string $id): void
+    protected function erreur(string $message, int $statut): void
     {
-        if (!$this->autoriserEcriture()) {
-            return;
-        }
-
-        $identifiant = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        if ($identifiant === false || InscriptionModel::trouver($identifiant) === null) {
-            Flight::json(['erreur' => 'Inscription introuvable'], 404);
-            return;
-        }
-
-        $donnees = $this->lireDonneesInscription(false);
-        if ($donnees === null) {
-            return;
-        }
-
-        try {
-            InscriptionModel::modifier(
-                $identifiant,
-                $donnees['id_etudiant'],
-                $donnees['id_classe'],
-                $donnees['annee_academique']
-            );
-        } catch (PDOException $exception) {
-            $erreur = $this->erreurContrainte($exception);
-            if ($erreur === null) {
-                throw $exception;
-            }
-            Flight::json(['erreur' => $erreur], 400);
-            return;
-        }
-
-        $inscription = InscriptionModel::trouver($identifiant);
-        if ($inscription === null) {
-            Flight::json(['erreur' => 'Inscription introuvable'], 404);
-            return;
-        }
-
-        Flight::json($this->presenter($inscription), 200);
+        Reponse::erreur($message, $statut);
     }
 
-    public function supprimer(string $id): void
+    protected function erreurValidation(array $champs): void
     {
-        if (!$this->autoriserEcriture()) {
-            return;
-        }
-
-        $identifiant = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        if ($identifiant === false || InscriptionModel::trouver($identifiant) === null) {
-            Flight::json(['erreur' => 'Inscription introuvable'], 404);
-            return;
-        }
-
-        try {
-            $supprimee = (new JournalModel(\db()))->supprimer(
-                static fn (): bool => InscriptionModel::supprimer($identifiant),
-                'inscription',
-                $identifiant,
-                Auth::id()
-            );
-        } catch (PDOException $exception) {
-            if (($exception->errorInfo[2] ?? '') !== 'FOREIGN KEY constraint failed') {
-                throw $exception;
-            }
-            Flight::json(['erreur' => 'Cette inscription possède des notes et ne peut pas être supprimée.'], 409);
-            return;
-        }
-
-        if (!$supprimee) {
-            Flight::json(['erreur' => 'Inscription introuvable'], 404);
-            return;
-        }
-
-        Flight::response()->status(204);
-    }
-
-    private function autoriserAdmin(): bool
-    {
-        if (Auth::role() !== 'ADMIN' || Auth::id() === null) {
-            Flight::json(['erreur' => 'Accès interdit'], 403);
-            return false;
-        }
-
-        return true;
-    }
-
-    private function autoriserEcriture(): bool
-    {
-        if (!$this->autoriserAdmin()) {
-            return false;
-        }
-
-        $jetonRecu = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
-        if (!is_string($jetonRecu) || !hash_equals(csrf_token(), $jetonRecu)) {
-            Flight::json(['erreur' => 'Jeton CSRF invalide'], 403);
-            return false;
-        }
-
-        return true;
-    }
-
-    private function lireDonneesInscription(bool $creation): ?array
-    {
-        try {
-            $objet = json_decode(Flight::request()->getBody(), false, 512, JSON_THROW_ON_ERROR);
-        } catch (\JsonException) {
-            Flight::json(['erreur' => 'Corps JSON invalide'], 400);
-            return null;
-        }
-
-        if (!$objet instanceof \stdClass) {
-            Flight::json(['erreur' => 'Le corps JSON doit être un objet.'], 400);
-            return null;
-        }
-
-        $donnees = get_object_vars($objet);
-        $champsAutorises = ['id_etudiant', 'id_classe', 'annee_academique'];
-        if ($creation) {
-            $champsAutorises[] = 'brouillon';
-        }
-        if (array_diff(array_keys($donnees), $champsAutorises) !== []) {
-            Flight::json(['erreur' => 'Le corps contient des champs non autorisés.'], 400);
-            return null;
-        }
-
-        $erreurs = InscriptionModel::valider($donnees);
-        if ($erreurs !== []) {
-            $champ = array_key_first($erreurs);
-            Reponse::erreur($champ . ' : ' . $erreurs[$champ], 400);
-            return null;
-        }
-
-        return $donnees + ['brouillon' => false];
-    }
-
-    private function erreurContrainte(PDOException $exception): ?string
-    {
-        return match ($exception->errorInfo[2] ?? '') {
-            'UNIQUE constraint failed: inscription.id_etudiant, inscription.anne_academique'
-                => 'Cet étudiant est déjà inscrit pour cette année académique.',
-            'FOREIGN KEY constraint failed' => 'L’étudiant ou la classe sélectionnée n’existe pas.',
-            default => null,
-        };
-    }
-
-    private function presenter(array $inscription): array
-    {
-        return [
-            'id' => (int) $inscription['id_inscription'],
-            'classe' => $inscription['libelle'],
-            'annee_academique' => $inscription['annee_academique'] ?? $inscription['anne_academique'],
-            'statut' => $inscription['statut'],
-        ];
+        $champ = array_key_first($champs);
+        $this->erreur($champ . ' : ' . $champs[$champ], 400);
     }
 }
