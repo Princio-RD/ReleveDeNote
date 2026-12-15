@@ -103,7 +103,7 @@ final class InscriptionModel
             ->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public static function creer(int $etudiant, int $classe, string $annee, int $idUtilisateur, bool $brouillon = false): bool
+    public static function creer(int $etudiant, int $classe, string $annee, int $idUtilisateur, bool $brouillon = false): ?int
     {
         $statut = $brouillon ? 'brouillon' : 'validee';
         $db = \db();
@@ -122,12 +122,13 @@ final class InscriptionModel
             ]);
             if ($statement->rowCount() !== 1) {
                 $db->rollBack();
-                return false;
+                return null;
             }
 
-            self::enregistrerHistorique((int) $db->lastInsertId(), null, $statut, null, $idUtilisateur);
+            $idInscription = (int) $db->lastInsertId();
+            self::enregistrerHistorique($idInscription, null, $statut, null, $idUtilisateur);
             $db->commit();
-            return true;
+            return $idInscription;
         } catch (\Throwable $exception) {
             if ($db->inTransaction()) {
                 $db->rollBack();
